@@ -1,0 +1,235 @@
+package engine
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"strings"
+	"time"
+
+	"local/terraform-provider-vyos/internal/client"
+	"local/terraform-provider-vyos/internal/schema"
+)
+
+const (
+	defaultSettle = 60 * time.Second
+	defaultPoll   = 2 * time.Second
+	saveAttempts  = 3
+)
+
+// ErrExists tells that a create operation found an existing path.
+var ErrExists = errors.New("the path exists on the router")
+
+// Engine does the read and write sequences for one router.
+type Engine struct {
+	Client *client.Client
+	Save   bool
+	Settle time.Duration // time limit to find the result of an uncertain write. Default: 60 s.
+	Poll   time.Duration // time between two attempts. Default: 2 s.
+}
+
+// Result is the configuration on the router after an operation.
+// Managed is nil if the engine could not read the configuration. If Unknown is false, it also did not change it.
+type Result struct {
+	Exists    bool
+	Managed   *Tree
+	Unmanaged *Tree
+	Unknown   bool  // the engine could not find the result of the write
+	SaveError error // the commit is correct, but a restart of the router removes it
+
+	full *Tree
+}
+
+// Create makes the path. It gives ErrExists if the path exists.
+func (e *Engine) Create(ctx context.Context, def *schema.Definition, base []string, want *Tree) (Result, error) {
+	defer e.Client.Lock()()
+	before, err := e.Read(ctx, def, base)
+	if err != nil {
+		return Result{}, err
+	}
+	if before.Exists {
+		return Result{}, fmt.Errorf("%s: %w", strings.Join(base, " "), ErrExists)
+	}
+	return e.change(ctx, def, base, before, want)
+}
+
+// Update changes the managed nodes. It does not change the other nodes.
+func (e *Engine) Update(ctx context.Context, def *schema.Definition, base []string, want *Tree) (Result, error) {
+	defer e.Client.Lock()()
+	before, err := e.Read(ctx, def, base)
+	if err != nil {
+		return Result{}, err
+	}
+	return e.change(ctx, def, base, before, want)
+}
+
+func (e *Engine) change(ctx context.Context, def *schema.Definition, base []string, before Result, want *Tree) (Result, error) {
+	cmds := Diff(def, base, before.full, want)
+	if len(cmds) == 0 {
+		if before.Exists {
+			return before, nil
+		}
+		cmds = []client.Command{set(base, nil)}
+	}
+	complete := func(r Result) bool { return r.Exists && len(differences(def, r.Managed, want)) == 0 }
+	secrets := append(secretValues(def, want), secretValues(def, before.Managed)...)
+	result, err := e.write(ctx, def, base, before, cmds, complete, secrets)
+	if err == nil && !complete(result) {
+		err = fmt.Errorf("%s: the configuration on the router is not the same as the plan after the commit: %s",
+			strings.Join(base, " "), strings.Join(differences(def, result.Managed, want), ", "))
+	}
+	return result, err
+}
+
+// Delete removes the path, but not the paths in Keep.
+func (e *Engine) Delete(ctx context.Context, def *schema.Definition, base []string) (Result, error) {
+	defer e.Client.Lock()()
+	before, err := e.Read(ctx, def, base)
+	if err != nil {
+		return Result{}, err
+	}
+	if !before.Exists {
+		return before, nil
+	}
+	for _, path := range def.Exclude {
+		if before.full.Get(path...) != nil {
+			return before, fmt.Errorf("%s: the path contains %q, which a different resource type manages. Remove it first",
+				strings.Join(base, " "), strings.Join(path, " "))
+		}
+	}
+	complete := func(r Result) bool { return !r.Exists || len(Remove(def, base, r.full)) == 0 }
+	result, err := e.write(ctx, def, base, before, Remove(def, base, before.full), complete, secretValues(def, before.Managed))
+	if err == nil && !complete(result) {
+		err = fmt.Errorf("%s: the path stays on the router after the commit", strings.Join(base, " "))
+	}
+	return result, err
+}
+
+// Read gives the configuration of the path.
+func (e *Engine) Read(ctx context.Context, def *schema.Definition, base []string) (Result, error) {
+	fail := func(err error) (Result, error) {
+		return Result{}, fmt.Errorf("cannot read %s: %w", strings.Join(base, " "), err)
+	}
+	result := Result{Managed: &Tree{}, Unmanaged: &Tree{}, full: &Tree{}}
+	exists, err := e.Client.Exists(ctx, base)
+	if err != nil {
+		return fail(err)
+	}
+	if !exists {
+		return result, nil
+	}
+	data, err := e.Client.ShowConfig(ctx, base)
+	if err != nil {
+		return fail(err)
+	}
+	if result.full, err = FromJSON(data); err != nil {
+		return fail(err)
+	}
+	result.Exists = true
+	result.Managed, result.Unmanaged = Split(def, result.full)
+	return result, nil
+}
+
+// write sends the commands, saves the configuration and reads the path again.
+// The user can cancel the operation. The engine then stops the write request, but it always reads the result.
+func (e *Engine) write(ctx context.Context, def *schema.Definition, base []string, before Result,
+	cmds []client.Command, complete func(Result) bool, secrets []string,
+) (Result, error) {
+	anyResult := func(Result) bool { return true }
+	background := context.WithoutCancel(ctx)
+	err := e.Client.Configure(ctx, cmds)
+	var api *client.APIError
+	switch {
+	case err == nil:
+	case errors.Is(err, client.ErrUncertain):
+		result, readErr := e.settle(background, def, base, complete)
+		if readErr != nil || !complete(result) {
+			return result, errors.Join(wrap(base, err, secrets), readErr)
+		}
+	case errors.As(err, &api): // VyOS can keep a part of the change
+		result, readErr := e.settle(background, def, base, anyResult)
+		return result, errors.Join(wrap(base, err, secrets), readErr)
+	default: // the request did not go to the router
+		return before, wrap(base, err, secrets)
+	}
+
+	saveErr := e.save(background)
+	result, err := e.settle(background, def, base, anyResult)
+	result.SaveError = saveErr
+	return result, err
+}
+
+// settle reads the path until the result is complete, or until the time limit.
+// It gives an error only if no read operation was successful.
+func (e *Engine) settle(ctx context.Context, def *schema.Definition, base []string, complete func(Result) bool) (Result, error) {
+	ctx, cancel := context.WithTimeout(ctx, value(e.Settle, defaultSettle))
+	defer cancel()
+	last, lastErr := Result{Unknown: true}, error(nil)
+	for {
+		result, err := e.Read(ctx, def, base)
+		if err == nil {
+			last = result
+			if complete(result) {
+				return last, nil
+			}
+		} else if lastErr == nil || ctx.Err() == nil {
+			lastErr = err
+		}
+		select {
+		case <-ctx.Done():
+			if last.Unknown {
+				return last, lastErr
+			}
+			return last, nil
+		case <-time.After(value(e.Poll, defaultPoll)):
+		}
+	}
+}
+
+func (e *Engine) save(ctx context.Context) error {
+	if !e.Save {
+		return nil
+	}
+	var err error
+	for i := range saveAttempts {
+		if i > 0 {
+			time.Sleep(value(e.Poll, defaultPoll))
+		}
+		if err = e.Client.Save(ctx); err == nil {
+			return nil
+		}
+	}
+	return err
+}
+
+func value(d, standard time.Duration) time.Duration {
+	if d <= 0 {
+		return standard
+	}
+	return d
+}
+
+func secretValues(def *schema.Definition, t *Tree) []string {
+	var result []string
+	for _, a := range def.Attributes {
+		if node := t.Get(a.Node...); a.Sensitive && node != nil {
+			result = append(result, node.Values...)
+		}
+	}
+	return result
+}
+
+// wrap adds the path to the error and removes the sensitive values from the VyOS message.
+func wrap(base []string, err error, secrets []string) error {
+	var api *client.APIError
+	if errors.As(err, &api) {
+		message := api.Message
+		for _, secret := range secrets {
+			if secret != "" {
+				message = strings.ReplaceAll(message, secret, "***")
+			}
+		}
+		err = &client.APIError{Status: api.Status, Message: message}
+	}
+	return fmt.Errorf("%s: %w", strings.Join(base, " "), err)
+}

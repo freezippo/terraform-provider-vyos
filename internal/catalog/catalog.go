@@ -4,6 +4,7 @@ package catalog
 import (
 	"encoding/json"
 	"fmt"
+	"sync"
 
 	upstream "local/terraform-provider-vyos/schema"
 )
@@ -52,14 +53,14 @@ func (n *Node) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
-// Load reads the embedded node tree.
-func Load() (*Node, error) {
+// Load reads the embedded node tree. All callers get the same tree, thus do not change it.
+var Load = sync.OnceValues(func() (*Node, error) {
 	root := &Node{}
 	if err := json.Unmarshal(upstream.Tree, root); err != nil {
 		return nil, fmt.Errorf("cannot read the node tree: %w", err)
 	}
 	return root, nil
-}
+})
 
 // Find gives the node, or nil. The path does not include tag values.
 func (n *Node) Find(path []string) *Node {
