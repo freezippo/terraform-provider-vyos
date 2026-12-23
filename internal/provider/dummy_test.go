@@ -174,6 +174,23 @@ func (b bench) threeInterfaces(first int) {
 	})
 }
 
+// rename changes the key, thus OpenTofu must replace the interface.
+func (b bench) rename(from, to string) {
+	b.t.Helper()
+	config := func(name string) string {
+		return b.config(strings.Replace(dummyConfig(name, "mtu = 1400"), fmt.Sprintf("%q {", name), `"test" {`, 1))
+	}
+	b.test([]string{from, to},
+		resource.TestStep{Config: config(from), Check: b.exists(true, from)},
+		resource.TestStep{Config: config(to), Check: resource.ComposeAggregateTestCheckFunc(b.exists(false, from), b.exists(true, to, "mtu", "1400"))},
+	)
+}
+
+func TestDummyRename(t *testing.T) {
+	_, b := simulated(t)
+	b.rename("dum0", "dum1")
+}
+
 func TestDummyLifecycle(t *testing.T) {
 	s, b := simulated(t)
 	b.lifecycle("dum0")

@@ -1,0 +1,98 @@
+# Development
+
+This document tells you how to build, install and test the provider.
+
+## Requirements
+
+- Go 1.24 or later. The Go tool downloads the necessary version automatically.
+- OpenTofu 1.10 or later.
+- Python 3, only to update the upstream schema.
+
+## Commands
+
+| Command | Result |
+|---|---|
+| `make build` | Builds `bin/terraform-provider-vyos` |
+| `make gen` | Writes `internal/schema/definitions.json` from the upstream schema and the overlays |
+| `make test` | Runs the unit tests and the provider tests with a simulated router |
+| `make testacc` | Runs the acceptance tests on a real router |
+| `make lint` | Examines the code |
+
+## Install the provider on your computer
+
+1. Run `make build`.
+2. Make the file `dev.tfrc` in the root of the repository. Use the full path of the `bin` directory:
+
+   ```hcl
+   provider_installation {
+     dev_overrides {
+       "registry.opentofu.org/local/vyos" = "/full/path/vyos_tf_provider/bin"
+     }
+     direct {}
+   }
+   ```
+
+3. Select this file: `export TF_CLI_CONFIG_FILE=/full/path/vyos_tf_provider/dev.tfrc`.
+4. Set the router address and the API key: `VYOS_URL` and `VYOS_API_KEY`.
+5. Write a configuration:
+
+   ```hcl
+   terraform {
+     required_providers {
+       vyos = { source = "local/vyos" }
+     }
+   }
+
+   resource "vyos_interface_dummy" "example" {
+     name        = "dum0"
+     description = "Example"
+     addresses   = ["192.0.2.1/32"]
+   }
+   ```
+
+6. Run `tofu plan`. Do not run `tofu init`. OpenTofu shows a warning about the development override. This is correct.
+
+**Caution:** Do not make a `~/.tofurc` file. If this file exists, OpenTofu ignores `~/.terraformrc` and the credentials in it.
+
+**Caution:** While `TF_CLI_CONFIG_FILE` is set, OpenTofu does not read `~/.terraformrc`. Set the variable only in the shell that you use for this provider.
+
+## Run the acceptance tests
+
+**Warning:** Use a test router only. The tests add and remove the interfaces from `dum900` to `dum999`.
+
+1. Open an SSH tunnel to the API of the test router. Replace the values in angle brackets:
+
+   ```bash
+   ssh -N -p <port> -i <key> -L 127.0.0.1:8443:10.99.77.2:443 root@<server>
+   ```
+
+2. Write the API key in the file `.env` with the format `VYOS_API_KEY=<key>`. Then run `chmod 600 .env`. Git ignores this file.
+3. Run the tests:
+
+   ```bash
+   set -a; . ./.env; set +a
+   VYOS_URL=https://127.0.0.1:8443 VYOS_INSECURE=true make testacc
+   ```
+
+`VYOS_INSECURE=true` is permitted here because the SSH tunnel protects the connection. For other routers, use `VYOS_CA_CERT_FILE`.
+
+## Add a resource
+
+1. Write an overlay in `schema/overlays`. Use `interface_dummy.yaml` as an example.
+2. Run `make gen`. Read each note:
+   - `not in the overlay`: the resource does not manage this node.
+   - `no constraint`: the provider cannot examine the value. VyOS examines it during the commit. If a validator has no Go function, you can add one in `internal/schema/constraint.go`.
+   - `the node is not in the XML`: the attribute has no help text.
+3. If the generator tells you that a node can be a secret, set `sensitive` in the overlay.
+4. Write the provider tests and the acceptance tests.
+5. If the resource needs a rule between two attributes, add a function in `internal/provider/hooks.go`.
+
+At this time, the generator accepts only leaf nodes. It does not accept tag nodes, for example `vif`.
+
+## Update the upstream schema
+
+1. Get `cache.py` from a VyOS 1.5 image. Put it in `schema/upstream/<version>`.
+2. Run `python3 -I schema/tools/cache2json.py cache.py > tree.json` in this directory.
+3. Correct the path in `schema/embed.go`.
+4. Copy `interface-definitions` from the applicable vyos-1x revision to `schema/upstream/xml`. Correct `SOURCE.md`.
+5. Run `make gen lint test`. Examine the differences in `definitions.json`.

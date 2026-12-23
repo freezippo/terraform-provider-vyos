@@ -222,14 +222,18 @@ func (s *Server) retrieve(data []byte) (int, any, string) {
 	}
 	switch c.Op {
 	case "exists":
+		// The router does not find a value that contains a space.
+		if n := len(c.Path); n > 0 && strings.Contains(c.Path[n-1], " ") {
+			return 200, s.root.find(c.Path) != nil, ""
+		}
 		return 200, s.root.exists(c.Path), ""
 	case "showConfig":
 		n := s.root.find(c.Path)
-		if n == nil || len(n.children) == 0 {
+		if n == nil || len(n.children)+len(n.values) == 0 {
 			return 400, nil, "Configuration under specified path is empty\n"
 		}
 		result := n.json()
-		if n.schema.Type == catalog.Tag && !n.entry {
+		if n.schema.Type == catalog.Leaf || n.schema.Type == catalog.Tag && !n.entry {
 			result = map[string]any{c.Path[len(c.Path)-1]: result}
 		}
 		return 200, result, ""

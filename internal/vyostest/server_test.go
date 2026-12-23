@@ -58,6 +58,17 @@ func TestSameBehaviorAsTheRouter(t *testing.T) {
 	show(`{"address":["192.0.2.1/32","192.0.2.2/32"],"disable":{}}`, dum...)
 	show(`{"dummy":{"dum7":{"address":["192.0.2.1/32","192.0.2.2/32"],"disable":{}}}}`, "interfaces", "dummy")
 	configure(op("set", "address", "192.0.2.2/32"))
+	configure(op("set", "description", "one two"), op("set", "mtu", "1400"))
+	show(`{"mtu":"1400"}`, "interfaces", "dummy", "dum7", "mtu")
+	for _, tt := range []struct {
+		name, value string
+		want        bool
+	}{{"mtu", "1400", true}, {"mtu", "1401", false}, {"description", "one two", false}} {
+		if ok, err := c.Exists(ctx, op("", tt.name, tt.value).Path); err != nil || ok != tt.want {
+			t.Errorf("%s %s: got %v, %v", tt.name, tt.value, ok, err)
+		}
+	}
+	configure(op("delete", "description"), op("delete", "mtu"))
 	configure(op("delete", "mtu"))
 	configure(op("delete", "disable"), op("delete", "address", "192.0.2.2/32"), op("set", "ip", "disable-forwarding"))
 	show(`{"address":"192.0.2.1/32","ip":{"disable-forwarding":{}}}`, dum...)

@@ -213,7 +213,7 @@ The test router does not run VyOS 1.5. The structure of most v1 resources is alm
 
 ## 10. API behavior
 
-These items were verified on the test router on 2026-12-23.
+These items were verified on the test router on 2026-12-23 and 2026-12-24.
 
 | Item | Result |
 |---|---|
@@ -229,6 +229,12 @@ These items were verified on the test router on 2026-12-23.
 | Value that is not permitted | HTTP 400. |
 | Incorrect API key | HTTP 401. |
 | Commit that fails in one component | HTTP 400. The change to a different component stayed in the configuration. |
+| `delete` for the last child of a node | The empty parent node stays, for example `"ip": {}`. The provider deletes the parent if it contains no other nodes. |
+| `exists` for a value | `true` if the value exists. But the result is `false` for a value that contains a space. The provider sends `exists` only for the path of a resource. |
+| `showConfig` for a leaf | The API returns the value in a key with the leaf name: `{"mtu": "1400"}`. |
+| Value with a double quote | HTTP 400. The provider rejects this value during the plan. |
+| Empty value | VyOS accepts and keeps an empty description. The provider rejects empty values. |
+| VRF that does not exist | HTTP 400. |
 
 These items are not verified:
 
