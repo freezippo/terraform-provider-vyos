@@ -1,0 +1,7 @@
+/bin/
+.env
+.omc/
+.DS_Store
+*.tfstate*
+.terraform/
+dev.tfrc
