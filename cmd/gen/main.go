@@ -1,0 +1,73 @@
+// Command gen joins the upstream VyOS schema with the overlays and writes the resource definitions.
+// Run it from the root of the repository.
+package main
+
+import (
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"sort"
+
+	"local/terraform-provider-vyos/internal/catalog"
+	"local/terraform-provider-vyos/internal/schema"
+)
+
+const output = "internal/schema/definitions.json"
+
+func main() {
+	data, report, err := generate("schema/upstream/xml/interface-definitions", "schema/overlays")
+	for _, line := range report {
+		fmt.Fprintln(os.Stderr, "note:", line)
+	}
+	if err == nil {
+		err = os.WriteFile(output, data, 0o644)
+	}
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "error:", err)
+		os.Exit(1)
+	}
+}
+
+func generate(xmlDir, overlayDir string) (data []byte, report []string, err error) {
+	tree, err := catalog.Load()
+	if err != nil {
+		return nil, nil, err
+	}
+	info, err := LoadXML(xmlDir)
+	if err != nil {
+		return nil, nil, err
+	}
+	files, err := filepath.Glob(filepath.Join(overlayDir, "*.yaml"))
+	if err != nil {
+		return nil, nil, err
+	}
+	sort.Strings(files)
+	g := &generator{tree: tree, info: info}
+	definitions := []*schema.Definition{}
+	names := map[string]bool{}
+	for _, file := range files {
+		text, err := os.ReadFile(file)
+		if err != nil {
+			return nil, g.report, err
+		}
+		def, err := g.definition(text)
+		if err != nil {
+			return nil, g.report, fmt.Errorf("%s: %w", file, err)
+		}
+		if names[def.Name] {
+			return nil, g.report, fmt.Errorf("%s: a different overlay contains %s", file, def.Name)
+		}
+		names[def.Name] = true
+		definitions = append(definitions, def)
+	}
+	var out bytes.Buffer
+	encoder := json.NewEncoder(&out)
+	encoder.SetEscapeHTML(false)
+	encoder.SetIndent("", " ")
+	if err := encoder.Encode(definitions); err != nil {
+		return nil, g.report, err
+	}
+	return out.Bytes(), g.report, nil
+}

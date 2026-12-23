@@ -1,0 +1,158 @@
+[
+ {
+  "name": "vyos_interface_dummy",
+  "path": [
+   "interfaces",
+   "dummy",
+   "{name}"
+  ],
+  "help": "Dummy Interface",
+  "keys": [
+   {
+    "name": "name",
+    "help": "Dummy Interface",
+    "constraint": {
+     "patterns": [
+      "^(?:dum[0-9]+)$"
+     ],
+     "message": "Dummy interface must be named dumN"
+    }
+   }
+  ],
+  "attributes": {
+   "addresses": {
+    "node": [
+     "address"
+    ],
+    "kind": "set",
+    "help": "IP address",
+    "constraint": {
+     "validators": [
+      {
+       "name": "ip-host"
+      }
+     ]
+    }
+   },
+   "description": {
+    "node": [
+     "description"
+    ],
+    "kind": "string",
+    "help": "Description",
+    "constraint": {
+     "patterns": [
+      "^(?:.{0,255})$"
+     ],
+     "message": "Description too long (limit 255 characters)"
+    }
+   },
+   "disable": {
+    "node": [
+     "disable"
+    ],
+    "kind": "flag",
+    "help": "Administratively disable interface",
+    "constraint": {}
+   },
+   "ip_disable_forwarding": {
+    "node": [
+     "ip",
+     "disable-forwarding"
+    ],
+    "kind": "flag",
+    "help": "Disable IP forwarding on this interface",
+    "constraint": {}
+   },
+   "ip_source_validation": {
+    "node": [
+     "ip",
+     "source-validation"
+    ],
+    "kind": "string",
+    "help": "Source validation by reversed path (RFC3704)",
+    "constraint": {
+     "patterns": [
+      "^(?:(strict|loose|disable))$"
+     ]
+    }
+   },
+   "ipv6_address_eui64": {
+    "node": [
+     "ipv6",
+     "address",
+     "eui64"
+    ],
+    "kind": "set",
+    "help": "Prefix for IPv6 address with MAC-based EUI-64",
+    "constraint": {
+     "validators": [
+      {
+       "name": "ipv6-eui64-prefix"
+      }
+     ],
+     "message": "EUI64 prefix length must be 64"
+    }
+   },
+   "ipv6_address_no_default_link_local": {
+    "node": [
+     "ipv6",
+     "address",
+     "no-default-link-local"
+    ],
+    "kind": "flag",
+    "help": "Remove the default link-local address from the interface",
+    "constraint": {}
+   },
+   "ipv6_disable_forwarding": {
+    "node": [
+     "ipv6",
+     "disable-forwarding"
+    ],
+    "kind": "flag",
+    "help": "Disable IP forwarding on this interface",
+    "constraint": {}
+   },
+   "mac": {
+    "node": [
+     "mac"
+    ],
+    "kind": "string",
+    "help": "",
+    "constraint": {}
+   },
+   "mtu": {
+    "node": [
+     "mtu"
+    ],
+    "kind": "int",
+    "help": "Maximum Transmission Unit (MTU)",
+    "default": "1500",
+    "constraint": {
+     "ranges": [
+      [
+       68,
+       16000
+      ]
+     ],
+     "message": "MTU must be between 68 and 16000"
+    }
+   },
+   "vrf": {
+    "node": [
+     "vrf"
+    ],
+    "kind": "string",
+    "help": "VRF instance name",
+    "constraint": {
+     "validators": [
+      {
+       "name": "vrf-name"
+      }
+     ],
+     "message": "VRF instance name must be 15 characters or less and can not be named as regular network interfaces. A name must starts from a letter."
+    }
+   }
+  }
+ }
+]

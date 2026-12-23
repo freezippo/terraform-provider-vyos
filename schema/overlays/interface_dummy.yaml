@@ -1,0 +1,14 @@
+resource: vyos_interface_dummy
+path: [interfaces, dummy, "{name}"]
+attributes:
+  address: { name: addresses }
+  description: {}
+  disable: {}
+  mtu: {}
+  mac: {}
+  vrf: {}
+  ip/disable-forwarding: {}
+  ip/source-validation: {}
+  ipv6/disable-forwarding: {}
+  ipv6/address/eui64: {}
+  ipv6/address/no-default-link-local: {}

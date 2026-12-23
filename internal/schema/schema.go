@@ -1,0 +1,69 @@
+// Package schema contains the resource definitions that cmd/gen writes.
+package schema
+
+import (
+	_ "embed"
+	"encoding/json"
+	"fmt"
+)
+
+//go:embed definitions.json
+var definitions []byte
+
+// Kind selects the OpenTofu type of an attribute.
+type Kind string
+
+// The kinds "object" and "map" are reserved for nested nodes.
+const (
+	String Kind = "string"
+	Int    Kind = "int"
+	Flag   Kind = "flag"
+	Set    Kind = "set"
+)
+
+// Definition describes one resource type.
+type Definition struct {
+	Name       string                `json:"name"`
+	Path       []string              `json:"path"` // "{name}" is a key attribute
+	Help       string                `json:"help"`
+	Keys       []Key                 `json:"keys"`
+	Attributes map[string]*Attribute `json:"attributes"`
+	Exclude    [][]string            `json:"exclude,omitempty"` // paths of other resource types
+	Keep       [][]string            `json:"keep,omitempty"`    // paths that a destroy operation keeps
+}
+
+// Key is an attribute that is a part of the VyOS path.
+type Key struct {
+	Name       string     `json:"name"`
+	Help       string     `json:"help"`
+	Constraint Constraint `json:"constraint"`
+}
+
+// Attribute connects an OpenTofu attribute to a VyOS node.
+type Attribute struct {
+	Node       []string              `json:"node"` // relative to the parent
+	Kind       Kind                  `json:"kind"`
+	Required   bool                  `json:"required,omitempty"`
+	Sensitive  bool                  `json:"sensitive,omitempty"`
+	Help       string                `json:"help"`
+	Default    *string               `json:"default,omitempty"`
+	Constraint Constraint            `json:"constraint"`
+	Children   map[string]*Attribute `json:"children,omitempty"` // object and map
+}
+
+// KeyName gives the name of the key attribute if the path item is a key, for example "{name}".
+func KeyName(item string) (string, bool) {
+	if len(item) > 2 && item[0] == '{' && item[len(item)-1] == '}' {
+		return item[1 : len(item)-1], true
+	}
+	return "", false
+}
+
+// Load reads the embedded definitions.
+func Load() ([]Definition, error) {
+	var result []Definition
+	if err := json.Unmarshal(definitions, &result); err != nil {
+		return nil, fmt.Errorf("cannot read the resource definitions: %w", err)
+	}
+	return result, nil
+}
