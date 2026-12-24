@@ -12,20 +12,35 @@ import (
 // The current tree contains all nodes, also the unmanaged nodes.
 // The delete commands come before the set commands.
 func Diff(def *schema.Definition, base []string, current, desired *Tree) []client.Command {
-	l := newLayout(def)
-	cmds := deletes(l, base, nil, current, desired)
+	return append(deletes(newLayout(def.Attributes), base, nil, current, desired), sets(def.Attributes, base, current, desired)...)
+}
+
+func sets(attributes map[string]*schema.Attribute, base []string, current, desired *Tree) []client.Command {
+	var cmds []client.Command
+	l := newLayout(attributes)
 	for _, key := range sortedKeys(l.leaves) {
-		path := l.leaves[key].Node
-		want, have := desired.Get(path...), current.Get(path...)
+		a := l.leaves[key]
+		want, have := desired.Get(a.Node...), current.Get(a.Node...)
 		if want == nil {
 			continue
 		}
+		if a.Kind == schema.Map {
+			for _, name := range want.names() {
+				entry := with(with(base, a.Node...), name)
+				inside := sets(a.Children, entry, have.Get(name), want.Children[name])
+				if len(inside) == 0 && have.Get(name) == nil {
+					inside = []client.Command{set(entry, nil)}
+				}
+				cmds = append(cmds, inside...)
+			}
+			continue
+		}
 		if len(want.Values) == 0 && have == nil {
-			cmds = append(cmds, set(base, path))
+			cmds = append(cmds, set(base, a.Node))
 		}
 		for _, value := range sorted(want.Values) {
 			if have == nil || !slices.Contains(have.Values, value) {
-				cmds = append(cmds, set(base, path, value))
+				cmds = append(cmds, set(base, a.Node, value))
 			}
 		}
 	}
@@ -38,6 +53,7 @@ func deletes(l layout, base, path []string, current, desired *Tree) []client.Com
 		p := with(path, name)
 		have, want := current.Children[name], desired.Get(name)
 		key := join(p)
+		a := l.leaves[key]
 		switch {
 		case l.parents[key]:
 			if want == nil && onlyManaged(l, p, have) {
@@ -45,10 +61,18 @@ func deletes(l layout, base, path []string, current, desired *Tree) []client.Com
 			} else {
 				cmds = append(cmds, deletes(l, base, p, have, want)...)
 			}
-		case l.leaves[key] == nil:
+		case a == nil || a.Kind == schema.Map && len(have.Children) == 0:
 		case want == nil:
 			cmds = append(cmds, remove(base, p))
-		case l.leaves[key].Kind == schema.Set:
+		case a.Kind == schema.Map:
+			for _, entry := range have.names() {
+				if want.Get(entry) == nil {
+					cmds = append(cmds, remove(base, p, entry))
+					continue
+				}
+				cmds = append(cmds, deletes(newLayout(a.Children), with(with(base, p...), entry), nil, have.Children[entry], want.Children[entry])...)
+			}
+		case a.Kind == schema.Set:
 			for _, value := range sorted(have.Values) {
 				if !slices.Contains(want.Values, value) {
 					cmds = append(cmds, remove(base, p, value))
@@ -64,11 +88,11 @@ func onlyManaged(l layout, path []string, node *Tree) bool {
 	found := false
 	for _, name := range node.names() {
 		p := with(path, name)
+		child := node.Children[name]
 		switch key := join(p); {
 		case l.leaves[key] != nil:
-			found = true
+			found = found || l.leaves[key].Kind != schema.Map || len(child.Children) > 0
 		case l.parents[key]:
-			child := node.Children[name]
 			if len(child.Children) == 0 {
 				continue
 			}
@@ -84,6 +108,7 @@ func onlyManaged(l layout, path []string, node *Tree) bool {
 }
 
 // Remove gives the commands for a destroy operation. The paths in Keep stay on the router.
+// If Preset is true, the entry stays and only its content is removed.
 func Remove(def *schema.Definition, base []string, current *Tree) []client.Command {
 	keep := map[string]bool{}
 	for _, path := range def.Keep {
@@ -95,7 +120,7 @@ func Remove(def *schema.Definition, base []string, current *Tree) []client.Comma
 		}
 		keep[join(path)] = true
 	}
-	if len(keep) == 0 {
+	if len(keep) == 0 && !def.Preset {
 		return []client.Command{remove(base, nil)}
 	}
 	var cmds []client.Command
@@ -141,12 +166,31 @@ func sortedKeys[V any](m map[string]V) []string {
 
 // differences gives the paths of the managed nodes that are not the same in the two trees.
 func differences(def *schema.Definition, a, b *Tree) []string {
+	return compare(def.Attributes, "", a, b)
+}
+
+func compare(attributes map[string]*schema.Attribute, prefix string, a, b *Tree) []string {
 	var result []string
-	l := newLayout(def)
+	l := newLayout(attributes)
 	for _, key := range sortedKeys(l.leaves) {
-		x, y := a.Get(l.leaves[key].Node...), b.Get(l.leaves[key].Node...)
-		if (x == nil) != (y == nil) || x != nil && !slices.Equal(sorted(x.Values), sorted(y.Values)) {
-			result = append(result, strings.Join(l.leaves[key].Node, " "))
+		attribute := l.leaves[key]
+		x, y := a.Get(attribute.Node...), b.Get(attribute.Node...)
+		path := prefix + strings.Join(attribute.Node, " ")
+		if attribute.Kind != schema.Map {
+			if (x == nil) != (y == nil) || x != nil && !slices.Equal(sorted(x.Values), sorted(y.Values)) {
+				result = append(result, path)
+			}
+			continue
+		}
+		names := append(x.names(), y.names()...)
+		slices.Sort(names)
+		for _, name := range slices.Compact(names) {
+			entry := path + " " + name
+			if x.Get(name) == nil || y.Get(name) == nil {
+				result = append(result, entry)
+			} else {
+				result = append(result, compare(attribute.Children, entry+" ", x.Children[name], y.Children[name])...)
+			}
 		}
 	}
 	return result

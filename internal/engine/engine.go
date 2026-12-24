@@ -47,10 +47,19 @@ func (e *Engine) Create(ctx context.Context, def *schema.Definition, base []stri
 	if err != nil {
 		return Result{}, err
 	}
-	if before.Exists {
+	if before.Exists && !blank(def, base, before) {
 		return Result{}, fmt.Errorf("%s: %w", strings.Join(base, " "), ErrExists)
 	}
-	return e.change(ctx, def, base, before, want)
+	result, err := e.change(ctx, def, base, before, want)
+	if err != nil && result.Exists && blank(def, base, result) {
+		result.Exists = false // the entry was on the router before the operation
+	}
+	return result, err
+}
+
+// blank tells if the entry contains only configuration that VyOS made itself.
+func blank(def *schema.Definition, base []string, r Result) bool {
+	return def.Preset && len(Remove(def, base, r.full)) == 0
 }
 
 // Update changes the managed nodes. It does not change the other nodes.
@@ -209,10 +218,17 @@ func value(d, standard time.Duration) time.Duration {
 	return d
 }
 
-func secretValues(def *schema.Definition, t *Tree) []string {
+func secretValues(def *schema.Definition, t *Tree) []string { return sensitive(def.Attributes, t) }
+
+func sensitive(attributes map[string]*schema.Attribute, t *Tree) []string {
 	var result []string
-	for _, a := range def.Attributes {
-		if node := t.Get(a.Node...); a.Sensitive && node != nil {
+	for _, a := range attributes {
+		node := t.Get(a.Node...)
+		if a.Kind == schema.Map {
+			for _, name := range node.names() {
+				result = append(result, sensitive(a.Children, node.Children[name])...)
+			}
+		} else if a.Sensitive && node != nil {
 			result = append(result, node.Values...)
 		}
 	}

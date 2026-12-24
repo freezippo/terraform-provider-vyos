@@ -107,23 +107,19 @@ func (t *Tree) Paths() []string {
 	return result
 }
 
-// layout tells which nodes a definition contains.
+// layout tells which nodes one level of a definition contains. A map node is a leaf of the layout.
 type layout struct {
 	leaves  map[string]*schema.Attribute
 	parents map[string]bool
-	exclude map[string]bool
 }
 
-func newLayout(def *schema.Definition) layout {
-	l := layout{leaves: map[string]*schema.Attribute{}, parents: map[string]bool{}, exclude: map[string]bool{}}
-	for _, a := range def.Attributes {
+func newLayout(attributes map[string]*schema.Attribute) layout {
+	l := layout{leaves: map[string]*schema.Attribute{}, parents: map[string]bool{}}
+	for _, a := range attributes {
 		l.leaves[join(a.Node)] = a
 		for i := 1; i < len(a.Node); i++ {
 			l.parents[join(a.Node[:i])] = true
 		}
-	}
-	for _, path := range def.Exclude {
-		l.exclude[join(path)] = true
 	}
 	return l
 }
@@ -134,18 +130,37 @@ func with(path []string, items ...string) []string {
 	return append(slices.Clone(path), items...)
 }
 
-// Split separates the nodes in the definition from the other nodes. It ignores the paths in Exclude.
-// It also ignores an empty parent node: VyOS keeps this node after it removes the last child.
+// Split separates the nodes in the definition from the other nodes. It ignores the paths in Exclude
+// and Keep. It also ignores an empty parent node and an empty map node: VyOS can keep these nodes
+// after it removes the last child.
 func Split(def *schema.Definition, t *Tree) (managed, unmanaged *Tree) {
+	ignore := map[string]bool{}
+	for _, path := range slices.Concat(def.Exclude, def.Keep) {
+		ignore[join(path)] = true
+	}
+	return split(def.Attributes, ignore, t)
+}
+
+func split(attributes map[string]*schema.Attribute, ignore map[string]bool, t *Tree) (managed, unmanaged *Tree) {
 	managed, unmanaged = &Tree{}, &Tree{}
-	l := newLayout(def)
+	l := newLayout(attributes)
 	var walk func(path []string, node *Tree)
 	walk = func(path []string, node *Tree) {
 		for _, name := range node.names() {
 			p, child := with(path, name), node.Children[name]
-			switch key := join(p); {
-			case l.exclude[key]:
-			case l.leaves[key] != nil:
+			key := join(p)
+			a := l.leaves[key]
+			switch {
+			case ignore[key]:
+			case a != nil && a.Kind == schema.Map:
+				for _, entry := range child.names() {
+					m, u := split(a.Children, nil, child.Children[entry])
+					managed.put(with(p, entry), m)
+					if len(u.Children) > 0 {
+						unmanaged.put(with(p, entry), u)
+					}
+				}
+			case a != nil:
 				managed.put(p, child)
 			case l.parents[key]:
 				walk(p, child)
