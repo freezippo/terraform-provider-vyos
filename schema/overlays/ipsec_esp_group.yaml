@@ -1,0 +1,11 @@
+resource: vyos_ipsec_esp_group
+path: [vpn, ipsec, esp-group, "{name}"]
+attributes:
+  compression: {}
+  disable-rekey: { sensitive: false }
+  life-bytes: {}
+  life-packets: {}
+  lifetime: {}
+  mode: {}
+  pfs: {}
+  proposal: { attributes: { encryption: {}, hash: {} } }

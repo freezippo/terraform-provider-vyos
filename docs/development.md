@@ -58,7 +58,7 @@ This document tells you how to build, install and test the provider.
 
 ## Run the acceptance tests
 
-**Warning:** Use a test router only. The tests add and remove the interfaces from `dum900` to `dum999`. If `VYOS_TEST_PORTS=1` is set, they also change and remove the configuration of `lo`, `eth1`, `eth2`, `eth3` and `bond900`. If `VYOS_TEST_VRRP=1` is set, they add and remove `high-availability`. If `VYOS_TEST_BGP=1` is set, they add and remove `protocols bgp` and the policies with the name `tf-test`. If `VYOS_TEST_SERVICES=1` is set, they add and remove `service dhcp-server` and `service dns forwarding`. If `VYOS_TEST_ROUTES=1` is set, they add and remove the static routes `198.51.100.0/24` and `2001:db8:100::/48`.
+**Warning:** Use a test router only. The tests add and remove the interfaces from `dum900` to `dum999`. If `VYOS_TEST_PORTS=1` is set, they also change and remove the configuration of `lo`, `eth1`, `eth2`, `eth3` and `bond900`. If `VYOS_TEST_VRRP=1` is set, they add and remove `high-availability`. If `VYOS_TEST_IPSEC=1` is set, they add and remove the names `tf-test` below `vpn ipsec`. If `VYOS_TEST_BGP=1` is set, they add and remove `protocols bgp` and the policies with the name `tf-test`. If `VYOS_TEST_SERVICES=1` is set, they add and remove `service dhcp-server` and `service dns forwarding`. If `VYOS_TEST_ROUTES=1` is set, they add and remove the static routes `198.51.100.0/24` and `2001:db8:100::/48`.
 
 1. Open an SSH tunnel to the API of the test router. Replace the values in angle brackets:
 

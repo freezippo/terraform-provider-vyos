@@ -43,7 +43,7 @@ type generator struct {
 
 var (
 	attributeName = regexp.MustCompile(`^[a-z_][a-z0-9_]*$`)
-	secretName    = regexp.MustCompile(`password|secret|key|psk`)
+	secretName    = regexp.MustCompile(`password|passphrase|secret|key|psk`)
 	rangesOnly    = regexp.MustCompile(`^--range\s+-?\d+--?\d+(?:\s+--range\s+-?\d+--?\d+)*$`)
 	oneRange      = regexp.MustCompile(`--range\s+(-?\d+)-(-?\d+)`)
 )

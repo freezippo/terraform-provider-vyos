@@ -59,6 +59,13 @@ func TestAccVRRP(t *testing.T) {
 	absent(acceptance(t), []string{"high-availability"}).vrrp("dum985")
 }
 
+func TestAccIPsec(t *testing.T) {
+	if os.Getenv("VYOS_TEST_IPSEC") != "1" {
+		t.Skip("set VYOS_TEST_IPSEC=1 to add and remove the names tf-test below vpn ipsec on the test router")
+	}
+	absent(acceptance(t), []string{"vpn", "ipsec"}).ipsec("dum986")
+}
+
 func TestAccBGP(t *testing.T) {
 	if os.Getenv("VYOS_TEST_BGP") != "1" {
 		t.Skip("set VYOS_TEST_BGP=1 to add and remove protocols bgp and the policies with the name tf-test on the test router")

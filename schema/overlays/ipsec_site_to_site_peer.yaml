@@ -1,0 +1,42 @@
+resource: vyos_ipsec_site_to_site_peer
+path: [vpn, ipsec, site-to-site, peer, "{name}"]
+attributes:
+  authentication/mode: { required: true }
+  authentication/local-id: {}
+  authentication/remote-id: {}
+  authentication/ppk/id: {}
+  authentication/ppk/required: {}
+  authentication/rsa/local-key: { sensitive: false }
+  authentication/rsa/passphrase: { sensitive: true }
+  authentication/rsa/remote-key: { sensitive: false }
+  authentication/use-x509-id: {}
+  authentication/x509/ca-certificate: { name: authentication_x509_ca_certificates }
+  authentication/x509/certificate: {}
+  authentication/x509/passphrase: { sensitive: true }
+  childless: {}
+  connection-type: {}
+  default-esp-group: {}
+  description: {}
+  dhcp-interface: {}
+  disable: {}
+  force-udp-encapsulation: {}
+  ike-group: { required: true }
+  ikev2-reauth: {}
+  local-address: {}
+  remote-address: { name: remote_addresses }
+  replay-window: {}
+  virtual-address: { name: virtual_addresses }
+  tunnel:
+    attributes:
+      disable: {}
+      esp-group: {}
+      local/port: {}
+      local/prefix: { name: local_prefixes }
+      priority: {}
+      protocol: {}
+      remote/port: {}
+      remote/prefix: { name: remote_prefixes }
+  vti/bind: {}
+  vti/esp-group: {}
+  vti/traffic-selector/local/prefix: { name: vti_local_prefixes }
+  vti/traffic-selector/remote/prefix: { name: vti_remote_prefixes }

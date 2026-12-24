@@ -1,0 +1,7 @@
+resource: vyos_ipsec_psk
+path: [vpn, ipsec, authentication, psk, "{name}"]
+attributes:
+  id: { name: ids, required: true }
+  secret: { required: true, sensitive: true }
+  secret-type: { sensitive: false }
+  dhcp-interface: { name: dhcp_interfaces }

@@ -1,0 +1,12 @@
+resource: vyos_ipsec_ike_group
+path: [vpn, ipsec, ike-group, "{name}"]
+attributes:
+  close-action: {}
+  # VyOS uses the default values only if this node is there.
+  dead-peer-detection: { attributes: { action: {}, interval: {}, timeout: {} } }
+  disable-mobike: {}
+  ikev2-reauth: {}
+  key-exchange: { sensitive: false }
+  lifetime: {}
+  mode: {}
+  proposal: { attributes: { dh-group: {}, encryption: {}, hash: {}, prf: {} } }

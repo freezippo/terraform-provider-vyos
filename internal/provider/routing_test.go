@@ -90,6 +90,59 @@ func (b bench) bgp() {
 	)
 }
 
+// ipsec has the steps for the simulated server and for the test router.
+func (b bench) ipsec(iface string) {
+	b.t.Helper()
+	root := []string{"vpn", "ipsec"}
+	groups := func(ike, esp string) string {
+		return block("ipsec_ike_group", "test", `name = "tf-test"`, `key_exchange = "ikev2"`, ike) +
+			block("ipsec_esp_group", "test", `name = "tf-test"`, esp)
+	}
+	psk := func(secret string) string {
+		return block("ipsec_psk", "test", `name = "tf-test"`, `ids = ["192.0.2.1", "192.0.2.251"]`, fmt.Sprintf("secret = %q", secret))
+	}
+	peer := func(lines ...string) string {
+		return block("ipsec_site_to_site_peer", "test", append([]string{`name = "tf-test"`, "ike_group = vyos_ipsec_ike_group.test.name",
+			"default_esp_group = vyos_ipsec_esp_group.test.name", `authentication_mode = "pre-shared-secret"`, `local_address = "192.0.2.1"`,
+			`remote_addresses = ["192.0.2.251"]`, "depends_on = [vyos_ipsec_psk.test, vyos_interface_dummy." + iface + "]"}, lines...)...)
+	}
+	dummy := dummyConfig(iface, `addresses = ["192.0.2.1/24"]`)
+	step := func(paths []string, resources ...string) resource.TestStep {
+		return resource.TestStep{Config: b.config(append(resources, dummy)...), Check: b.on(root, paths...)}
+	}
+	var absent [][]string
+	for _, path := range []string{"ike-group", "esp-group", "authentication psk", "site-to-site peer"} {
+		absent = append(absent, append(append([]string{}, root...), append(strings.Fields(path), "tf-test")...))
+	}
+	b.testPaths(append(absent, []string{"interfaces", "dummy", iface}),
+		step([]string{"ike-group tf-test dead-peer-detection", "ike-group tf-test proposal 1 dh-group 14", "esp-group tf-test proposal 1 encryption aes256",
+			"authentication psk tf-test secret tf-secret-1", "site-to-site peer tf-test tunnel 0 local prefix 198.51.100.0/25",
+			"site-to-site peer tf-test tunnel 1 remote port 443"},
+			groups(`dead_peer_detection = {}
+  proposal = { 1 = { dh_group = 14, encryption = "aes256", hash = "sha256" } }`, `proposal = { 1 = { encryption = "aes256", hash = "sha256" } }`),
+			psk("tf-secret-1"), peer(`connection_type = "none"`, `authentication_remote_id = "192.0.2.251"`, `tunnel = {
+				0 = { local_prefixes = ["198.51.100.0/25"], remote_prefixes = ["198.51.100.128/25"] }
+				1 = { local_prefixes = ["203.0.113.0/25"], remote_prefixes = ["203.0.113.128/25"], protocol = "tcp", remote_port = 443 }
+			}`)),
+		b.importStep("vyos_ipsec_ike_group.test", "tf-test"), b.importStep("vyos_ipsec_esp_group.test", "tf-test"),
+		b.importStep("vyos_ipsec_psk.test", "tf-test"), b.importStep("vyos_ipsec_site_to_site_peer.test", "tf-test"),
+		step([]string{"ike-group tf-test dead-peer-detection action restart", "ike-group tf-test lifetime 3600", "!ike-group tf-test proposal 2",
+			"authentication psk tf-test secret tf-secret-2", "!authentication psk tf-test secret tf-secret-1", "!site-to-site peer tf-test tunnel 1",
+			"site-to-site peer tf-test disable"},
+			groups(`dead_peer_detection = { action = "restart" }
+  lifetime = 3600
+  proposal = { 1 = { dh_group = 19, encryption = "aes256gcm128", hash = "sha256" } }`, `proposal = { 1 = { encryption = "aes256gcm128", hash = "sha256" } }`),
+			psk("tf-secret-2"), peer(`connection_type = "none"`, "disable = true", `tunnel = {
+				0 = { local_prefixes = ["198.51.100.0/25"], remote_prefixes = ["198.51.100.128/25"] }
+			}`)),
+	)
+}
+
+func TestIPsec(t *testing.T) {
+	_, b := simulated(t)
+	b.ipsec("dum0")
+}
+
 func TestVRRP(t *testing.T) {
 	_, b := simulated(t)
 	b.vrrp("dum0")
