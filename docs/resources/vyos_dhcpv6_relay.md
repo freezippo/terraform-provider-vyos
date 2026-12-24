@@ -1,35 +1,81 @@
+---
+page_title: "vyos_dhcpv6_relay Resource"
+subcategory: "Services"
+description: |-
+  Sends the DHCPv6 requests of a network to a DHCPv6 server in a different network.
+---
+
+<!-- cmd/gen makes this file from schema/docs.yaml, the schema and the example. Do not change it. -->
+
 # vyos_dhcpv6_relay
 
-<!-- cmd/gen makes this file. Do not change it. -->
-
-DHCPv6 Relay Agent parameters.
+Sends the DHCPv6 requests of a network to a DHCPv6 server in a different network.
 
 VyOS path: `service dhcpv6-relay`
 
-## Import
+## Example Usage
 
-```bash
-tofu import vyos_dhcpv6_relay.example 'service dhcpv6-relay'
+```hcl
+resource "vyos_dhcpv6_relay" "main" {
+  listen_interfaces   = { eth1 = {} }
+  upstream_interfaces = { eth2 = { addresses = ["2001:db8:100::67"] } }
+}
 ```
 
-## Attributes
+## Dependencies
 
-| Attribute | Type | Description |
-|---|---|---|
-| `disable` | bool | Disable instance. |
-| `listen_interfaces` | map of objects, required | Interface for DHCPv6 Relay Agent to listen for requests. See the section below. |
-| `max_hop_count` | number | Maximum hop count for which requests will be processed. Rule: max-hop-count must be a value between 1 and 255. VyOS default: `10`. |
-| `upstream_interfaces` | map of objects, required | Interface for DHCPv6 Relay Agent forward requests out. See the section below. |
-| `use_interface_id_option` | bool | Option to set DHCPv6 interface-ID option. |
+VyOS needs these items first. Refer to them, or write `depends_on`:
 
-### `listen_interfaces.<key>`
+- The interfaces
 
-| Attribute | Type | Description |
-|---|---|---|
-| `address` | string | IPv6 address on listen-interface listen for requests on. Rule: the VyOS format ipv6-address. |
+## Notes
 
-### `upstream_interfaces.<key>`
+- A router has only one resource of this type.
 
-| Attribute | Type | Description |
-|---|---|---|
-| `addresses` | set of string, required | IPv6 address to forward requests to. Rule: the VyOS format ipv6-address. |
+## Schema
+
+### Required
+
+- `listen_interfaces` (Map of Object) Interface for DHCPv6 Relay Agent to listen for requests. See the [nested schema](#nested--listen_interfaces).
+- `upstream_interfaces` (Map of Object) Interface for DHCPv6 Relay Agent forward requests out. See the [nested schema](#nested--upstream_interfaces).
+
+### Optional
+
+- `disable` (Boolean) Disable instance.
+- `max_hop_count` (Number) Maximum hop count for which requests will be processed. Value: 1 to 255. VyOS default: `10`.
+- `use_interface_id_option` (Boolean) Option to set DHCPv6 interface-ID option.
+
+<a id="nested--listen_interfaces"></a>
+### Nested schema for `listen_interfaces.<key>`
+
+Optional:
+
+- `address` (String) IPv6 address on listen-interface listen for requests on. Value: an IPv6 address.
+
+<a id="nested--upstream_interfaces"></a>
+### Nested schema for `upstream_interfaces.<key>`
+
+Required:
+
+- `addresses` (Set of String) IPv6 address to forward requests to. Value: an IPv6 address.
+
+## Import
+
+The ID is always `service dhcpv6-relay`.
+
+```bash
+tofu import vyos_dhcpv6_relay.main 'service dhcpv6-relay'
+```
+
+As an alternative, write an `import` block. OpenTofu then shows the import in the plan:
+
+```hcl
+import {
+  to = vyos_dhcpv6_relay.main
+  id = "service dhcpv6-relay"
+}
+```
+
+## Related documents
+
+- [`vyos_dhcp_relay`](vyos_dhcp_relay.md)

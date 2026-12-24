@@ -1,0 +1,1083 @@
+# The part of the resource documentation that a person writes. "make gen" adds the schema and the example
+# from examples/resources, and writes docs/resources. Use Simplified Technical English.
+#
+# The first sentence of "description" also goes into the catalog. "import" is only for vyos_config.
+common:
+  - &rename >-
+    To change the name while a different resource uses it, set `lifecycle { create_before_destroy = true }`.
+    OpenTofu then makes the new object first. Set it also before you remove the object together with the reference.
+  - &vlan >-
+    `vif` contains the VLAN interfaces. The map key is the VLAN ID. Other resources use the name with a dot, for example `eth1.10`.
+  - &chain >-
+    This resource contains all rules of the chain. VyOS gets the rules and `default_action` in one commit.
+    If a person adds a rule on the router, the next plan removes it.
+  - &ruleset >-
+    This resource contains all rules of the ruleset. If a person adds a rule on the router, the next plan removes it.
+  - &order >-
+    VyOS examines the rules from the smallest to the largest number and stops at the first match. Leave space between the numbers, for example 10, 20, 30.
+  - &typo >-
+    OpenTofu ignores an unknown attribute name in a rule. A condition with an incorrect name has no effect,
+    and the rule can then match too much traffic. Examine the plan.
+  - &raw >-
+    This chain operates before connection tracking and before the chains `input`, `forward` and `output`. An accept rule in those chains
+    does not help if this chain drops the traffic. With `default_action = "drop"`, you can lose the access to the router.
+  - &notrack >-
+    The replies of a connection with the action `notrack` do not match rules for the state `established`. Accept them with a different rule.
+  - &groups The firewall groups, the interfaces and the ruleset in `jump_target` that a rule uses
+  - &bridge >-
+    If the management traffic uses a bridge, `default_action = "drop"` can stop the access to the router. It also drops ARP.
+  - &nat >-
+    Each NAT rule is one resource. The provider cannot see a rule that a person adds on the router. Leave space between the numbers, for example 100, 110, 120.
+  - &pem >-
+    VyOS wants the text between the `BEGIN` and `END` lines of a PEM file, without line breaks. The `replace` function in the example makes it.
+    The file must contain only one item, and no text outside of these lines.
+  - &pkcs8 >-
+    A private key must have the PKCS#8 format (`BEGIN PRIVATE KEY`). VyOS rejects `BEGIN RSA PRIVATE KEY`. To change the format, use
+    `openssl pkcs8 -topk8 -nocrypt`. For a key from the `tls` provider, use `private_key_pem_pkcs8`.
+  - &users The passwords of the local users are sensitive in the plan, but the state contains them. Use state encryption.
+  - &port443 >-
+    The HTTPS API of VyOS uses TCP port 443. This service has the same default port. Set a different port or a different listen address,
+    or you can lose the access for OpenTofu.
+  - &qosname Use a different name for each QoS policy, also if the types are different. VyOS finds a conflict only when `vyos_qos_interface` exists.
+  - &qosuse The policy has no effect until a `vyos_qos_interface` uses it.
+  - &vrfproto For a protocol in a VRF that has no resource, use `vyos_config`.
+  - &pki The PKI resources
+
+categories:
+  - name: Interfaces
+    description: Physical ports, bonds, bridges, tunnels and virtual interfaces.
+    resources:
+      - name: vyos_interface_ethernet
+        description: >-
+          Configures an Ethernet port and its VLANs. The addresses can be static, or come from DHCP or DHCPv6.
+        needs: ["`vyos_vrf`, if you set `vrf`"]
+        warnings:
+          - A mistake in the configuration of the management port stops the access to the router. Examine the plan before you apply it.
+        notes:
+          - >-
+            A new VyOS installation writes `offload` settings for each port. Import the port first, and write the `offload_*` attributes in the
+            configuration to keep them.
+          - *vlan
+          - The provider never removes `hw-id`. VyOS uses it to connect the name to the physical port.
+        related: [vyos_interface_bonding, vyos_interface_bridge, vyos_interface_pppoe]
+        guides: [internet-gateway, import-existing-router]
+      - name: vyos_interface_bonding
+        description: Joins two or more Ethernet ports to one logical port, for example with LACP. This gives redundancy and more bandwidth.
+        needs: ["The member ports. A member must not have an address."]
+        notes:
+          - The switch must have the same mode. For `802.3ad`, make an LACP group on the switch.
+          - *vlan
+        related: [vyos_interface_ethernet, vyos_interface_bridge]
+      - name: vyos_interface_bridge
+        description: Connects two or more interfaces to one Ethernet network (layer 2). The bridge can know VLANs.
+        needs: ["The member interfaces. A member must not have an address."]
+        notes:
+          - With `enable_vlan = true`, set `allowed_vlans` for a trunk port and `native_vlan` for an access port.
+          - *vlan
+        related: [vyos_interface_vxlan, vyos_firewall_bridge_forward]
+      - name: vyos_interface_dummy
+        description: >-
+          Makes an interface that is always up and does not depend on a port. Use it for addresses of services, router IDs and tests.
+        related: [vyos_interface_loopback, vyos_bgp]
+      - name: vyos_interface_loopback
+        description: Adds addresses to the loopback interface `lo`. The addresses `127.0.0.1` and `::1` always exist.
+        related: [vyos_interface_dummy]
+      - name: vyos_interface_pseudo_ethernet
+        description: Makes an interface with its own MAC address on top of a different interface (MACVLAN).
+        needs: ["The interface in `source_interface`"]
+        notes:
+          - VyOS does not move an existing interface if you change `source_interface`. Use a new name.
+        related: [vyos_interface_ethernet]
+      - name: vyos_virtual_ethernets
+        description: >-
+          Makes pairs of virtual Ethernet interfaces. The two ends of a pair operate as a cable, for example between two VRFs.
+        needs: ["`vyos_vrf`, if you set `vrf`"]
+        notes:
+          - This resource contains all virtual Ethernet interfaces, because the two ends refer to each other. Write `peer_name` as text.
+          - >-
+            VyOS does not change existing pairs. To connect them differently, use new names, or remove the pairs, apply, and add them again.
+          - If an interface is a bridge member, remove it from the bridge and apply before you remove the pair.
+          - "Use names with the same number of digits. VyOS rejects the removal of `veth1` if `veth10` exists."
+        related: [vyos_vrf, vyos_interface_bridge]
+      - name: vyos_interface_tunnel
+        description: Makes a tunnel without encryption, for example GRE, IPIP, SIT or ERSPAN.
+        needs: ["An interface with the address in `source_address`"]
+        notes:
+          - A tunnel makes the maximum packet size smaller. Set `mtu`, or set `ip_adjust_mss` to correct the TCP connections.
+          - The traffic has no encryption. For traffic through the internet, use WireGuard or IPsec.
+        related: [vyos_interface_wireguard, vyos_interface_vti]
+      - name: vyos_interface_vti
+        description: >-
+          Makes a virtual tunnel interface (VTI) for a route-based IPsec VPN. The routing table selects the traffic for the VPN.
+        notes:
+          - The interface is up only while the IPsec peer has a connection.
+          - Set `options_disable_route_autoinstall = true` in `vyos_ipsec`.
+        related: [vyos_ipsec_site_to_site_peer, vyos_ipsec]
+        guides: [site-to-site-vpn]
+      - name: vyos_interface_vxlan
+        description: Makes a VXLAN interface. It transports an Ethernet network through an IP network.
+        needs: ["An interface with the address in `source_address`"]
+        notes:
+          - To connect local ports to the VXLAN, make a bridge with the VXLAN interface and the ports.
+          - VXLAN adds 50 bytes to each packet on IPv4. Set `mtu` accordingly.
+          - The traffic has no encryption.
+        related: [vyos_interface_bridge]
+      - name: vyos_interface_wireguard
+        description: Makes a WireGuard interface with its peers. Use it for a VPN between sites or for remote users.
+        notes:
+          - To make the keys, use `wg genkey` and `wg pubkey`. The provider does not make keys.
+          - "`allowed_ips` does not add routes. Add a `vyos_static_route` for the networks behind a peer."
+          - If a peer is behind NAT, set `persistent_keepalive = 25`.
+          - Accept the UDP port in `vyos_firewall_ipv4_input`.
+        related: [vyos_static_route, vyos_firewall_ipv4_input]
+        guides: [remote-access-vpn]
+      - name: vyos_interface_openvpn
+        description: Makes an OpenVPN interface as a server, a client or a site-to-site tunnel.
+        needs: [*pki]
+        notes:
+          - >-
+            `shared_secret_key`, `tls_auth_key` and `tls_crypt_key` are names of `vyos_pki_openvpn_shared_secret` resources, not keys.
+          - A map key of `server_clients` is the common name in the certificate of the client.
+        related: [vyos_pki_ca, vyos_pki_certificate, vyos_pki_dh, vyos_pki_openvpn_shared_secret]
+      - name: vyos_interface_pppoe
+        description: Connects to an internet provider with PPPoE, for example on a DSL or fiber line.
+        needs: ["The interface in `source_interface`. It does not need an address."]
+        notes:
+          - VyOS adds a default route through this interface. To prevent it, set `no_default_route = true`.
+          - PPPoE uses 8 bytes of each packet. Set `mtu = 1492` and `ip_adjust_mss = "clamp-mss-to-pmtu"`.
+        related: [vyos_nat_source_rule, vyos_interface_ethernet]
+
+  - name: Static routing
+    description: Static routes, routing tables and ARP entries.
+    resources:
+      - name: vyos_static_route
+        description: >-
+          Configures one static IPv4 route. The target is a gateway, an interface, or nothing (`blackhole` and `reject`).
+        notes:
+          - Many gateways with the same `distance` share the traffic. A gateway with a larger `distance` is a reserve.
+          - VyOS uses the reserve only if the interface of the first gateway is down. To examine the gateway itself, use `bfd` or `vyos_failover_route`.
+        related: [vyos_static_route6, vyos_failover_route, vyos_static_table, vyos_vrf_static_route]
+      - name: vyos_static_route6
+        description: Configures one static IPv6 route. The target is a gateway, an interface, or nothing (`blackhole` and `reject`).
+        notes:
+          - "A link-local gateway (`fe80::...`) needs `interface`."
+        related: [vyos_static_route, vyos_vrf_static_route6]
+      - name: vyos_static_table
+        description: Configures an extra routing table with its routes. A policy route or a local policy route selects this table for some of the traffic.
+        notes:
+          - The table contains only the routes that you write. It does not contain the connected networks.
+        related: [vyos_policy_route, vyos_policy_local_route]
+        guides: [two-providers]
+      - name: vyos_static_arp
+        description: Configures static ARP entries on one interface.
+        needs: ["The interface, with an address in the same network"]
+        notes:
+          - >-
+            VyOS 2026.03 does not remove the last entries from the kernel when you destroy this resource. They stay until a reboot,
+            or until you remove them with `ip neigh del`.
+      - name: vyos_failover_route
+        description: >-
+          Configures a route with gateways that VyOS examines at regular intervals. If the target does not reply, VyOS removes the gateway from the routing table.
+        needs: ["The interfaces of the gateways"]
+        warnings:
+          - >-
+            The default metric is 1. A route to `0.0.0.0/0` thus has priority over other default routes, and can change the path of the management traffic.
+        notes:
+          - Use a target behind the gateway, not the gateway itself. The check then also finds a fault in the network of the provider.
+        related: [vyos_static_route, vyos_wan_load_balancing]
+        guides: [two-providers]
+
+  - name: Dynamic routing
+    description: BGP, OSPF, IS-IS, MPLS, segment routing, BFD and RPKI.
+    resources:
+      - name: vyos_bgp
+        description: >-
+          Configures the BGP process: the AS number, the networks, the peer groups and the general parameters. Each neighbor is a different resource.
+        notes:
+          - >-
+            VyOS announces a prefix in `network` also if the routing table does not contain it. To change this, set `parameters_network_import_check = true`.
+            Add a `blackhole` route for your prefix, thus traffic to unused addresses does not go back to the provider.
+          - Peer groups are part of this resource, because `listen_range` refers to them.
+        related: [vyos_bgp_neighbor, vyos_route_map, vyos_prefix_list, vyos_vrf_bgp]
+        guides: [bgp-edge]
+      - name: vyos_bgp_neighbor
+        description: Configures one BGP neighbor with its filters and its address families. The neighbor is an address or an interface.
+        needs: ["`vyos_bgp`. Always write `depends_on`, because no attribute refers to it."]
+        warnings:
+          - >-
+            Without a filter, VyOS accepts all prefixes from an external peer and announces all its BGP routes to it. A router with two providers can then become a transit network.
+            Set a prefix list or a route map for the two directions. To make a filter mandatory, set `parameters_ebgp_requires_policy = true` in `vyos_bgp`.
+        notes:
+          - A neighbor exchanges prefixes only for the address families that exist. Write at least `ipv4_unicast = {}`.
+          - "`remote_as` is a number, or `internal`, `external` or `auto`."
+          - For an internal peer, set `update_source` to the address of a loopback or dummy interface.
+        related: [vyos_bgp, vyos_prefix_list, vyos_route_map, vyos_bfd_profile]
+        guides: [bgp-edge]
+      - name: vyos_ospf
+        description: Configures OSPF for IPv4 with its areas and interfaces.
+        needs: ["The interfaces, the access lists and the route maps"]
+        notes:
+          - Use `networks` in an area or `area` in an interface. VyOS rejects a configuration that contains the two.
+          - Set `parameters_router_id`. If you do not, the router ID can change when an address changes.
+        related: [vyos_ospfv3, vyos_vrf_ospf, vyos_route_map]
+      - name: vyos_ospfv3
+        description: Configures OSPFv3 for IPv6 with its areas and interfaces.
+        needs: ["The interfaces and the route maps"]
+        notes:
+          - The router ID has the format of an IPv4 address, also for IPv6.
+        related: [vyos_ospf, vyos_vrf_ospfv3]
+      - name: vyos_isis
+        description: Configures the IS-IS routing protocol with its interfaces.
+        needs: ["The interfaces"]
+        notes:
+          - "`net` contains the area, the system ID and the selector `00`. The system ID must be different on each router."
+        related: [vyos_mpls, vyos_segment_routing, vyos_vrf_isis]
+      - name: vyos_mpls
+        description: Configures MPLS and the label distribution protocol (LDP).
+        needs: ["The interfaces, and a routing protocol that announces the router IDs"]
+        notes:
+          - Set `interfaces` and also `ldp_interfaces`. The first starts MPLS on the interface, the second starts LDP.
+        related: [vyos_isis, vyos_ospf]
+      - name: vyos_segment_routing
+        description: Configures segment routing with IPv6 (SRv6) and its locators.
+        notes:
+          - >-
+            The prefix length of a locator must be `block_len` + `node_len`. The default is 40 + 24, thus `/64`. The format `usid-f3216` needs 32 + 16.
+            The provider gives an error for an incorrect length. VyOS accepts it, but then rejects each subsequent commit that changes the routing.
+        related: [vyos_isis]
+      - name: vyos_bfd_profile
+        description: Configures a BFD profile with the intervals for the detection of a fault. Many peers and protocols can use it.
+        notes: [*rename]
+        related: [vyos_bfd_peer, vyos_bgp_neighbor]
+      - name: vyos_bfd_peer
+        description: Configures one BFD peer. BFD finds a fault of the connection in less than one second.
+        needs: ["`vyos_bfd_profile`, if you set `profile`"]
+        notes:
+          - For BGP, OSPF or IS-IS, set `bfd` in that resource. The protocol then makes the BFD session itself.
+          - The interval multiplied by `interval_multiplier` gives the detection time.
+        related: [vyos_bfd_profile]
+      - name: vyos_rpki
+        description: Connects the router to RPKI validators. A route map can then reject BGP routes with an incorrect origin.
+        needs: ["`vyos_pki_openssh`, if you use SSH"]
+        notes:
+          - RPKI alone does not reject routes. Use `match_rpki` in a `vyos_route_map`, and use the route map in the BGP neighbor.
+        related: [vyos_route_map, vyos_pki_openssh]
+        guides: [bgp-edge]
+
+  - name: Routing policy
+    description: Filters for routes, and routing that depends on the source or the type of the traffic.
+    resources:
+      - name: vyos_prefix_list
+        description: Configures a list of IPv4 prefixes to filter routes. Use it in a route map or directly in a BGP neighbor.
+        notes:
+          - Without `ge` and `le`, the rule matches only the exact prefix.
+          - A prefix that matches no rule is denied.
+          - *rename
+        related: [vyos_prefix_list6, vyos_route_map, vyos_bgp_neighbor]
+      - name: vyos_prefix_list6
+        description: Configures a list of IPv6 prefixes to filter routes. Use it in a route map or directly in a BGP neighbor.
+        notes:
+          - Without `ge` and `le`, the rule matches only the exact prefix.
+          - A prefix that matches no rule is denied.
+          - *rename
+        related: [vyos_prefix_list, vyos_route_map]
+      - name: vyos_route_map
+        description: Configures a route map. It accepts, rejects or changes routes, for example between BGP and the routing table.
+        needs: ["The lists that `match_*` refers to"]
+        notes:
+          - All `match_*` conditions of a rule must agree. A rule without a condition matches all routes.
+          - A route that matches no rule is denied. End the map with a rule `permit` if you do not want this.
+          - *rename
+        related: [vyos_prefix_list, vyos_as_path_list, vyos_community_list, vyos_bgp_neighbor]
+        guides: [bgp-edge]
+      - name: vyos_as_path_list
+        description: Configures a list of regular expressions for the BGP AS path. Use it in a route map.
+        notes: [*rename]
+        related: [vyos_route_map]
+      - name: vyos_community_list
+        description: Configures a list of BGP communities. Use it in a route map.
+        notes: [*rename]
+        related: [vyos_route_map, vyos_large_community_list, vyos_extcommunity_list]
+      - name: vyos_extcommunity_list
+        description: Configures a list of extended BGP communities, for example route targets. Use it in a route map.
+        notes: [*rename]
+        related: [vyos_route_map]
+      - name: vyos_large_community_list
+        description: Configures a list of large BGP communities (three numbers of 32 bits). Use it in a route map.
+        notes: [*rename]
+        related: [vyos_route_map]
+      - name: vyos_access_list
+        description: Configures a numbered IPv4 access list to filter routes. It does not filter the traffic, use the firewall for that.
+        notes:
+          - The mask is an inverse mask. For example, `0.0.0.255` is a `/24` network.
+          - The numbers 1 to 99 and 1300 to 1999 are standard lists, which examine only the source. The numbers 100 to 199 and 2000 to 2699 are extended lists.
+          - *rename
+        related: [vyos_prefix_list, vyos_route_map]
+      - name: vyos_access_list6
+        description: Configures an IPv6 access list to filter routes. It does not filter the traffic, use the firewall for that.
+        notes: [*rename]
+        related: [vyos_prefix_list6, vyos_route_map]
+      - name: vyos_policy_route
+        description: >-
+          Configures policy-based routing for IPv4 traffic through the router. A rule selects a routing table by the source, the protocol, the port or a mark.
+        needs: ["The interfaces, the firewall groups, the VRF in `set_vrf`, and `vyos_static_table`"]
+        warnings:
+          - >-
+            A policy on the management interface can stop the access to the router, if a rule drops the traffic or uses a different table.
+          - *typo
+        notes:
+          - Put the routes for `set_table` in `vyos_static_table`.
+          - Start with a rule that sends the traffic between internal networks to the table `main`.
+          - *order
+        related: [vyos_static_table, vyos_policy_local_route, vyos_policy_route6]
+        guides: [two-providers]
+      - name: vyos_policy_route6
+        description: >-
+          Configures policy-based routing for IPv6 traffic through the router. A rule selects a routing table by the source, the protocol, the port or a mark.
+        needs: ["The interfaces, the firewall groups, the VRF in `set_vrf`, and `vyos_static_table`"]
+        warnings:
+          - >-
+            A policy on the management interface can stop the access to the router, if a rule drops the traffic or uses a different table.
+          - *typo
+        notes: [*order]
+        related: [vyos_static_table, vyos_policy_route]
+      - name: vyos_policy_local_route
+        description: Configures policy-based routing for IPv4 traffic from the router itself. Use it if the router has addresses from two providers.
+        needs: ["`vyos_static_table`"]
+        notes: [*order]
+        related: [vyos_static_table, vyos_policy_route]
+        guides: [two-providers]
+      - name: vyos_policy_local_route6
+        description: Configures policy-based routing for IPv6 traffic from the router itself.
+        needs: ["`vyos_static_table`"]
+        notes: [*order]
+        related: [vyos_static_table, vyos_policy_local_route]
+
+  - name: VRF
+    description: Independent routing tables on one router, and the protocols in them.
+    resources:
+      - name: vyos_vrf
+        description: Makes a VRF, which is an independent routing instance. The interfaces in it do not see the routes of other VRFs.
+        notes:
+          - VyOS cannot change `table`. To change it, remove the VRF and make it again.
+          - >-
+            To change the name, first remove `vrf` from the interfaces and apply. Then change the name. `create_before_destroy` operates only if the new VRF
+            has a different `table`.
+          - To put an interface in the VRF, set `vrf` in the resource of the interface.
+          - *vrfproto
+        related: [vyos_vrf_static_route, vyos_vrf_bgp, vyos_vrf_ospf]
+      - name: vyos_vrf_static_route
+        description: Configures one static IPv4 route in a VRF.
+        needs: ["`vyos_vrf`"]
+        related: [vyos_vrf, vyos_static_route]
+      - name: vyos_vrf_static_route6
+        description: Configures one static IPv6 route in a VRF.
+        needs: ["`vyos_vrf`"]
+        related: [vyos_vrf, vyos_static_route6]
+      - name: vyos_vrf_bgp
+        description: Configures the BGP process in a VRF. Each neighbor is a different resource.
+        needs: ["`vyos_vrf`"]
+        warnings:
+          - This resource does not manage `rd`, `route-target`, the VPN import and export, and EVPN. The destroy operation removes them.
+        related: [vyos_vrf_bgp_neighbor, vyos_bgp]
+      - name: vyos_vrf_bgp_neighbor
+        description: Configures one BGP neighbor in a VRF.
+        needs: ["`vyos_vrf_bgp`. If you write `vrf = vyos_vrf_bgp.<name>.vrf`, OpenTofu uses the correct sequence."]
+        related: [vyos_vrf_bgp, vyos_bgp_neighbor]
+      - name: vyos_vrf_ospf
+        description: Configures OSPF for IPv4 in a VRF.
+        needs: ["`vyos_vrf`, and the interfaces in it"]
+        notes:
+          - Use `networks` in an area or `area` in an interface. VyOS rejects a configuration that contains the two.
+        related: [vyos_vrf, vyos_ospf]
+      - name: vyos_vrf_ospfv3
+        description: Configures OSPFv3 for IPv6 in a VRF.
+        needs: ["`vyos_vrf`, and the interfaces in it"]
+        related: [vyos_vrf, vyos_ospfv3]
+      - name: vyos_vrf_isis
+        description: Configures IS-IS in a VRF.
+        needs: ["`vyos_vrf`, and the interfaces in it"]
+        related: [vyos_vrf, vyos_isis]
+
+  - name: Firewall
+    description: Chains, rulesets, zones and global options of the firewall.
+    resources:
+      - name: vyos_firewall_ipv4_input
+        description: Filters the IPv4 traffic to the router itself, for example SSH, DNS and the HTTPS API.
+        needs: [*groups]
+        warnings:
+          - >-
+            With `default_action = "drop"`, you can lose the access to the router, also for OpenTofu. In the same resource, write a rule that accepts TCP port 443
+            from your management network. Examine the plan before you apply it.
+          - *typo
+        notes:
+          - *chain
+          - *order
+          - After a destroy operation, VyOS accepts all traffic, if no local zone or state policy drops it.
+        related: [vyos_firewall_ipv4_forward, vyos_firewall_network_group, vyos_firewall_zones]
+        guides: [internet-gateway, safe-changes]
+      - name: vyos_firewall_ipv4_forward
+        description: Filters the IPv4 traffic through the router, for example between the LAN and the internet.
+        needs: [*groups]
+        warnings: [*typo]
+        notes:
+          - *chain
+          - *order
+          - The destination NAT operates before this chain. A rule for a port forward must use the internal address and the internal port.
+        related: [vyos_firewall_ipv4_ruleset, vyos_firewall_flowtable, vyos_nat_destination_rule]
+        guides: [internet-gateway]
+      - name: vyos_firewall_ipv4_output
+        description: Filters the IPv4 traffic that the router itself sends.
+        needs: [*groups]
+        warnings:
+          - >-
+            With `default_action = "drop"`, the firewall also drops the replies of the router to OpenTofu and SSH. Write a rule that accepts established connections.
+          - *typo
+        notes: [*chain, *order]
+        related: [vyos_firewall_ipv4_input]
+      - name: vyos_firewall_ipv4_ruleset
+        description: Configures an IPv4 ruleset with a name. A zone, or a rule with the action `jump`, uses it.
+        needs: [*groups]
+        warnings: [*typo]
+        notes:
+          - *ruleset
+          - *order
+          - With `default_action = "return"`, the traffic goes back to the chain that made the jump.
+          - *rename
+        related: [vyos_firewall_ipv4_forward, vyos_firewall_zones]
+        guides: [zone-firewall]
+      - name: vyos_firewall_ipv4_prerouting_raw
+        description: >-
+          Filters all IPv4 traffic that arrives, before connection tracking. Use it to drop attacks early, or to exclude traffic from connection tracking.
+        needs: [*groups]
+        warnings: [*raw, *typo]
+        notes: [*chain, *order, *notrack]
+        related: [vyos_firewall_ipv4_output_raw, vyos_system_conntrack]
+      - name: vyos_firewall_ipv4_output_raw
+        description: Filters the IPv4 traffic that the router itself sends, before connection tracking.
+        needs: [*groups]
+        warnings: [*raw, *typo]
+        notes: [*chain, *order, *notrack]
+        related: [vyos_firewall_ipv4_prerouting_raw]
+      - name: vyos_firewall_ipv6_input
+        description: Filters the IPv6 traffic to the router itself.
+        needs: [*groups]
+        warnings:
+          - >-
+            With `default_action = "drop"`, accept ICMPv6 and the management traffic. Neighbor discovery uses ICMPv6, and without it IPv6 does not operate.
+          - *typo
+        notes: [*chain, *order]
+        related: [vyos_firewall_ipv6_forward, vyos_firewall_ipv4_input]
+      - name: vyos_firewall_ipv6_forward
+        description: Filters the IPv6 traffic through the router. IPv6 usually has no NAT, thus this chain is the only protection of the LAN.
+        needs: [*groups]
+        warnings: [*typo]
+        notes:
+          - *chain
+          - *order
+          - Accept ICMPv6. IPv6 needs the message `packet-too-big` to find the correct packet size.
+        related: [vyos_firewall_ipv6_input, vyos_firewall_ipv6_ruleset]
+      - name: vyos_firewall_ipv6_output
+        description: Filters the IPv6 traffic that the router itself sends.
+        needs: [*groups]
+        warnings:
+          - >-
+            With `default_action = "drop"`, accept ICMPv6 and established connections. If you do not, the replies of the router and neighbor discovery stop.
+          - *typo
+        notes: [*chain, *order]
+        related: [vyos_firewall_ipv6_input]
+      - name: vyos_firewall_ipv6_ruleset
+        description: Configures an IPv6 ruleset with a name. A zone, or a rule with the action `jump`, uses it.
+        needs: [*groups]
+        warnings: [*typo]
+        notes: [*ruleset, *order, *rename]
+        related: [vyos_firewall_ipv6_forward, vyos_firewall_zones]
+      - name: vyos_firewall_ipv6_prerouting_raw
+        description: Filters all IPv6 traffic that arrives, before connection tracking.
+        needs: [*groups]
+        warnings: [*raw, *typo]
+        notes: [*chain, *order, *notrack]
+        related: [vyos_firewall_ipv6_output_raw]
+      - name: vyos_firewall_ipv6_output_raw
+        description: Filters the IPv6 traffic that the router itself sends, before connection tracking.
+        needs: [*groups]
+        warnings: [*raw, *typo]
+        notes: [*chain, *order, *notrack]
+        related: [vyos_firewall_ipv6_prerouting_raw]
+      - name: vyos_firewall_bridge_forward
+        description: Filters the Ethernet traffic between the ports of a bridge.
+        needs: [*groups]
+        warnings: [*bridge, *typo]
+        notes: [*chain, *order]
+        related: [vyos_interface_bridge, vyos_firewall_bridge_ruleset]
+      - name: vyos_firewall_bridge_input
+        description: Filters the Ethernet traffic from a bridge to the router itself.
+        needs: [*groups]
+        warnings: [*bridge, *typo]
+        notes: [*chain, *order]
+        related: [vyos_firewall_bridge_forward]
+      - name: vyos_firewall_bridge_output
+        description: Filters the Ethernet traffic from the router itself to a bridge.
+        needs: [*groups]
+        warnings: [*bridge, *typo]
+        notes: [*chain, *order]
+        related: [vyos_firewall_bridge_forward]
+      - name: vyos_firewall_bridge_prerouting
+        description: Filters the Ethernet traffic that arrives on a bridge, before connection tracking.
+        needs: [*groups]
+        warnings: [*bridge, *typo]
+        notes: [*chain, *order, *notrack]
+        related: [vyos_firewall_bridge_forward]
+      - name: vyos_firewall_bridge_ruleset
+        description: Configures a bridge ruleset with a name. A rule with the action `jump` uses it.
+        needs: [*groups]
+        warnings: [*typo]
+        notes: [*ruleset, *order, *rename]
+        related: [vyos_firewall_bridge_forward]
+      - name: vyos_firewall_zones
+        description: >-
+          Configures a zone firewall. Each zone contains interfaces, and a ruleset controls the traffic from one zone to a different zone.
+        needs: ["The interfaces, the VRFs and the rulesets"]
+        warnings:
+          - >-
+            A zone with `local_zone = true` is the router itself. VyOS drops all traffic to and from the router that has no applicable ruleset in `from`.
+            An accept rule in `vyos_firewall_ipv4_input` does not prevent this. Permit the management traffic in the two directions.
+        notes:
+          - This resource contains all zones, because two zones can refer to each other. Write the name of the other zone as text.
+          - "`from` in the zone `LAN` controls the traffic that goes into the zone `LAN`."
+          - VyOS accepts the traffic between interfaces of the same zone, unless you set `intra_zone_action`.
+        related: [vyos_firewall_ipv4_ruleset, vyos_firewall_ipv6_ruleset]
+        guides: [zone-firewall]
+      - name: vyos_firewall_global_options
+        description: Configures the options for the full firewall, for example the state policy, ICMP redirects and the timeouts of connections.
+        warnings:
+          - >-
+            VyOS applies `state_policy_*_action` before the rules of each chain. An action `drop` or `reject` for established connections stops the access to the router.
+        related: [vyos_firewall_ipv4_input, vyos_system_conntrack]
+      - name: vyos_firewall_flowtable
+        description: >-
+          Configures a flowtable. Established connections use a short path through the router and bypass most of the firewall. This makes the router faster.
+        needs: ["The interfaces"]
+        notes:
+          - A forward rule with the action `offload` sends the connections to the flowtable.
+          - "`offload = \"hardware\"` needs a network card with this function."
+        related: [vyos_firewall_ipv4_forward]
+
+  - name: Firewall groups
+    description: Lists of addresses, networks, ports and interfaces for the firewall, NAT and policy routes.
+    resources:
+      - name: vyos_firewall_address_group
+        description: Configures a list of IPv4 addresses and address ranges.
+        notes: &groupnotes
+          - "Refer to a group with its name, for example `vyos_firewall_address_group.servers.name`. VyOS rejects a rule if the group does not exist."
+          - VyOS rejects the removal of a group that is in use.
+          - *rename
+          - A `!` in front of the name in a rule matches all traffic that is not in the group.
+        related: [vyos_firewall_network_group, vyos_firewall_ipv6_address_group]
+      - name: vyos_firewall_network_group
+        description: Configures a list of IPv4 networks.
+        notes: *groupnotes
+        related: [vyos_firewall_address_group, vyos_firewall_ipv6_network_group]
+      - name: vyos_firewall_ipv6_address_group
+        description: Configures a list of IPv6 addresses and address ranges.
+        notes: *groupnotes
+        related: [vyos_firewall_address_group]
+      - name: vyos_firewall_ipv6_network_group
+        description: Configures a list of IPv6 networks.
+        notes: *groupnotes
+        related: [vyos_firewall_network_group]
+      - name: vyos_firewall_port_group
+        description: Configures a list of ports, port ranges and service names.
+        notes: *groupnotes
+        related: [vyos_firewall_ipv4_forward]
+      - name: vyos_firewall_interface_group
+        description: Configures a list of interfaces for firewall rules.
+        notes: *groupnotes
+        related: [vyos_firewall_zones]
+      - name: vyos_firewall_mac_group
+        description: Configures a list of MAC addresses.
+        notes: *groupnotes
+      - name: vyos_firewall_domain_group
+        description: Configures a list of domain names. VyOS finds the addresses of the names at regular intervals.
+        notes: *groupnotes
+        related: [vyos_firewall_remote_group]
+      - name: vyos_firewall_remote_group
+        description: Configures a group that VyOS downloads from a URL, for example a list of known attackers.
+        notes:
+          - The person who controls the URL controls the firewall rule. Use HTTPS and a source that you trust.
+          - *rename
+        related: [vyos_firewall_ipv4_input, vyos_firewall_domain_group]
+      - name: vyos_firewall_dynamic_address_group
+        description: >-
+          Configures an IPv4 group that the firewall fills itself. A rule with `add_address_to_group_*` adds the address of the traffic, for example for port knocking.
+        notes:
+          - OpenTofu does not know the addresses in the group.
+          - *rename
+        related: [vyos_firewall_ipv4_input, vyos_firewall_ipv6_dynamic_address_group]
+      - name: vyos_firewall_ipv6_dynamic_address_group
+        description: Configures an IPv6 group that the firewall fills itself. A rule with `add_address_to_group_*` adds the address of the traffic.
+        notes:
+          - OpenTofu does not know the addresses in the group.
+          - *rename
+        related: [vyos_firewall_ipv6_input, vyos_firewall_dynamic_address_group]
+
+  - name: NAT
+    description: Address translation.
+    resources:
+      - name: vyos_nat_source_rule
+        description: Changes the source address of the traffic. Use it to connect a LAN with private addresses to the internet.
+        needs: ["The interface and the firewall groups"]
+        notes:
+          - For a WAN port with a dynamic address, use `translation_address = "masquerade"`.
+          - To exclude traffic from NAT, for example into a VPN, write a rule with a smaller number and `exclude = true`.
+          - *nat
+        related: [vyos_nat_destination_rule]
+        guides: [internet-gateway]
+      - name: vyos_nat_destination_rule
+        description: Changes the destination address of the traffic. Use it for port forwarding and to distribute connections.
+        needs: ["The interface and the firewall groups"]
+        warnings:
+          - A rule for TCP port 443 without `destination_address` or `inbound_interface_name` also takes the traffic to the HTTPS API of the router.
+        notes:
+          - Also accept the traffic in `vyos_firewall_ipv4_forward`. Use the internal address and the internal port there.
+          - *nat
+        related: [vyos_nat_source_rule, vyos_firewall_ipv4_forward]
+        guides: [internet-gateway]
+      - name: vyos_nat_static_rule
+        description: Connects one public address to one internal address in the two directions (1:1 NAT).
+        needs: ["The interface"]
+        notes:
+          - The router must reply to ARP requests for the public address. Add the address to the interface, or ask the provider to route it to the router.
+          - *nat
+        related: [vyos_nat_source_rule, vyos_nat_destination_rule]
+
+  - name: Services
+    description: DHCP, DNS, NTP, SSH, SNMP and the monitoring exporters.
+    resources:
+      - name: vyos_dhcp_server_network
+        description: Configures the DHCP server for one network, with address ranges, options and fixed addresses.
+        needs: ["An interface with an address in the subnet"]
+        notes:
+          - "`subnet_id` must be different for each subnet on the router. Do not change it, because VyOS connects the leases to it."
+          - An address in `static_mapping` can be outside of the ranges.
+        related: [vyos_dhcp_server_high_availability, vyos_dns_forwarding, vyos_dhcp_relay]
+        guides: [internet-gateway]
+      - name: vyos_dhcp_server_high_availability
+        description: Connects the DHCP servers of two routers. If one router stops, the other router continues to give addresses.
+        needs: ["`vyos_dhcp_server_network`, the interface with `source_address`, and the PKI resources"]
+        notes:
+          - The two routers must have the same networks and ranges, the same `name` and the same `mode`. One is `primary`, the other is `secondary`.
+        related: [vyos_dhcp_server_network, vyos_vrrp_group]
+        guides: [high-availability]
+      - name: vyos_dhcp_relay
+        description: Sends the DHCP requests of a network to a DHCP server in a different network.
+        needs: ["The interfaces"]
+        related: [vyos_dhcpv6_relay, vyos_dhcp_server_network]
+      - name: vyos_dhcpv6_relay
+        description: Sends the DHCPv6 requests of a network to a DHCPv6 server in a different network.
+        needs: ["The interfaces"]
+        related: [vyos_dhcp_relay]
+      - name: vyos_dns_forwarding
+        description: >-
+          Configures a DNS resolver with a cache for the clients. It can send some domains to different servers, and can answer for its own domains.
+        needs: ["An interface with the listen address"]
+        warnings:
+          - Permit only your own networks in `allow_from`. An open resolver on the internet is used for attacks.
+        related: [vyos_dhcp_server_network, vyos_system]
+        guides: [internet-gateway]
+      - name: vyos_ntp
+        description: Configures the time servers of the router, and can also give the time to clients.
+        notes:
+          - A new VyOS installation contains this service. Import it first.
+          - Without `allow_clients`, the router does not answer the clients.
+        related: [vyos_system]
+      - name: vyos_ssh
+        description: Configures the SSH server of the router.
+        warnings:
+          - >-
+            The destroy operation stops the SSH access to the router. Make sure that you have a different access. To prevent a mistake, set `lifecycle { prevent_destroy = true }`.
+          - Before you set `disable_password_authentication = true`, make sure that your public key is in `vyos_system_login_user`.
+        related: [vyos_system_login_user, vyos_firewall_ipv4_input]
+      - name: vyos_snmp
+        description: Configures the SNMP agent for the monitoring of the router.
+        needs: ["An interface with the listen address"]
+        warnings:
+          - The names in `communities` are secrets, but they are map keys. OpenTofu shows them in the plan. For a secret access, use SNMPv3.
+        notes:
+          - >-
+            The resource accepts only encrypted SNMPv3 passwords, because VyOS changes a plain password during the commit. To get the value, set the plain password on a
+            router one time, commit, and read the encrypted password with `show service snmp v3`.
+          - The encrypted value depends on the engine ID of the router. It is not correct for a router with a different engine ID.
+      - name: vyos_monitoring_node_exporter
+        description: Starts the Prometheus exporter for the operating system, for example CPU, memory and interfaces.
+        needs: ["An interface with the listen address"]
+        notes: &exporter
+          - The exporter has no authentication. Listen only on an internal address, or limit the access with `vyos_firewall_ipv4_input`.
+        related: [vyos_monitoring_frr_exporter, vyos_monitoring_blackbox_exporter, vyos_monitoring_telegraf]
+      - name: vyos_monitoring_frr_exporter
+        description: Starts the Prometheus exporter for the routing protocols, for example the BGP sessions.
+        needs: ["An interface with the listen address"]
+        notes: *exporter
+        related: [vyos_monitoring_node_exporter, vyos_bgp]
+      - name: vyos_monitoring_blackbox_exporter
+        description: Starts the Prometheus exporter that examines other systems with ICMP and DNS from the router.
+        needs: ["An interface with the listen address"]
+        notes: *exporter
+        related: [vyos_monitoring_node_exporter]
+      - name: vyos_monitoring_telegraf
+        description: Sends the metrics of the router to InfluxDB, or gives them to Prometheus.
+        notes:
+          - >-
+            VyOS 1.5 accepts only InfluxDB tokens with 88 characters that end with `==`. The organization name must have 3 to 51 characters, start with a letter, and must not
+            contain a space or the digit 0.
+        related: [vyos_monitoring_node_exporter]
+
+  - name: System
+    description: The host name, users, logs, kernel parameters and connection tracking.
+    resources:
+      - name: vyos_system
+        description: Configures the host name, the domain, the DNS servers of the router itself, the time zone and static host names.
+        notes:
+          - A new VyOS installation contains a host name. Import this resource first.
+        related: [vyos_ntp, vyos_dns_forwarding]
+        guides: [import-existing-router]
+      - name: vyos_system_login
+        description: Configures RADIUS, TACACS+, the banners and the timeout for the users of the router.
+        notes:
+          - >-
+            VyOS does not accept a line break in a value. For a banner with two lines, write `\\n` in the text, for example `"line 1\\nline 2"`.
+        related: [vyos_system_login_user]
+      - name: vyos_system_login_user
+        description: Configures one local user account with its password and its SSH keys.
+        warnings:
+          - >-
+            The destroy operation removes the account. Make sure that you have a different access. To prevent a mistake, set `lifecycle { prevent_destroy = true }`.
+        notes:
+          - >-
+            Set `encrypted_password`, because VyOS changes a plain password during the commit. To make the value, use `openssl passwd -6` (OpenSSL 1.1.1 or later, not the `openssl` of macOS).
+            VyOS Stream 2026.03 rejects yescrypt hashes (`$y$`).
+          - "`key` of a public key is only the middle part of the line in the `.pub` file, without the type and the comment."
+          - A new VyOS installation contains the user that you selected. Import it first.
+        related: [vyos_ssh, vyos_system_login]
+      - name: vyos_system_option
+        description: Configures different options of the system, for example the performance profile, the keyboard and the kernel options.
+        notes:
+          - A new VyOS installation contains `reboot-on-upgrade-failure`. Import this resource first.
+          - In `performance_profiles`, the sequence is important. VyOS applies the profiles one after the other.
+          - The `kernel_*` attributes, other than `kernel_debug_wireguard`, change the boot parameters. They have an effect after a reboot.
+        related: [vyos_system_sysctl]
+      - name: vyos_system_sysctl
+        description: Sets kernel parameters.
+        notes:
+          - If you remove a parameter, the kernel keeps the last value until the subsequent reboot.
+          - If the kernel rejects a value, VyOS gives no error. Examine the value on the router.
+        related: [vyos_system_option, vyos_system_conntrack]
+      - name: vyos_system_conntrack
+        description: Configures connection tracking, for example the size of the table, the timeouts and the modules for FTP or SIP.
+        needs: ["The firewall groups that a rule uses"]
+        warnings: [*typo]
+        related: [vyos_firewall_global_options, vyos_conntrack_sync]
+      - name: vyos_system_syslog
+        description: Configures the local log and sends the log messages to remote servers.
+        needs: ["The PKI resources, if you use TLS"]
+        notes:
+          - A new VyOS installation contains this configuration. Import it first.
+
+  - name: High availability
+    description: Two routers that replace each other, and the synchronization between them.
+    resources:
+      - name: vyos_vrrp_group
+        description: >-
+          Configures one VRRP group. Two routers share an address, and the router with the highest priority has it. If this router stops, the other router takes the address.
+        needs: ["The interface, with an address of its own"]
+        notes:
+          - The two routers must have the same `vrid` and the same `addresses`. The `vrid` must be different for each group in the same network.
+          - By default, a router with a higher priority takes the address back when it returns. To prevent this, set `no_preempt = true`.
+          - >-
+            To remove a group that is a member of a sync group, set `lifecycle { create_before_destroy = true }` in the group and apply, before the removal. As an alternative,
+            change `members` first and remove the group in a second apply.
+          - "`create_before_destroy` cannot change the name of a group, because VyOS rejects two groups with the same VRID on one interface. Remove the old group first."
+        related: [vyos_vrrp_sync_group, vyos_vrrp_global, vyos_conntrack_sync]
+        guides: [high-availability]
+      - name: vyos_vrrp_sync_group
+        description: Joins VRRP groups. If one group changes to backup, all groups change, thus one router has all addresses.
+        needs: ["The VRRP groups"]
+        notes:
+          - Put the health check in the sync group. VyOS rejects a sync group if one of its members has a health check of its own.
+        related: [vyos_vrrp_group, vyos_conntrack_sync]
+        guides: [high-availability]
+      - name: vyos_vrrp_global
+        description: Configures the general parameters of VRRP, for example the version, the start delay and gratuitous ARP.
+        warnings:
+          - >-
+            With `disable = true`, all VRRP groups and virtual servers stop. The destroy operation starts them again, and the router can then take the virtual addresses.
+        related: [vyos_vrrp_group, vyos_virtual_server]
+      - name: vyos_virtual_server
+        description: Distributes TCP or UDP connections to many servers (layer 4). VyOS removes a server that does not reply.
+        warnings:
+          - A virtual server with port 443 on the management address also takes the traffic to the HTTPS API.
+        related: [vyos_haproxy, vyos_vrrp_group]
+      - name: vyos_conntrack_sync
+        description: Copies the connection table to a second router. The connections of the users continue after a change of the VRRP master.
+        needs: ["`vyos_vrrp_sync_group`, and the interfaces with an address"]
+        notes:
+          - Use a dedicated link between the routers. The traffic has no encryption.
+          - Write the virtual addresses and the addresses of the routers in `ignore_addresses`.
+        related: [vyos_vrrp_sync_group, vyos_system_conntrack]
+        guides: [high-availability]
+      - name: vyos_config_sync
+        description: Makes VyOS send selected parts of its configuration to a second router after each commit.
+        warnings:
+          - >-
+            VyOS does not examine the certificate of the second router. The request contains the API key and the sections, also the private keys in `section_pki` and `section_vpn`.
+            Use a dedicated link or a VPN between the routers, and a different API key for this function.
+        notes:
+          - VyOS sends the sections only after a commit that changes one of them. The creation of the resource does not send the existing configuration.
+          - >-
+            `mode = "load"` replaces the sections on the second router. `mode = "set"` only adds: a firewall rule that you remove on the first router stays on the second router.
+          - >-
+            An empty section, for example `section_interfaces = {}`, synchronizes all of that section. The provider rejects this for `section_service` and `section_system`,
+            because they contain the API keys and the users. Do not synchronize `interfaces` if the two routers have different addresses.
+          - VyOS does not save the configuration on the second router. After a reboot, that router has its old configuration.
+          - >-
+            OpenTofu shows no error if the synchronization fails, and the log of the first router does not show a rejected commit. Examine the configuration of the second router.
+          - Do not manage the same sections of the second router with OpenTofu.
+          - >-
+            If the second router does not reply, each commit that changes a section can wait for `secondary_timeout` (60 seconds by default). Keep the value below 100,
+            because the provider waits 120 seconds for a reply.
+        related: [vyos_vrrp_group, vyos_conntrack_sync]
+
+  - name: Load balancing
+    description: The distribution of connections to servers or to internet providers.
+    resources:
+      - name: vyos_haproxy
+        description: Configures a reverse proxy for HTTP and TCP with HAProxy. It can do the TLS encryption and examines the servers.
+        needs: ["The PKI resources, if you use TLS, and the interface with the listen address"]
+        warnings:
+          - >-
+            A service on port 443 without `listen_addresses` conflicts with the HTTPS API of the router. Write a listen address that OpenTofu does not use.
+        notes:
+          - This resource contains all backends and services, because VyOS examines them together. Write the names of the backends as text.
+        related: [vyos_pki_certificate, vyos_virtual_server]
+      - name: vyos_wan_load_balancing
+        description: Distributes the connections of the LAN to two or more internet providers. A health check removes a provider that has a fault.
+        needs: ["The interfaces and the firewall groups"]
+        warnings:
+          - >-
+            Write a rule with `exclude = true` for the traffic to your internal networks and to the router. If you do not, VyOS sends this traffic to the providers.
+        notes:
+          - This resource contains all health checks and rules, because VyOS examines them together.
+          - VyOS adds source NAT for the connections itself, unless you set `disable_source_nat = true`.
+        related: [vyos_failover_route, vyos_policy_route]
+        guides: [two-providers]
+
+  - name: VPN
+    description: IPsec between sites, and access for remote users. WireGuard and OpenVPN are in the category Interfaces.
+    resources:
+      - name: vyos_ipsec
+        description: Configures the general options of IPsec. The groups, the keys and the peers are different resources.
+        notes:
+          - For a peer with `vti_bind`, set `options_disable_route_autoinstall = true`.
+        related: [vyos_ipsec_site_to_site_peer, vyos_l2tp]
+        guides: [site-to-site-vpn]
+      - name: vyos_ipsec_ike_group
+        description: Configures the encryption of the first phase of IPsec (IKE), which makes the connection between the two sides.
+        notes:
+          - The two sides must have one proposal in common.
+          - Use `key_exchange = "ikev2"`, unless the other side knows only IKEv1.
+          - *rename
+        related: [vyos_ipsec_esp_group, vyos_ipsec_site_to_site_peer]
+        guides: [site-to-site-vpn]
+      - name: vyos_ipsec_esp_group
+        description: Configures the encryption of the second phase of IPsec (ESP), which protects the data.
+        notes:
+          - The two sides must have one proposal in common, and the same `pfs`.
+          - *rename
+        related: [vyos_ipsec_ike_group, vyos_ipsec_site_to_site_peer]
+        guides: [site-to-site-vpn]
+      - name: vyos_ipsec_psk
+        description: Configures a pre-shared key for IPsec. The key applies to the connection between the IDs in `ids`.
+        notes:
+          - Write the local ID and the remote ID of the peer in `ids`. If they do not agree, the authentication fails.
+          - To make a good key, use `openssl rand -base64 32`.
+        related: [vyos_ipsec_site_to_site_peer]
+        guides: [site-to-site-vpn]
+      - name: vyos_ipsec_site_to_site_peer
+        description: >-
+          Configures an IPsec VPN to a different site. It is route-based with a VTI (`vti_bind`), or policy-based with a list of networks (`tunnel`).
+        needs:
+          - "`vyos_ipsec_psk`, the IKE group and the ESP group"
+          - "`vyos_interface_vti` and `vyos_ipsec`, if you use `vti_bind`"
+        notes:
+          - >-
+            The PSK is not an attribute of the peer. Write `depends_on` for the `vyos_ipsec_psk` resource.
+          - On one side, set `connection_type = "initiate"`. On the other side, use `"none"`.
+          - Accept UDP ports 500 and 4500 and the protocol `esp` in `vyos_firewall_ipv4_input`.
+          - For a policy-based VPN, exclude the traffic from the source NAT. See `vyos_nat_source_rule`.
+        related: [vyos_ipsec_psk, vyos_ipsec_ike_group, vyos_ipsec_esp_group, vyos_interface_vti]
+        guides: [site-to-site-vpn]
+      - name: vyos_ipsec_remote_access
+        description: Configures the RADIUS servers and the DHCP options for all IPsec connections of remote users.
+        related: [vyos_ipsec_remote_access_connection]
+      - name: vyos_ipsec_remote_access_pool
+        description: Configures the addresses and the DNS servers that remote IPsec users get.
+        notes: [*rename]
+        related: [vyos_ipsec_remote_access_connection]
+        guides: [remote-access-vpn]
+      - name: vyos_ipsec_remote_access_connection
+        description: Configures an IKEv2 VPN for remote users. The clients of Windows, macOS, iOS and Android can use it without additional software.
+        needs:
+          - "The IKE group, the ESP group, the pool and the PKI resources"
+          - "`vyos_ipsec_remote_access`, if you use RADIUS or DHCP"
+        notes:
+          - *users
+          - The clients compare `authentication_local_id` with the names in the certificate of the server.
+        related: [vyos_ipsec_remote_access_pool, vyos_ipsec_remote_access, vyos_pki_certificate]
+        guides: [remote-access-vpn]
+      - name: vyos_openconnect
+        description: Configures an SSL VPN for remote users with the OpenConnect or Cisco AnyConnect client.
+        needs: [*pki]
+        warnings: [*port443]
+        notes: [*users]
+        related: [vyos_pki_certificate, vyos_sstp]
+      - name: vyos_sstp
+        description: Configures an SSTP VPN for remote users. Windows contains the client.
+        needs: [*pki]
+        warnings: [*port443]
+        notes: [*users]
+        related: [vyos_pki_certificate, vyos_openconnect]
+      - name: vyos_l2tp
+        description: Configures an L2TP VPN for remote users. Use it only for old clients.
+        needs: ["`vyos_ipsec`, and the IKE group, the ESP group or the PKI resources that it uses"]
+        warnings:
+          - >-
+            If `vpn ipsec` does not exist, VyOS starts L2TP without IPsec and gives no error. The user traffic then has no encryption.
+            Always use `vyos_ipsec` together with `ipsec_settings_*`.
+        notes: [*users]
+        related: [vyos_ipsec, vyos_ipsec_remote_access_connection]
+
+  - name: PKI
+    description: Certificates and keys for the VPN, HAProxy and other services.
+    resources:
+      - name: vyos_pki_ca
+        description: Puts the certificate of a certificate authority (CA) on the router. The private key is necessary only if the router makes certificates.
+        notes: [*pem, *pkcs8, *rename]
+        related: [vyos_pki_certificate]
+      - name: vyos_pki_certificate
+        description: Puts a certificate and its private key on the router, or gets them from an ACME server such as Let's Encrypt.
+        notes:
+          - *pem
+          - *pkcs8
+          - For ACME, the server must reach TCP port 80 of the router at `listen_address`.
+          - *rename
+        related: [vyos_pki_ca, vyos_haproxy, vyos_openconnect]
+      - name: vyos_pki_key_pair
+        description: Puts a public key, a private key, or the two on the router. IPsec with RSA keys uses it.
+        notes: [*pem, *pkcs8]
+        related: [vyos_ipsec_site_to_site_peer]
+      - name: vyos_pki_dh
+        description: Puts Diffie-Hellman parameters on the router. OpenVPN uses them.
+        notes: [*pem]
+        related: [vyos_interface_openvpn]
+      - name: vyos_pki_openssh
+        description: Puts an OpenSSH key on the router. RPKI with SSH uses it.
+        notes:
+          - >-
+            `public_key` is the middle part of the line in the `.pub` file. `private_key` is the text between the `BEGIN` and `END` lines, without line breaks.
+        related: [vyos_rpki]
+      - name: vyos_pki_openvpn_shared_secret
+        description: Puts an OpenVPN shared secret on the router. OpenVPN uses it for `tls-auth`, `tls-crypt` and tunnels with a static key.
+        notes:
+          - The value is the 512 hexadecimal digits of the key file, without line breaks and without the `BEGIN` and `END` lines.
+        related: [vyos_interface_openvpn]
+
+  - name: QoS
+    description: Priorities and limits for the traffic.
+    resources:
+      - name: vyos_qos_interface
+        description: Connects QoS policies to an interface, for the traffic that goes out (`egress`) and that comes in (`ingress`).
+        needs: ["The interface and the QoS policies"]
+        notes:
+          - Only `vyos_qos_policy_limiter` can control the traffic that comes in.
+        related: [vyos_qos_policy_shaper, vyos_qos_policy_cake, vyos_qos_policy_limiter]
+      - name: vyos_qos_policy_shaper
+        description: Divides the bandwidth between classes of traffic (HTB). Each class has a guaranteed bandwidth and a maximum.
+        notes:
+          - Set `bandwidth` a little lower than the speed of the line. The queue is then on the router and not at the provider.
+          - A smaller number in `priority` goes first.
+          - *qosuse
+          - *qosname
+        related: [vyos_qos_interface, vyos_qos_traffic_match_group, vyos_qos_policy_shaper_hfsc]
+      - name: vyos_qos_policy_shaper_hfsc
+        description: Divides the bandwidth between classes of traffic with service curves (HFSC). It can control the bandwidth and the delay independently.
+        notes: [*qosuse, *qosname]
+        related: [vyos_qos_interface, vyos_qos_policy_shaper]
+      - name: vyos_qos_policy_limiter
+        description: Limits the traffic that comes in. It drops the packets that are more than the limit.
+        notes: [*qosuse, *qosname]
+        related: [vyos_qos_interface]
+      - name: vyos_qos_policy_cake
+        description: Limits the bandwidth and shares it equally between the hosts and the connections. It needs almost no configuration.
+        notes:
+          - Set `bandwidth` a little lower than the speed of the line.
+          - *qosuse
+          - *qosname
+        related: [vyos_qos_interface, vyos_qos_policy_fq_codel]
+      - name: vyos_qos_policy_fq_codel
+        description: Shares an interface between the connections and keeps the delay small. It does not limit the bandwidth.
+        notes: [*qosuse, *qosname]
+        related: [vyos_qos_interface, vyos_qos_policy_cake]
+      - name: vyos_qos_policy_fair_queue
+        description: Shares an interface equally between the connections (SFQ).
+        notes: [*qosuse, *qosname]
+        related: [vyos_qos_interface]
+      - name: vyos_qos_policy_drop_tail
+        description: Configures a simple queue with a maximum length. The first packet that comes in goes out first.
+        notes: [*qosuse, *qosname]
+        related: [vyos_qos_interface]
+      - name: vyos_qos_policy_rate_control
+        description: Limits the bandwidth of an interface with a token bucket (TBF). It has no classes.
+        notes: [*qosuse, *qosname]
+        related: [vyos_qos_interface, vyos_qos_policy_shaper]
+      - name: vyos_qos_policy_priority_queue
+        description: Sends the classes with a smaller number first. A lower class waits until the higher classes are empty.
+        notes:
+          - A busy high class can stop the lower classes fully. If this is a risk, use `vyos_qos_policy_shaper`.
+          - *qosuse
+          - *qosname
+        related: [vyos_qos_interface, vyos_qos_policy_shaper]
+      - name: vyos_qos_policy_round_robin
+        description: Gives each class a turn to send (DRR). `quantum` is the number of bytes for each turn.
+        notes: [*qosuse, *qosname]
+        related: [vyos_qos_interface]
+      - name: vyos_qos_policy_random_detect
+        description: Drops some packets before the queue is full (WRED). The precedence of the packet sets the probability.
+        notes: [*qosuse, *qosname]
+        related: [vyos_qos_interface]
+      - name: vyos_qos_policy_network_emulator
+        description: Simulates a bad network with delay, loss and errors. Use it only for tests.
+        notes: [*qosuse, *qosname]
+        related: [vyos_qos_interface]
+      - name: vyos_qos_traffic_match_group
+        description: Configures a list of conditions that many QoS policies can use.
+        notes: [*rename]
+        related: [vyos_qos_policy_shaper]
+
+  - name: Other configuration
+    description: All VyOS paths that have no resource of their own.
+    resources:
+      - name: vyos_config
+        import: service lldp
+        description: >-
+          Manages any VyOS path as JSON. Use it for a path that has no typed resource. The provider examines the structure, but not the values.
+        warnings:
+          - This resource removes each node below the path that is not in `config`. Use the longest possible path.
+          - "`config` is not sensitive. If it contains a secret, write `sensitive(jsonencode({ ... }))`. The secret is always in the state."
+        notes:
+          - Write `{}` for a node without a value. Do not write `true`.
+          - "To find the structure, run `show configuration json` on the router."
+          - The sequence of the values in a list is not important.
+          - Do not manage one path with two resources. The provider cannot always find this mistake.
+          - >-
+            If VyOS changes a value during the commit, OpenTofu shows an error. For example, write `encrypted-password` and not `plaintext-password`.
+        guides: [import-existing-router]

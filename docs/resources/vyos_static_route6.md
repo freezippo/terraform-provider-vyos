@@ -1,65 +1,112 @@
+---
+page_title: "vyos_static_route6 Resource"
+subcategory: "Static routing"
+description: |-
+  Configures one static IPv6 route.
+---
+
+<!-- cmd/gen makes this file from schema/docs.yaml, the schema and the example. Do not change it. -->
+
 # vyos_static_route6
 
-<!-- cmd/gen makes this file. Do not change it. -->
-
-Static IPv6 route.
+Configures one static IPv6 route. The target is a gateway, an interface, or nothing (`blackhole` and `reject`).
 
 VyOS path: `protocols static route6 {prefix}`
 
-## Import
+## Example Usage
 
-```bash
-tofu import vyos_static_route6.example '<prefix>'
+```hcl
+resource "vyos_static_route6" "default" {
+  prefix = "::/0"
+  next_hop = {
+    # A link-local gateway needs an interface.
+    "fe80::1" = { interface = "eth0" }
+  }
+}
 ```
 
-## Attributes
+## Notes
 
-| Attribute | Type | Description |
-|---|---|---|
-| `prefix` | string, required | Static IPv6 route. A change replaces the resource. Rule: the VyOS format ipv6-prefix. |
-| `blackhole` | object | Silently discard pkts when matched. See the section below. |
-| `description` | string | Description. Rule: Description too long (limit 255 characters). |
-| `interface` | map of objects | IPv6 gateway interface name. See the section below. |
-| `next_hop` | map of objects | IPv6 gateway address. Key rule: the VyOS format ipv6-address. See the section below. |
-| `reject` | object | Emit an ICMP unreachable when matched. See the section below. |
+- A link-local gateway (`fe80::...`) needs `interface`.
 
-### `blackhole`
+## Schema
 
-| Attribute | Type | Description |
-|---|---|---|
-| `distance` | number | Distance for this route. Rule: the range 1 to 255. |
-| `tag` | number | Tag value for this route. Rule: the range 1 to 4294967295. |
+### Required
 
-### `interface.<key>`
+- `prefix` (String) Static IPv6 route. A change replaces the resource. Value: an IPv6 network, for example `2001:db8::/32`.
 
-| Attribute | Type | Description |
-|---|---|---|
-| `disable` | bool | Disable instance. |
-| `distance` | number | Distance for this route. Rule: the range 1 to 255. |
-| `segments` | string | SRv6 segments. |
-| `vrf` | string | VRF to leak route. Rule: the pattern ^(?:(default))$ or the VyOS format vrf-name. |
+### Optional
 
-### `next_hop.<key>`
+- `blackhole` (Object) Silently discard pkts when matched. See the [nested schema](#nested--blackhole).
+- `description` (String) Description. Value: a text with a maximum of 255 characters.
+- `interface` (Map of Object) IPv6 gateway interface name. See the [nested schema](#nested--interface).
+- `next_hop` (Map of Object) IPv6 gateway address. Map key: an IPv6 address. See the [nested schema](#nested--next_hop).
+- `reject` (Object) Emit an ICMP unreachable when matched. See the [nested schema](#nested--reject).
 
-| Attribute | Type | Description |
-|---|---|---|
-| `bfd` | object | BFD monitoring. See the section below. |
-| `disable` | bool | Disable instance. |
-| `distance` | number | Distance for this route. Rule: the range 1 to 255. |
-| `interface` | string | Gateway interface name. |
-| `segments` | string | SRv6 segments. |
-| `vrf` | string | VRF to leak route. Rule: the pattern ^(?:(default))$ or the VyOS format vrf-name. |
+<a id="nested--blackhole"></a>
+### Nested schema for `blackhole`
 
-### `next_hop.<key>.bfd`
+Optional:
 
-| Attribute | Type | Description |
-|---|---|---|
-| `multi_hop_source_address` | string |  |
-| `profile` | string | Use settings from BFD profile. |
+- `distance` (Number) Distance for this route. Value: 1 to 255.
+- `tag` (Number) Tag value for this route. Value: 1 to 4294967295.
 
-### `reject`
+<a id="nested--interface"></a>
+### Nested schema for `interface.<key>`
 
-| Attribute | Type | Description |
-|---|---|---|
-| `distance` | number | Distance for this route. Rule: the range 1 to 255. |
-| `tag` | number | Tag value for this route. Rule: the range 1 to 4294967295. |
+Optional:
+
+- `disable` (Boolean) Disable instance.
+- `distance` (Number) Distance for this route. Value: 1 to 255.
+- `segments` (String) SRv6 segments.
+- `vrf` (String) VRF to leak route. Values: `default` or a VRF name.
+
+<a id="nested--next_hop"></a>
+### Nested schema for `next_hop.<key>`
+
+Optional:
+
+- `bfd` (Object) BFD monitoring. See the [nested schema](#nested--next_hop--bfd).
+- `disable` (Boolean) Disable instance.
+- `distance` (Number) Distance for this route. Value: 1 to 255.
+- `interface` (String) Gateway interface name.
+- `segments` (String) SRv6 segments.
+- `vrf` (String) VRF to leak route. Values: `default` or a VRF name.
+
+<a id="nested--next_hop--bfd"></a>
+### Nested schema for `next_hop.<key>.bfd`
+
+Optional:
+
+- `multi_hop_source_address` (String) Local address for a multihop BFD session.
+- `profile` (String) Use settings from BFD profile.
+
+<a id="nested--reject"></a>
+### Nested schema for `reject`
+
+Optional:
+
+- `distance` (Number) Distance for this route. Value: 1 to 255.
+- `tag` (Number) Tag value for this route. Value: 1 to 4294967295.
+
+## Import
+
+The ID is the value of `prefix`.
+
+```bash
+tofu import vyos_static_route6.default '::/0'
+```
+
+As an alternative, write an `import` block. OpenTofu then shows the import in the plan:
+
+```hcl
+import {
+  to = vyos_static_route6.default
+  id = "::/0"
+}
+```
+
+## Related documents
+
+- [`vyos_static_route`](vyos_static_route.md)
+- [`vyos_vrf_static_route6`](vyos_vrf_static_route6.md)

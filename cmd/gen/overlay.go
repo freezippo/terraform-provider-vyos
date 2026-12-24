@@ -41,7 +41,8 @@ type overlayAttribute struct {
 type generator struct {
 	tree   *catalog.Node
 	info   map[string]Info
-	report []string // items that a person must examine
+	help   map[string]string // the end of a path to its help text, for nodes without a text in the XML
+	report []string          // items that a person must examine
 }
 
 var (
@@ -92,7 +93,7 @@ func (g *generator) definition(text []byte) (*schema.Definition, error) {
 	if root == nil {
 		return nil, fail("the path %s is not in the catalog", strings.Join(base, " "))
 	}
-	def.Help = g.info[strings.Join(base, "/")].Help
+	def.Help = g.helpText(base)
 	if _, ok := schema.KeyName(o.Path[len(o.Path)-1]); o.Preset && !ok {
 		return nil, fail("preset is possible only if the path ends with a key")
 	}
@@ -193,8 +194,11 @@ func (g *generator) attribute(resource, where string, base []string, root *catal
 			return nil, fmt.Errorf("%s: the XML has a help text. Remove help from the overlay", path)
 		}
 		info.Help = decision.Help
-	} else if !ok {
-		g.note("%s %s: the node is not in the XML, thus it has no help text", resource, path)
+	} else if info.Help = g.helpText(full); info.Help == "" {
+		g.note("%s %s: no help text. Write it in schema/help.yaml", resource, path)
+	}
+	if !ok {
+		g.note("%s %s: the node is not in the XML", resource, path)
 	}
 	if decision.AnyValue {
 		if len(info.Patterns)+len(info.Validators) == 0 {
@@ -247,6 +251,19 @@ func (g *generator) attribute(resource, where string, base []string, root *catal
 	return a, nil
 }
 
+// helpText gives the text from the XML, or from the longest entry in schema/help.yaml that agrees with the end of the path.
+func (g *generator) helpText(path []string) string {
+	if text := g.info[strings.Join(path, "/")].Help; text != "" {
+		return text
+	}
+	for i := range path {
+		if text := g.help[strings.Join(path[i:], "/")]; text != "" {
+			return text
+		}
+	}
+	return ""
+}
+
 // nestedAttribute makes a map for a tag node, or an object for a different node.
 func (g *generator) nestedAttribute(resource, path string, full, parts []string, node *catalog.Node, decision overlayAttribute) (*schema.Attribute, error) {
 	if len(decision.Attributes) == 0 {
@@ -260,7 +277,7 @@ func (g *generator) nestedAttribute(resource, path string, full, parts []string,
 	if err != nil {
 		return nil, err
 	}
-	a := &schema.Attribute{Node: parts, Kind: schema.Object, Required: decision.Required, Help: info.Help, Children: children}
+	a := &schema.Attribute{Node: parts, Kind: schema.Object, Required: decision.Required, Help: g.helpText(full), Children: children}
 	if node.Type == catalog.Tag {
 		key, _ := g.constraint(resource+" "+path, info)
 		a.Kind, a.Key = schema.Map, &key

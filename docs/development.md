@@ -13,7 +13,7 @@ This document tells you how to build, install and test the provider.
 | Command | Result |
 |---|---|
 | `make build` | Builds `bin/terraform-provider-vyos` |
-| `make gen` | Writes `internal/schema/definitions.json` and `docs/resources` from the upstream schema and the overlays |
+| `make gen` | Writes `internal/schema/definitions.json`, `docs/resources` and the `import.sh` files, and puts the examples into the guides |
 | `make test` | Runs the unit tests and the provider tests with a simulated router |
 | `make testacc` | Runs the acceptance tests on a real router |
 | `make lint` | Examines the code |
@@ -82,10 +82,12 @@ This document tells you how to build, install and test the provider.
 2. Run `make gen`. Read each note:
    - `not in the overlay`: the resource does not manage this node.
    - `no constraint`: the provider cannot examine the value. VyOS examines it during the commit. If a validator has no Go function, you can add one in `internal/schema/constraint.go`.
-   - `the node is not in the XML`: the attribute has no help text.
+   - `the node is not in the XML`: the provider cannot examine the value.
+   - `no help text`: write a text in `schema/help.yaml`.
 3. If the generator tells you that a node can be a secret, set `sensitive` in the overlay.
-4. Write the provider tests and the acceptance tests.
-5. If the resource needs a rule between two attributes, add a function in `internal/provider/hooks.go`.
+4. Write the documentation. See [Documentation](#documentation).
+5. Write the provider tests and the acceptance tests.
+6. If the resource needs a rule between two attributes, add a function in `internal/provider/hooks.go`.
 
 ### Overlay items
 
@@ -108,31 +110,22 @@ This document tells you how to build, install and test the provider.
 
 **Warning:** OpenTofu ignores an unknown attribute name in a map entry or an object, and gives no error. For example, `vif = { "10" = { adresses = [...] } }` makes a VLAN without an address. The provider cannot find this mistake, because OpenTofu does not send the unknown name. Examine the plan before you apply it.
 
-## Use vyos_config
+## Documentation
 
-Use `vyos_config` for a path that has no typed resource:
+The generator makes each page in `docs/resources` from these sources:
 
-```hcl
-resource "vyos_config" "snmp" {
-  path = ["service", "snmp"]
-  config = jsonencode({
-    location         = "Rack 1"
-    "listen-address" = { "192.0.2.1" = { port = "161" } }
-  })
-}
-```
+| Source | Contents |
+|---|---|
+| `schema/docs.yaml` | The category, the description, dependencies, notes, warnings and related documents |
+| `examples/resources/<name>/resource.tf` | The example |
+| `schema/overlays` and the VyOS XML | The attributes, their rules and help texts |
+| `schema/help.yaml` | Help texts for nodes that have none in the XML |
 
-- Write `{}` for a node without a value. Do not write `true`.
-- The sequence of the values in a list is not important: a different sequence makes no change.
-- Import ID: the path with spaces, for example `tofu import vyos_config.snmp 'service snmp'`. If an item contains a space, use a JSON list.
-
-**Caution:** This resource removes each node below the path that is not in `config`. Use the longest possible path.
-
-**Caution:** Do not manage one path with two resources. For an ethernet or loopback entry without content, the provider cannot find this mistake.
-
-**Caution:** If VyOS changes a value during the commit, OpenTofu shows an error. For example, write `encrypted-password` and not `plaintext-password`.
-
-**Warning:** `config` is not sensitive. If it contains a secret, write `sensitive(jsonencode({ ... }))`. The secret is always in the state.
+- `make gen` stops if a resource has no description or no example, or if an example contains an unknown attribute.
+- The import ID comes from the first resource of the correct type in the example.
+- In a guide, the generator replaces the code block after `<!-- file: <path> -->` with the contents of the file.
+- `go test ./...` applies all examples on the simulated router and examines all relative links.
+- Write in Simplified Technical English. Use only addresses for documentation or private addresses.
 
 ## Update the upstream schema
 

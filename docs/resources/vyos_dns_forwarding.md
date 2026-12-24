@@ -1,161 +1,242 @@
+---
+page_title: "vyos_dns_forwarding Resource"
+subcategory: "Services"
+description: |-
+  Configures a DNS resolver with a cache for the clients.
+---
+
+<!-- cmd/gen makes this file from schema/docs.yaml, the schema and the example. Do not change it. -->
+
 # vyos_dns_forwarding
 
-<!-- cmd/gen makes this file. Do not change it. -->
-
-DNS forwarding.
+Configures a DNS resolver with a cache for the clients. It can send some domains to different servers, and can answer for its own domains.
 
 VyOS path: `service dns forwarding`
 
-## Import
+> **Warning:** Permit only your own networks in `allow_from`. An open resolver on the internet is used for attacks.
 
-```bash
-tofu import vyos_dns_forwarding.example 'service dns forwarding'
+## Example Usage
+
+```hcl
+resource "vyos_dns_forwarding" "main" {
+  listen_addresses = ["10.0.0.1"]
+  allow_from       = ["10.0.0.0/16"]
+  cache_size       = 10000
+  name_server      = { "9.9.9.9" = {}, "149.112.112.112" = {} }
+
+  # Send the questions about the internal domain to a different server.
+  domain = {
+    "corp.example.com" = { name_server = { "10.0.0.53" = {} }, recursion_desired = true }
+  }
+
+  # Records that this router knows.
+  authoritative_domain = {
+    "lab.example.com" = {
+      records_a     = { nas = { addresses = ["10.0.0.40"] } }
+      records_cname = { files = { target = "nas.lab.example.com." } }
+    }
+  }
+}
 ```
 
-## Attributes
+## Dependencies
 
-| Attribute | Type | Description |
-|---|---|---|
-| `allow_from` | set of string, required | Networks allowed to query this server. Rule: the VyOS format ip-prefix. |
-| `authoritative_domain` | map of objects | Domain to host authoritative records for. See the section below. |
-| `cache_size` | number | DNS forwarding cache size. Rule: the range 0 to 2147483647. VyOS default: `10000`. |
-| `dhcp_interfaces` | set of string | Interfaces whose DHCP client nameservers to forward requests to. |
-| `dns64_prefix` | string | Help to communicate between IPv6-only client and IPv4-only server. Rule: the VyOS format ipv6-prefix. |
-| `dnssec` | string | DNSSEC mode. Rule: the pattern ^(?:(off\|process-no-validate\|process\|log-fail\|validate))$. VyOS default: `process-no-validate`. |
-| `domain` | map of objects | Domain to forward to a custom DNS server. Key rule: the VyOS format fqdn. See the section below. |
-| `exclude_throttle_addresses` | set of string | IP address or subnet. Rule: the VyOS format ipv4-address or the VyOS format ipv4-prefix or the VyOS format ipv6-address or the VyOS format ipv6-prefix. |
-| `ignore_hosts_file` | bool | Do not use local /etc/hosts file in name resolution. |
-| `listen_addresses` | set of string, required | Local IP addresses to listen on. |
-| `name_server` | map of objects | Domain Name Servers (DNS) addresses to forward queries to. Key rule: the VyOS format ip-address. See the section below. |
-| `negative_ttl` | number | Maximum amount of time negative entries are cached. Rule: the range 0 to 7200. VyOS default: `3600`. |
-| `no_serve_rfc1918` | bool | Makes the server authoritatively not aware of RFC1918 addresses. |
-| `options_ecs_add_for` | set of string | Client netmask for which EDNS Client Subnet will be added. |
-| `options_ecs_ipv4_bits` | number | Number of bits of IPv4 address to pass for EDNS Client Subnet. Rule: the range 0 to 32. |
-| `options_edns_subnet_allow_list` | set of string | Netmask or domain that we should enable EDNS subnet for. |
-| `port` | number | Port number used by connection. Rule: Port number must be in range 1 to 65535. VyOS default: `53`. |
-| `serve_stale_extension` | number | Number of times the expired TTL of a record is extended by 30 seconds when serving stale. Rule: the range 0 to 65535. VyOS default: `0`. |
-| `source_addresses` | set of string | Source IP address used to initiate connection. Rule: the VyOS format ip-address. VyOS default: `0.0.0.0 ::`. |
-| `system` | bool | Use system name servers. |
-| `timeout` | number | Number of milliseconds to wait for a remote authoritative server to respond. Rule: the range 10 to 60000. VyOS default: `1500`. |
+VyOS needs these items first. Refer to them, or write `depends_on`:
 
-### `authoritative_domain.<key>`
+- An interface with the listen address
 
-| Attribute | Type | Description |
-|---|---|---|
-| `disable` | bool | Disable instance. |
-| `records_a` | map of objects | A record. See the section below. |
-| `records_aaaa` | map of objects | AAAA record. See the section below. |
-| `records_cname` | map of objects | CNAME record. See the section below. |
-| `records_mx` | map of objects | MX record. See the section below. |
-| `records_ns` | map of objects | NS record. See the section below. |
-| `records_ptr` | map of objects | PTR record. See the section below. |
-| `records_spf` | map of objects | SPF record. See the section below. |
-| `records_srv` | map of objects | SRV record. See the section below. |
-| `records_txt` | map of objects | TXT record. See the section below. |
+## Notes
 
-### `authoritative_domain.<key>.records_a.<key>`
+- A router has only one resource of this type.
 
-| Attribute | Type | Description |
-|---|---|---|
-| `addresses` | set of string | IPv4 address. Rule: the VyOS format ipv4-address. |
-| `disable` | bool | Disable instance. |
-| `ttl` | number | Time-to-live (TTL). Rule: the range 0 to 2147483647. VyOS default: `300`. |
+## Schema
 
-### `authoritative_domain.<key>.records_aaaa.<key>`
+### Required
 
-| Attribute | Type | Description |
-|---|---|---|
-| `addresses` | set of string | IPv6 address. Rule: the VyOS format ipv6-address. |
-| `disable` | bool | Disable instance. |
-| `ttl` | number | Time-to-live (TTL). Rule: the range 0 to 2147483647. VyOS default: `300`. |
+- `allow_from` (Set of String) Networks allowed to query this server. Value: a network, for example `192.0.2.0/24`.
+- `listen_addresses` (Set of String) Local IP addresses to listen on.
 
-### `authoritative_domain.<key>.records_cname.<key>`
+### Optional
 
-| Attribute | Type | Description |
-|---|---|---|
-| `disable` | bool | Disable instance. |
-| `target` | string | Target DNS name. |
-| `ttl` | number | Time-to-live (TTL). Rule: the range 0 to 2147483647. VyOS default: `300`. |
+- `authoritative_domain` (Map of Object) Domain to host authoritative records for. See the [nested schema](#nested--authoritative_domain).
+- `cache_size` (Number) DNS forwarding cache size. Value: 0 to 2147483647. VyOS default: `10000`.
+- `dhcp_interfaces` (Set of String) Interfaces whose DHCP client nameservers to forward requests to.
+- `dns64_prefix` (String) Help to communicate between IPv6-only client and IPv4-only server. Value: an IPv6 network, for example `2001:db8::/32`.
+- `dnssec` (String) DNSSEC mode. Values: `off`, `process-no-validate`, `process`, `log-fail` or `validate`. VyOS default: `process-no-validate`.
+- `domain` (Map of Object) Domain to forward to a custom DNS server. Map key: a domain name. See the [nested schema](#nested--domain).
+- `exclude_throttle_addresses` (Set of String) IP address or subnet. Values: an IPv4 address, an IPv4 network, for example `192.0.2.0/24`, an IPv6 address or an IPv6 network, for example `2001:db8::/32`.
+- `ignore_hosts_file` (Boolean) Do not use local /etc/hosts file in name resolution.
+- `name_server` (Map of Object) Domain Name Servers (DNS) addresses to forward queries to. Map key: an IP address. See the [nested schema](#nested--name_server).
+- `negative_ttl` (Number) Maximum amount of time negative entries are cached. Value: 0 to 7200. VyOS default: `3600`.
+- `no_serve_rfc1918` (Boolean) Makes the server authoritatively not aware of RFC1918 addresses.
+- `options_ecs_add_for` (Set of String) Client netmask for which EDNS Client Subnet will be added.
+- `options_ecs_ipv4_bits` (Number) Number of bits of IPv4 address to pass for EDNS Client Subnet. Value: 0 to 32.
+- `options_edns_subnet_allow_list` (Set of String) Netmask or domain that we should enable EDNS subnet for.
+- `port` (Number) Port number used by connection. Value: 1 to 65535. VyOS default: `53`.
+- `serve_stale_extension` (Number) Number of times the expired TTL of a record is extended by 30 seconds when serving stale. Value: 0 to 65535. VyOS default: `0`.
+- `source_addresses` (Set of String) Source IP address used to initiate connection. Value: an IP address. VyOS default: `0.0.0.0 ::`.
+- `system` (Boolean) Use system name servers.
+- `timeout` (Number) Number of milliseconds to wait for a remote authoritative server to respond. Value: 10 to 60000. VyOS default: `1500`.
 
-### `authoritative_domain.<key>.records_mx.<key>`
+<a id="nested--authoritative_domain"></a>
+### Nested schema for `authoritative_domain.<key>`
 
-| Attribute | Type | Description |
-|---|---|---|
-| `disable` | bool | Disable instance. |
-| `server` | map of objects | Mail server. See the section below. |
-| `ttl` | number | Time-to-live (TTL). Rule: the range 0 to 2147483647. VyOS default: `300`. |
+Optional:
 
-### `authoritative_domain.<key>.records_mx.<key>.server.<key>`
+- `disable` (Boolean) Disable instance.
+- `records_a` (Map of Object) A record. See the [nested schema](#nested--authoritative_domain--records_a).
+- `records_aaaa` (Map of Object) AAAA record. See the [nested schema](#nested--authoritative_domain--records_aaaa).
+- `records_cname` (Map of Object) CNAME record. See the [nested schema](#nested--authoritative_domain--records_cname).
+- `records_mx` (Map of Object) MX record. See the [nested schema](#nested--authoritative_domain--records_mx).
+- `records_ns` (Map of Object) NS record. See the [nested schema](#nested--authoritative_domain--records_ns).
+- `records_ptr` (Map of Object) PTR record. See the [nested schema](#nested--authoritative_domain--records_ptr).
+- `records_spf` (Map of Object) SPF record. See the [nested schema](#nested--authoritative_domain--records_spf).
+- `records_srv` (Map of Object) SRV record. See the [nested schema](#nested--authoritative_domain--records_srv).
+- `records_txt` (Map of Object) TXT record. See the [nested schema](#nested--authoritative_domain--records_txt).
 
-| Attribute | Type | Description |
-|---|---|---|
-| `priority` | number | Server priority. Rule: the range 1 to 999. VyOS default: `10`. |
+<a id="nested--authoritative_domain--records_a"></a>
+### Nested schema for `authoritative_domain.<key>.records_a.<key>`
 
-### `authoritative_domain.<key>.records_ns.<key>`
+Optional:
 
-| Attribute | Type | Description |
-|---|---|---|
-| `disable` | bool | Disable instance. |
-| `targets` | set of string | Target DNS server authoritative for subdomain. |
-| `ttl` | number | Time-to-live (TTL). Rule: the range 0 to 2147483647. VyOS default: `300`. |
+- `addresses` (Set of String) IPv4 address. Value: an IPv4 address.
+- `disable` (Boolean) Disable instance.
+- `ttl` (Number) Time-to-live (TTL). Value: 0 to 2147483647. VyOS default: `300`.
 
-### `authoritative_domain.<key>.records_ptr.<key>`
+<a id="nested--authoritative_domain--records_aaaa"></a>
+### Nested schema for `authoritative_domain.<key>.records_aaaa.<key>`
 
-| Attribute | Type | Description |
-|---|---|---|
-| `disable` | bool | Disable instance. |
-| `target` | string | Target DNS name. |
-| `ttl` | number | Time-to-live (TTL). Rule: the range 0 to 2147483647. VyOS default: `300`. |
+Optional:
 
-### `authoritative_domain.<key>.records_spf.<key>`
+- `addresses` (Set of String) IPv6 address. Value: an IPv6 address.
+- `disable` (Boolean) Disable instance.
+- `ttl` (Number) Time-to-live (TTL). Value: 0 to 2147483647. VyOS default: `300`.
 
-| Attribute | Type | Description |
-|---|---|---|
-| `disable` | bool | Disable instance. |
-| `ttl` | number | Time-to-live (TTL). Rule: the range 0 to 2147483647. VyOS default: `300`. |
-| `value` | string | Record contents. |
+<a id="nested--authoritative_domain--records_cname"></a>
+### Nested schema for `authoritative_domain.<key>.records_cname.<key>`
 
-### `authoritative_domain.<key>.records_srv.<key>`
+Optional:
 
-| Attribute | Type | Description |
-|---|---|---|
-| `disable` | bool | Disable instance. |
-| `entry` | map of objects | Service entry. Key rule: the range 0 to 65535. See the section below. |
-| `ttl` | number | Time-to-live (TTL). Rule: the range 0 to 2147483647. VyOS default: `300`. |
+- `disable` (Boolean) Disable instance.
+- `target` (String) Target DNS name.
+- `ttl` (Number) Time-to-live (TTL). Value: 0 to 2147483647. VyOS default: `300`.
 
-### `authoritative_domain.<key>.records_srv.<key>.entry.<key>`
+<a id="nested--authoritative_domain--records_mx"></a>
+### Nested schema for `authoritative_domain.<key>.records_mx.<key>`
 
-| Attribute | Type | Description |
-|---|---|---|
-| `hostname` | string | Server hostname. |
-| `port` | number | Port number. Rule: the range 0 to 65536. |
-| `priority` | number | Entry priority. Rule: the range 0 to 65535. VyOS default: `10`. |
-| `weight` | number | Entry weight. Rule: the range 0 to 65535. VyOS default: `0`. |
+Optional:
 
-### `authoritative_domain.<key>.records_txt.<key>`
+- `disable` (Boolean) Disable instance.
+- `server` (Map of Object) Mail server. See the [nested schema](#nested--authoritative_domain--records_mx--server).
+- `ttl` (Number) Time-to-live (TTL). Value: 0 to 2147483647. VyOS default: `300`.
 
-| Attribute | Type | Description |
-|---|---|---|
-| `disable` | bool | Disable instance. |
-| `ttl` | number | Time-to-live (TTL). Rule: the range 0 to 2147483647. VyOS default: `300`. |
-| `values` | set of string | Record contents. |
+<a id="nested--authoritative_domain--records_mx--server"></a>
+### Nested schema for `authoritative_domain.<key>.records_mx.<key>.server.<key>`
 
-### `domain.<key>`
+Optional:
 
-| Attribute | Type | Description |
-|---|---|---|
-| `addnta` | bool | Add NTA (negative trust anchor) for this domain (must be set if the domain does not support DNSSEC). |
-| `name_server` | map of objects, required | Domain Name Servers (DNS) addresses to forward queries to. Key rule: the VyOS format ip-address. See the section below. |
-| `recursion_desired` | bool | Set the "recursion desired" bit in requests to the upstream nameserver. |
+- `priority` (Number) Server priority. Value: 1 to 999. VyOS default: `10`.
 
-### `domain.<key>.name_server.<key>`
+<a id="nested--authoritative_domain--records_ns"></a>
+### Nested schema for `authoritative_domain.<key>.records_ns.<key>`
 
-| Attribute | Type | Description |
-|---|---|---|
-| `port` | number | Port number used by connection. Rule: Port number must be in range 1 to 65535. VyOS default: `53`. |
+Optional:
 
-### `name_server.<key>`
+- `disable` (Boolean) Disable instance.
+- `targets` (Set of String) Target DNS server authoritative for subdomain.
+- `ttl` (Number) Time-to-live (TTL). Value: 0 to 2147483647. VyOS default: `300`.
 
-| Attribute | Type | Description |
-|---|---|---|
-| `port` | number | Port number used by connection. Rule: Port number must be in range 1 to 65535. VyOS default: `53`. |
+<a id="nested--authoritative_domain--records_ptr"></a>
+### Nested schema for `authoritative_domain.<key>.records_ptr.<key>`
+
+Optional:
+
+- `disable` (Boolean) Disable instance.
+- `target` (String) Target DNS name.
+- `ttl` (Number) Time-to-live (TTL). Value: 0 to 2147483647. VyOS default: `300`.
+
+<a id="nested--authoritative_domain--records_spf"></a>
+### Nested schema for `authoritative_domain.<key>.records_spf.<key>`
+
+Optional:
+
+- `disable` (Boolean) Disable instance.
+- `ttl` (Number) Time-to-live (TTL). Value: 0 to 2147483647. VyOS default: `300`.
+- `value` (String) Record contents.
+
+<a id="nested--authoritative_domain--records_srv"></a>
+### Nested schema for `authoritative_domain.<key>.records_srv.<key>`
+
+Optional:
+
+- `disable` (Boolean) Disable instance.
+- `entry` (Map of Object) Service entry. Map key: 0 to 65535. See the [nested schema](#nested--authoritative_domain--records_srv--entry).
+- `ttl` (Number) Time-to-live (TTL). Value: 0 to 2147483647. VyOS default: `300`.
+
+<a id="nested--authoritative_domain--records_srv--entry"></a>
+### Nested schema for `authoritative_domain.<key>.records_srv.<key>.entry.<key>`
+
+Optional:
+
+- `hostname` (String) Server hostname.
+- `port` (Number) Port number. Value: 0 to 65536.
+- `priority` (Number) Entry priority. Value: 0 to 65535. VyOS default: `10`.
+- `weight` (Number) Entry weight. Value: 0 to 65535. VyOS default: `0`.
+
+<a id="nested--authoritative_domain--records_txt"></a>
+### Nested schema for `authoritative_domain.<key>.records_txt.<key>`
+
+Optional:
+
+- `disable` (Boolean) Disable instance.
+- `ttl` (Number) Time-to-live (TTL). Value: 0 to 2147483647. VyOS default: `300`.
+- `values` (Set of String) Record contents.
+
+<a id="nested--domain"></a>
+### Nested schema for `domain.<key>`
+
+Required:
+
+- `name_server` (Map of Object) Domain Name Servers (DNS) addresses to forward queries to. Map key: an IP address. See the [nested schema](#nested--domain--name_server).
+
+Optional:
+
+- `addnta` (Boolean) Add NTA (negative trust anchor) for this domain (must be set if the domain does not support DNSSEC).
+- `recursion_desired` (Boolean) Set the "recursion desired" bit in requests to the upstream nameserver.
+
+<a id="nested--domain--name_server"></a>
+### Nested schema for `domain.<key>.name_server.<key>`
+
+Optional:
+
+- `port` (Number) Port number used by connection. Value: 1 to 65535. VyOS default: `53`.
+
+<a id="nested--name_server"></a>
+### Nested schema for `name_server.<key>`
+
+Optional:
+
+- `port` (Number) Port number used by connection. Value: 1 to 65535. VyOS default: `53`.
+
+## Import
+
+The ID is always `service dns forwarding`.
+
+```bash
+tofu import vyos_dns_forwarding.main 'service dns forwarding'
+```
+
+As an alternative, write an `import` block. OpenTofu then shows the import in the plan:
+
+```hcl
+import {
+  to = vyos_dns_forwarding.main
+  id = "service dns forwarding"
+}
+```
+
+## Related documents
+
+- [`vyos_dhcp_server_network`](vyos_dhcp_server_network.md)
+- [`vyos_system`](vyos_system.md)
+- [Guide: Internet gateway](../guides/internet-gateway.md)

@@ -1039,7 +1039,7 @@
        "nhrp"
       ],
       "kind": "object",
-      "help": "",
+      "help": "Redistribute NHRP routes",
       "constraint": {},
       "children": {
        "metric": {
@@ -1047,7 +1047,7 @@
          "metric"
         ],
         "kind": "string",
-        "help": "",
+        "help": "Metric for the redistributed routes",
         "constraint": {}
        },
        "route_map": {
@@ -1055,7 +1055,7 @@
          "route-map"
         ],
         "kind": "string",
-        "help": "",
+        "help": "Route map that filters or changes the routes",
         "constraint": {}
        }
       }
@@ -1171,7 +1171,7 @@
          "metric"
         ],
         "kind": "string",
-        "help": "",
+        "help": "Metric for the redistributed routes",
         "constraint": {}
        },
        "route_map": {
@@ -1179,7 +1179,7 @@
          "route-map"
         ],
         "kind": "string",
-        "help": "",
+        "help": "Route map that filters or changes the routes",
         "constraint": {}
        }
       }
@@ -1470,7 +1470,7 @@
        "isis"
       ],
       "kind": "object",
-      "help": "",
+      "help": "Redistribute IS-IS routes",
       "constraint": {},
       "children": {
        "metric": {
@@ -1478,7 +1478,7 @@
          "metric"
         ],
         "kind": "string",
-        "help": "",
+        "help": "Metric for the redistributed routes",
         "constraint": {}
        },
        "route_map": {
@@ -1486,7 +1486,7 @@
          "route-map"
         ],
         "kind": "string",
-        "help": "",
+        "help": "Route map that filters or changes the routes",
         "constraint": {}
        }
       }
@@ -1529,7 +1529,7 @@
        "nhrp"
       ],
       "kind": "object",
-      "help": "",
+      "help": "Redistribute NHRP routes",
       "constraint": {},
       "children": {
        "metric": {
@@ -1537,7 +1537,7 @@
          "metric"
         ],
         "kind": "string",
-        "help": "",
+        "help": "Metric for the redistributed routes",
         "constraint": {}
        },
        "route_map": {
@@ -1545,7 +1545,7 @@
          "route-map"
         ],
         "kind": "string",
-        "help": "",
+        "help": "Route map that filters or changes the routes",
         "constraint": {}
        }
       }
@@ -2177,7 +2177,7 @@
      "no-ipv6-auto-ra"
     ],
     "kind": "flag",
-    "help": "",
+    "help": "Do not send automatic IPv6 router advertisements",
     "constraint": {}
    },
    "parameters_no_suppress_duplicates": {
@@ -3424,7 +3424,7 @@
        "solo"
       ],
       "kind": "flag",
-      "help": "",
+      "help": "Do not send prefixes back to the neighbor from which they came",
       "constraint": {}
      },
      "ttl_security_hops": {
@@ -6050,7 +6050,7 @@
      "capwap-controller"
     ],
     "kind": "string",
-    "help": "",
+    "help": "Address of the CAPWAP access controller",
     "constraint": {}
    },
    "option_client_prefix_length": {
@@ -6123,7 +6123,7 @@
      "interface-mtu"
     ],
     "kind": "string",
-    "help": "",
+    "help": "MTU for the client",
     "constraint": {}
    },
    "option_ip_forwarding": {
@@ -6362,7 +6362,7 @@
      "ping-check"
     ],
     "kind": "flag",
-    "help": "",
+    "help": "Send an ICMP echo request to an address before the server gives it to a client",
     "constraint": {}
    },
    "subnet": {
@@ -6387,7 +6387,7 @@
        "client-class"
       ],
       "kind": "string",
-      "help": "",
+      "help": "Name of the DHCP client class",
       "constraint": {}
      },
      "description": {
@@ -6512,7 +6512,7 @@
        "capwap-controller"
       ],
       "kind": "string",
-      "help": "",
+      "help": "Address of the CAPWAP access controller",
       "constraint": {}
      },
      "option_client_prefix_length": {
@@ -6585,7 +6585,7 @@
        "interface-mtu"
       ],
       "kind": "string",
-      "help": "",
+      "help": "MTU for the client",
       "constraint": {}
      },
      "option_ip_forwarding": {
@@ -6824,7 +6824,7 @@
        "ping-check"
       ],
       "kind": "flag",
-      "help": "",
+      "help": "Send an ICMP echo request to an address before the server gives it to a client",
       "constraint": {}
      },
      "range": {
@@ -6846,7 +6846,7 @@
          "client-class"
         ],
         "kind": "string",
-        "help": "",
+        "help": "Name of the DHCP client class",
         "constraint": {}
        },
        "option_bootfile_name": {
@@ -6911,7 +6911,7 @@
          "capwap-controller"
         ],
         "kind": "string",
-        "help": "",
+        "help": "Address of the CAPWAP access controller",
         "constraint": {}
        },
        "option_client_prefix_length": {
@@ -6984,7 +6984,7 @@
          "interface-mtu"
         ],
         "kind": "string",
-        "help": "",
+        "help": "MTU for the client",
         "constraint": {}
        },
        "option_ip_forwarding": {
@@ -7390,7 +7390,7 @@
          "capwap-controller"
         ],
         "kind": "string",
-        "help": "",
+        "help": "Address of the CAPWAP access controller",
         "constraint": {}
        },
        "option_client_prefix_length": {
@@ -7463,7 +7463,7 @@
          "interface-mtu"
         ],
         "kind": "string",
-        "help": "",
+        "help": "MTU for the client",
         "constraint": {}
        },
        "option_ip_forwarding": {
@@ -8798,7 +8798,7 @@
      "dhcp-interface"
     ],
     "kind": "map",
-    "help": "",
+    "help": "DHCP interface that supplies the next-hop address",
     "constraint": {},
     "key": {},
     "children": {
@@ -8828,7 +8828,7 @@
       ],
       "kind": "map",
       "required": true,
-      "help": "",
+      "help": "Address that VyOS examines",
       "constraint": {},
       "key": {},
       "children": {
@@ -10122,7 +10122,7 @@
    "input",
    "filter"
   ],
-  "help": "",
+  "help": "Filter for the traffic from a bridge to the router",
   "keys": [],
   "attributes": {
    "default_action": {
@@ -10155,7 +10155,7 @@
      "rule"
     ],
     "kind": "map",
-    "help": "",
+    "help": "Rule number",
     "constraint": {},
     "key": {},
     "children": {
@@ -10992,7 +10992,7 @@
    "output",
    "filter"
   ],
-  "help": "",
+  "help": "Filter for the traffic from the router to a bridge",
   "keys": [],
   "attributes": {
    "default_action": {
@@ -11025,7 +11025,7 @@
      "rule"
     ],
     "kind": "map",
-    "help": "",
+    "help": "Rule number",
     "constraint": {},
     "key": {},
     "children": {
@@ -11916,7 +11916,7 @@
    "prerouting",
    "filter"
   ],
-  "help": "",
+  "help": "Filter for the traffic that arrives on a bridge",
   "keys": [],
   "attributes": {
    "default_action": {
@@ -11949,7 +11949,7 @@
      "rule"
     ],
     "kind": "map",
-    "help": "",
+    "help": "Rule number",
     "constraint": {},
     "key": {},
     "children": {
@@ -14946,7 +14946,7 @@
        "checksum"
       ],
       "kind": "object",
-      "help": "",
+      "help": "The header contains the optional checksum",
       "constraint": {},
       "children": {
        "unset": {
@@ -14966,7 +14966,7 @@
        "key"
       ],
       "kind": "object",
-      "help": "",
+      "help": "The header contains the optional key",
       "constraint": {},
       "children": {
        "unset": {
@@ -14986,7 +14986,7 @@
        "sequence"
       ],
       "kind": "object",
-      "help": "",
+      "help": "The header contains a sequence number",
       "constraint": {},
       "children": {
        "unset": {
@@ -16284,7 +16284,7 @@
        "checksum"
       ],
       "kind": "object",
-      "help": "",
+      "help": "The header contains the optional checksum",
       "constraint": {},
       "children": {
        "unset": {
@@ -16304,7 +16304,7 @@
        "key"
       ],
       "kind": "object",
-      "help": "",
+      "help": "The header contains the optional key",
       "constraint": {},
       "children": {
        "unset": {
@@ -16324,7 +16324,7 @@
        "sequence"
       ],
       "kind": "object",
-      "help": "",
+      "help": "The header contains a sequence number",
       "constraint": {},
       "children": {
        "unset": {
@@ -17524,7 +17524,7 @@
        "checksum"
       ],
       "kind": "object",
-      "help": "",
+      "help": "The header contains the optional checksum",
       "constraint": {},
       "children": {
        "unset": {
@@ -17544,7 +17544,7 @@
        "key"
       ],
       "kind": "object",
-      "help": "",
+      "help": "The header contains the optional key",
       "constraint": {},
       "children": {
        "unset": {
@@ -17564,7 +17564,7 @@
        "sequence"
       ],
       "kind": "object",
-      "help": "",
+      "help": "The header contains a sequence number",
       "constraint": {},
       "children": {
        "unset": {
@@ -20868,7 +20868,7 @@
        "checksum"
       ],
       "kind": "object",
-      "help": "",
+      "help": "The header contains the optional checksum",
       "constraint": {},
       "children": {
        "unset": {
@@ -20888,7 +20888,7 @@
        "key"
       ],
       "kind": "object",
-      "help": "",
+      "help": "The header contains the optional key",
       "constraint": {},
       "children": {
        "unset": {
@@ -20908,7 +20908,7 @@
        "sequence"
       ],
       "kind": "object",
-      "help": "",
+      "help": "The header contains a sequence number",
       "constraint": {},
       "children": {
        "unset": {
@@ -22280,7 +22280,7 @@
        "checksum"
       ],
       "kind": "object",
-      "help": "",
+      "help": "The header contains the optional checksum",
       "constraint": {},
       "children": {
        "unset": {
@@ -22300,7 +22300,7 @@
        "key"
       ],
       "kind": "object",
-      "help": "",
+      "help": "The header contains the optional key",
       "constraint": {},
       "children": {
        "unset": {
@@ -22320,7 +22320,7 @@
        "sequence"
       ],
       "kind": "object",
-      "help": "",
+      "help": "The header contains a sequence number",
       "constraint": {},
       "children": {
        "unset": {
@@ -23586,7 +23586,7 @@
        "checksum"
       ],
       "kind": "object",
-      "help": "",
+      "help": "The header contains the optional checksum",
       "constraint": {},
       "children": {
        "unset": {
@@ -23606,7 +23606,7 @@
        "key"
       ],
       "kind": "object",
-      "help": "",
+      "help": "The header contains the optional key",
       "constraint": {},
       "children": {
        "unset": {
@@ -23626,7 +23626,7 @@
        "sequence"
       ],
       "kind": "object",
-      "help": "",
+      "help": "The header contains a sequence number",
       "constraint": {},
       "children": {
        "unset": {
@@ -24853,7 +24853,7 @@
        "checksum"
       ],
       "kind": "object",
-      "help": "",
+      "help": "The header contains the optional checksum",
       "constraint": {},
       "children": {
        "unset": {
@@ -24873,7 +24873,7 @@
        "key"
       ],
       "kind": "object",
-      "help": "",
+      "help": "The header contains the optional key",
       "constraint": {},
       "children": {
        "unset": {
@@ -24893,7 +24893,7 @@
        "sequence"
       ],
       "kind": "object",
-      "help": "",
+      "help": "The header contains a sequence number",
       "constraint": {},
       "children": {
        "unset": {
@@ -28181,7 +28181,7 @@
        "checksum"
       ],
       "kind": "object",
-      "help": "",
+      "help": "The header contains the optional checksum",
       "constraint": {},
       "children": {
        "unset": {
@@ -28201,7 +28201,7 @@
        "key"
       ],
       "kind": "object",
-      "help": "",
+      "help": "The header contains the optional key",
       "constraint": {},
       "children": {
        "unset": {
@@ -28221,7 +28221,7 @@
        "sequence"
       ],
       "kind": "object",
-      "help": "",
+      "help": "The header contains a sequence number",
       "constraint": {},
       "children": {
        "unset": {
@@ -29306,7 +29306,7 @@
    "remote-group",
    "{name}"
   ],
-  "help": "",
+  "help": "Firewall group with the addresses from a URL",
   "keys": [
    {
     "name": "name",
@@ -29489,7 +29489,7 @@
    "load-balancing",
    "haproxy"
   ],
-  "help": "",
+  "help": "HAProxy reverse proxy",
   "keys": [],
   "attributes": {
    "backends": {
@@ -29498,7 +29498,7 @@
     ],
     "kind": "map",
     "required": true,
-    "help": "",
+    "help": "Backend name",
     "constraint": {},
     "key": {},
     "children": {
@@ -29532,7 +29532,7 @@
        "http-check"
       ],
       "kind": "object",
-      "help": "",
+      "help": "HTTP check of the servers in the backend",
       "constraint": {},
       "children": {
        "expect_status": {
@@ -29576,7 +29576,7 @@
        "http-response-headers"
       ],
       "kind": "map",
-      "help": "",
+      "help": "Headers that HAProxy adds to the HTTP response",
       "constraint": {},
       "key": {},
       "children": {
@@ -29596,7 +29596,7 @@
        "facility"
       ],
       "kind": "map",
-      "help": "",
+      "help": "Facility for logging",
       "constraint": {},
       "key": {},
       "children": {
@@ -29625,7 +29625,7 @@
        "rule"
       ],
       "kind": "map",
-      "help": "",
+      "help": "Rule number",
       "constraint": {},
       "key": {},
       "children": {
@@ -29706,7 +29706,7 @@
       ],
       "kind": "map",
       "required": true,
-      "help": "",
+      "help": "Name of the backend server",
       "constraint": {},
       "key": {},
       "children": {
@@ -29732,7 +29732,7 @@
          "check"
         ],
         "kind": "object",
-        "help": "",
+        "help": "Examine the server at regular intervals",
         "constraint": {},
         "children": {
          "port": {
@@ -29826,7 +29826,7 @@
      "facility"
     ],
     "kind": "map",
-    "help": "",
+    "help": "Facility for logging",
     "constraint": {},
     "key": {},
     "children": {
@@ -29876,7 +29876,7 @@
     ],
     "kind": "map",
     "required": true,
-    "help": "",
+    "help": "Name of the frontend service",
     "constraint": {},
     "key": {},
     "children": {
@@ -29919,7 +29919,7 @@
        "http-response-headers"
       ],
       "kind": "map",
-      "help": "",
+      "help": "Headers that HAProxy adds to the HTTP response",
       "constraint": {},
       "key": {},
       "children": {
@@ -29938,7 +29938,7 @@
        "listen-address"
       ],
       "kind": "map",
-      "help": "",
+      "help": "Local address on which the service listens",
       "constraint": {},
       "key": {},
       "children": {
@@ -29958,7 +29958,7 @@
        "facility"
       ],
       "kind": "map",
-      "help": "",
+      "help": "Facility for logging",
       "constraint": {},
       "key": {},
       "children": {
@@ -30004,7 +30004,7 @@
        "rule"
       ],
       "kind": "map",
-      "help": "",
+      "help": "Rule number",
       "constraint": {},
       "key": {},
       "children": {
@@ -30378,7 +30378,7 @@
      "no-request-dns"
     ],
     "kind": "flag",
-    "help": "",
+    "help": "Do not request DNS servers",
     "constraint": {}
    },
    "dhcpv6_options_no_request_domain_name": {
@@ -30387,7 +30387,7 @@
      "no-request-domain-name"
     ],
     "kind": "flag",
-    "help": "",
+    "help": "Do not request the domain name",
     "constraint": {}
    },
    "dhcpv6_options_parameters_only": {
@@ -30689,7 +30689,7 @@
      "interface-identifier"
     ],
     "kind": "string",
-    "help": "",
+    "help": "Interface identifier for the address from SLAAC",
     "constraint": {}
    },
    "ipv6_address_no_default_link_local": {
@@ -31088,7 +31088,7 @@
        "no-request-dns"
       ],
       "kind": "flag",
-      "help": "",
+      "help": "Do not request DNS servers",
       "constraint": {}
      },
      "dhcpv6_options_no_request_domain_name": {
@@ -31097,7 +31097,7 @@
        "no-request-domain-name"
       ],
       "kind": "flag",
-      "help": "",
+      "help": "Do not request the domain name",
       "constraint": {}
      },
      "dhcpv6_options_parameters_only": {
@@ -31411,7 +31411,7 @@
        "interface-identifier"
       ],
       "kind": "string",
-      "help": "",
+      "help": "Interface identifier for the address from SLAAC",
       "constraint": {}
      },
      "ipv6_address_no_default_link_local": {
@@ -31773,7 +31773,7 @@
      "no-request-dns"
     ],
     "kind": "flag",
-    "help": "",
+    "help": "Do not request DNS servers",
     "constraint": {}
    },
    "dhcpv6_options_no_request_domain_name": {
@@ -31782,7 +31782,7 @@
      "no-request-domain-name"
     ],
     "kind": "flag",
-    "help": "",
+    "help": "Do not request the domain name",
     "constraint": {}
    },
    "dhcpv6_options_parameters_only": {
@@ -32130,7 +32130,7 @@
      "interface-identifier"
     ],
     "kind": "string",
-    "help": "",
+    "help": "Interface identifier for the address from SLAAC",
     "constraint": {}
    },
    "ipv6_address_no_default_link_local": {
@@ -32585,7 +32585,7 @@
        "no-request-dns"
       ],
       "kind": "flag",
-      "help": "",
+      "help": "Do not request DNS servers",
       "constraint": {}
      },
      "dhcpv6_options_no_request_domain_name": {
@@ -32594,7 +32594,7 @@
        "no-request-domain-name"
       ],
       "kind": "flag",
-      "help": "",
+      "help": "Do not request the domain name",
       "constraint": {}
      },
      "dhcpv6_options_parameters_only": {
@@ -32908,7 +32908,7 @@
        "interface-identifier"
       ],
       "kind": "string",
-      "help": "",
+      "help": "Interface identifier for the address from SLAAC",
       "constraint": {}
      },
      "ipv6_address_no_default_link_local": {
@@ -33198,7 +33198,7 @@
      "mac"
     ],
     "kind": "string",
-    "help": "",
+    "help": "MAC address",
     "constraint": {}
    },
    "mtu": {
@@ -33424,7 +33424,7 @@
      "no-request-dns"
     ],
     "kind": "flag",
-    "help": "",
+    "help": "Do not request DNS servers",
     "constraint": {}
    },
    "dhcpv6_options_no_request_domain_name": {
@@ -33433,7 +33433,7 @@
      "no-request-domain-name"
     ],
     "kind": "flag",
-    "help": "",
+    "help": "Do not request the domain name",
     "constraint": {}
    },
    "dhcpv6_options_parameters_only": {
@@ -33743,7 +33743,7 @@
      "interface-identifier"
     ],
     "kind": "string",
-    "help": "",
+    "help": "Interface identifier for the address from SLAAC",
     "constraint": {}
    },
    "ipv6_address_no_default_link_local": {
@@ -34165,7 +34165,7 @@
        "no-request-dns"
       ],
       "kind": "flag",
-      "help": "",
+      "help": "Do not request DNS servers",
       "constraint": {}
      },
      "dhcpv6_options_no_request_domain_name": {
@@ -34174,7 +34174,7 @@
        "no-request-domain-name"
       ],
       "kind": "flag",
-      "help": "",
+      "help": "Do not request the domain name",
       "constraint": {}
      },
      "dhcpv6_options_parameters_only": {
@@ -34488,7 +34488,7 @@
        "interface-identifier"
       ],
       "kind": "string",
-      "help": "",
+      "help": "Interface identifier for the address from SLAAC",
       "constraint": {}
      },
      "ipv6_address_no_default_link_local": {
@@ -36516,7 +36516,7 @@
      "no-request-dns"
     ],
     "kind": "flag",
-    "help": "",
+    "help": "Do not request DNS servers",
     "constraint": {}
    },
    "dhcpv6_options_no_request_domain_name": {
@@ -36525,7 +36525,7 @@
      "no-request-domain-name"
     ],
     "kind": "flag",
-    "help": "",
+    "help": "Do not request the domain name",
     "constraint": {}
    },
    "dhcpv6_options_parameters_only": {
@@ -36813,7 +36813,7 @@
      "interface-identifier"
     ],
     "kind": "string",
-    "help": "",
+    "help": "Interface identifier for the address from SLAAC",
     "constraint": {}
    },
    "ipv6_address_no_default_link_local": {
@@ -37140,7 +37140,7 @@
        "no-request-dns"
       ],
       "kind": "flag",
-      "help": "",
+      "help": "Do not request DNS servers",
       "constraint": {}
      },
      "dhcpv6_options_no_request_domain_name": {
@@ -37149,7 +37149,7 @@
        "no-request-domain-name"
       ],
       "kind": "flag",
-      "help": "",
+      "help": "Do not request the domain name",
       "constraint": {}
      },
      "dhcpv6_options_parameters_only": {
@@ -37463,7 +37463,7 @@
        "interface-identifier"
       ],
       "kind": "string",
-      "help": "",
+      "help": "Interface identifier for the address from SLAAC",
       "constraint": {}
      },
      "ipv6_address_no_default_link_local": {
@@ -39491,7 +39491,7 @@
      "max-dns-retry"
     ],
     "kind": "string",
-    "help": "",
+    "help": "Number of attempts to resolve the host name of a peer",
     "default": "3",
     "constraint": {}
    },
@@ -39575,7 +39575,7 @@
        "host-name"
       ],
       "kind": "string",
-      "help": "",
+      "help": "Host name of the peer. Use this or an address",
       "constraint": {}
      },
      "persistent_keepalive": {
@@ -39769,7 +39769,7 @@
      "attempts"
     ],
     "kind": "string",
-    "help": "",
+    "help": "Maximum number of retransmissions",
     "default": "5",
     "constraint": {}
    },
@@ -39780,7 +39780,7 @@
      "base"
     ],
     "kind": "string",
-    "help": "",
+    "help": "Base of the exponential backoff",
     "default": "1.8",
     "constraint": {}
    },
@@ -39791,7 +39791,7 @@
      "timeout"
     ],
     "kind": "string",
-    "help": "",
+    "help": "Time before the first retransmission, in seconds",
     "default": "4",
     "constraint": {}
    },
@@ -40207,7 +40207,7 @@
      "secret-type"
     ],
     "kind": "string",
-    "help": "",
+    "help": "Format of the secret",
     "default": "plaintext",
     "constraint": {}
    }
@@ -40824,7 +40824,7 @@
      "id"
     ],
     "kind": "string",
-    "help": "",
+    "help": "Post-quantum pre-shared key for this connection",
     "constraint": {}
    },
    "authentication_ppk_required": {
@@ -40834,7 +40834,7 @@
      "required"
     ],
     "kind": "flag",
-    "help": "",
+    "help": "Require a valid PPK for the connection",
     "constraint": {}
    },
    "authentication_remote_id": {
@@ -40923,7 +40923,7 @@
      "childless"
     ],
     "kind": "string",
-    "help": "",
+    "help": "Support for an IKE SA without a child SA (RFC 6023)",
     "constraint": {}
    },
    "connection_type": {
@@ -41209,7 +41209,7 @@
      "prefix"
     ],
     "kind": "set",
-    "help": "",
+    "help": "Local networks for the VPN",
     "constraint": {}
    },
    "vti_remote_prefixes": {
@@ -41220,7 +41220,7 @@
      "prefix"
     ],
     "kind": "set",
-    "help": "",
+    "help": "Remote networks for the VPN",
     "constraint": {}
    }
   }
@@ -41893,7 +41893,7 @@
        "level-1"
       ],
       "kind": "object",
-      "help": "",
+      "help": "Topology independent loop-free alternates for level 1",
       "constraint": {},
       "children": {
        "node_protection": {
@@ -41901,7 +41901,7 @@
          "node-protection"
         ],
         "kind": "object",
-        "help": "",
+        "help": "Protect against the failure of a node",
         "constraint": {},
         "children": {
          "link_fallback": {
@@ -41923,7 +41923,7 @@
        "level-2"
       ],
       "kind": "object",
-      "help": "",
+      "help": "Topology independent loop-free alternates for level 2",
       "constraint": {},
       "children": {
        "node_protection": {
@@ -41931,7 +41931,7 @@
          "node-protection"
         ],
         "kind": "object",
-        "help": "",
+        "help": "Protect against the failure of a node",
         "constraint": {},
         "children": {
          "link_fallback": {
@@ -42587,7 +42587,7 @@
      "level-1"
     ],
     "kind": "object",
-    "help": "",
+    "help": "Redistribute NHRP routes into level 1",
     "constraint": {},
     "children": {
      "metric": {
@@ -42616,7 +42616,7 @@
      "level-2"
     ],
     "kind": "object",
-    "help": "",
+    "help": "Redistribute NHRP routes into level 2",
     "constraint": {},
     "children": {
      "metric": {
@@ -45083,7 +45083,7 @@
    "prometheus",
    "blackbox-exporter"
   ],
-  "help": "",
+  "help": "Prometheus exporter that examines other systems",
   "keys": [],
   "attributes": {
    "dns_modules": {
@@ -45093,7 +45093,7 @@
      "name"
     ],
     "kind": "map",
-    "help": "",
+    "help": "Name of the DNS module",
     "constraint": {},
     "key": {},
     "children": {
@@ -45150,7 +45150,7 @@
      "name"
     ],
     "kind": "map",
-    "help": "",
+    "help": "Name of the ICMP module",
     "constraint": {},
     "key": {},
     "children": {
@@ -45217,7 +45217,7 @@
    "prometheus",
    "frr-exporter"
   ],
-  "help": "",
+  "help": "Prometheus exporter for the routing protocols",
   "keys": [],
   "attributes": {
    "listen_addresses": {
@@ -45255,7 +45255,7 @@
    "prometheus",
    "node-exporter"
   ],
-  "help": "",
+  "help": "Prometheus exporter for the operating system",
   "keys": [],
   "attributes": {
    "collectors_textfile": {
@@ -49135,7 +49135,7 @@
      "nhrp"
     ],
     "kind": "object",
-    "help": "",
+    "help": "Redistribute NHRP routes",
     "constraint": {},
     "children": {
      "metric": {
@@ -58328,7 +58328,7 @@
        "rpki-extcommunity"
       ],
       "kind": "string",
-      "help": "",
+      "help": "Match the RPKI state in the extended community",
       "constraint": {}
      },
      "match_source_vrf": {
@@ -58337,7 +58337,7 @@
        "source-vrf"
       ],
       "kind": "string",
-      "help": "",
+      "help": "Match the source VRF",
       "constraint": {}
      },
      "match_tag": {
@@ -61378,7 +61378,7 @@
        "segments"
       ],
       "kind": "string",
-      "help": "",
+      "help": "SRv6 segments",
       "constraint": {}
      },
      "vrf": {
@@ -61429,7 +61429,7 @@
          "source-address"
         ],
         "kind": "string",
-        "help": "",
+        "help": "Local address for a multihop BFD session",
         "constraint": {}
        },
        "profile": {
@@ -61478,7 +61478,7 @@
        "segments"
       ],
       "kind": "string",
-      "help": "",
+      "help": "SRv6 segments",
       "constraint": {}
      },
      "vrf": {
@@ -61706,7 +61706,7 @@
          "source-address"
         ],
         "kind": "string",
-        "help": "",
+        "help": "Local address for a multihop BFD session",
         "constraint": {}
        },
        "profile": {
@@ -61969,7 +61969,7 @@
          "segments"
         ],
         "kind": "string",
-        "help": "",
+        "help": "SRv6 segments",
         "constraint": {}
        },
        "vrf": {
@@ -62020,7 +62020,7 @@
            "source-address"
           ],
           "kind": "string",
-          "help": "",
+          "help": "Local address for a multihop BFD session",
           "constraint": {}
          },
          "profile": {
@@ -62069,7 +62069,7 @@
          "segments"
         ],
         "kind": "string",
-        "help": "",
+        "help": "SRv6 segments",
         "constraint": {}
        },
        "vrf": {
@@ -62289,7 +62289,7 @@
            "source-address"
           ],
           "kind": "string",
-          "help": "",
+          "help": "Local address for a multihop BFD session",
           "constraint": {}
          },
          "profile": {
@@ -64700,7 +64700,7 @@
      "hugepage-size"
     ],
     "kind": "map",
-    "help": "",
+    "help": "Size of the huge pages, for example 2M or 1G",
     "constraint": {},
     "key": {},
     "children": {
@@ -64916,7 +64916,7 @@
      "facility"
     ],
     "kind": "map",
-    "help": "",
+    "help": "Facility for logging",
     "constraint": {},
     "key": {},
     "children": {
@@ -64963,7 +64963,7 @@
      "remote"
     ],
     "kind": "map",
-    "help": "",
+    "help": "Remote server that gets the log messages",
     "constraint": {},
     "key": {},
     "children": {
@@ -64972,7 +64972,7 @@
        "facility"
       ],
       "kind": "map",
-      "help": "",
+      "help": "Facility for logging",
       "constraint": {},
       "key": {},
       "children": {
@@ -65036,7 +65036,7 @@
        "tls"
       ],
       "kind": "object",
-      "help": "",
+      "help": "TLS options for the connection to the server",
       "constraint": {},
       "children": {
        "auth_mode": {
@@ -65277,7 +65277,7 @@
        "no-request-dns"
       ],
       "kind": "flag",
-      "help": "",
+      "help": "Do not request DNS servers",
       "constraint": {}
      },
      "dhcpv6_options_no_request_domain_name": {
@@ -65286,7 +65286,7 @@
        "no-request-domain-name"
       ],
       "kind": "flag",
-      "help": "",
+      "help": "Do not request the domain name",
       "constraint": {}
      },
      "dhcpv6_options_parameters_only": {
@@ -65405,7 +65405,7 @@
        "mtu"
       ],
       "kind": "string",
-      "help": "",
+      "help": "Maximum transmission unit (MTU)",
       "default": "1500",
       "constraint": {}
      },
@@ -65616,7 +65616,7 @@
          "no-request-dns"
         ],
         "kind": "flag",
-        "help": "",
+        "help": "Do not request DNS servers",
         "constraint": {}
        },
        "dhcpv6_options_no_request_domain_name": {
@@ -65625,7 +65625,7 @@
          "no-request-domain-name"
         ],
         "kind": "flag",
-        "help": "",
+        "help": "Do not request the domain name",
         "constraint": {}
        },
        "dhcpv6_options_parameters_only": {
@@ -65939,7 +65939,7 @@
          "interface-identifier"
         ],
         "kind": "string",
-        "help": "",
+        "help": "Interface identifier for the address from SLAAC",
         "constraint": {}
        },
        "ipv6_address_no_default_link_local": {
@@ -66833,7 +66833,7 @@
        "nhrp"
       ],
       "kind": "object",
-      "help": "",
+      "help": "Redistribute NHRP routes",
       "constraint": {},
       "children": {
        "metric": {
@@ -66841,7 +66841,7 @@
          "metric"
         ],
         "kind": "string",
-        "help": "",
+        "help": "Metric for the redistributed routes",
         "constraint": {}
        },
        "route_map": {
@@ -66849,7 +66849,7 @@
          "route-map"
         ],
         "kind": "string",
-        "help": "",
+        "help": "Route map that filters or changes the routes",
         "constraint": {}
        }
       }
@@ -66965,7 +66965,7 @@
          "metric"
         ],
         "kind": "string",
-        "help": "",
+        "help": "Metric for the redistributed routes",
         "constraint": {}
        },
        "route_map": {
@@ -66973,7 +66973,7 @@
          "route-map"
         ],
         "kind": "string",
-        "help": "",
+        "help": "Route map that filters or changes the routes",
         "constraint": {}
        }
       }
@@ -67264,7 +67264,7 @@
        "isis"
       ],
       "kind": "object",
-      "help": "",
+      "help": "Redistribute IS-IS routes",
       "constraint": {},
       "children": {
        "metric": {
@@ -67272,7 +67272,7 @@
          "metric"
         ],
         "kind": "string",
-        "help": "",
+        "help": "Metric for the redistributed routes",
         "constraint": {}
        },
        "route_map": {
@@ -67280,7 +67280,7 @@
          "route-map"
         ],
         "kind": "string",
-        "help": "",
+        "help": "Route map that filters or changes the routes",
         "constraint": {}
        }
       }
@@ -67323,7 +67323,7 @@
        "nhrp"
       ],
       "kind": "object",
-      "help": "",
+      "help": "Redistribute NHRP routes",
       "constraint": {},
       "children": {
        "metric": {
@@ -67331,7 +67331,7 @@
          "metric"
         ],
         "kind": "string",
-        "help": "",
+        "help": "Metric for the redistributed routes",
         "constraint": {}
        },
        "route_map": {
@@ -67339,7 +67339,7 @@
          "route-map"
         ],
         "kind": "string",
-        "help": "",
+        "help": "Route map that filters or changes the routes",
         "constraint": {}
        }
       }
@@ -67971,7 +67971,7 @@
      "no-ipv6-auto-ra"
     ],
     "kind": "flag",
-    "help": "",
+    "help": "Do not send automatic IPv6 router advertisements",
     "constraint": {}
    },
    "parameters_no_suppress_duplicates": {
@@ -69218,7 +69218,7 @@
        "solo"
       ],
       "kind": "flag",
-      "help": "",
+      "help": "Do not send prefixes back to the neighbor from which they came",
       "constraint": {}
      },
      "ttl_security_hops": {
@@ -71301,7 +71301,7 @@
        "level-1"
       ],
       "kind": "object",
-      "help": "",
+      "help": "Topology independent loop-free alternates for level 1",
       "constraint": {},
       "children": {
        "node_protection": {
@@ -71309,7 +71309,7 @@
          "node-protection"
         ],
         "kind": "object",
-        "help": "",
+        "help": "Protect against the failure of a node",
         "constraint": {},
         "children": {
          "link_fallback": {
@@ -71331,7 +71331,7 @@
        "level-2"
       ],
       "kind": "object",
-      "help": "",
+      "help": "Topology independent loop-free alternates for level 2",
       "constraint": {},
       "children": {
        "node_protection": {
@@ -71339,7 +71339,7 @@
          "node-protection"
         ],
         "kind": "object",
-        "help": "",
+        "help": "Protect against the failure of a node",
         "constraint": {},
         "children": {
          "link_fallback": {
@@ -71995,7 +71995,7 @@
      "level-1"
     ],
     "kind": "object",
-    "help": "",
+    "help": "Redistribute NHRP routes into level 1",
     "constraint": {},
     "children": {
      "metric": {
@@ -72024,7 +72024,7 @@
      "level-2"
     ],
     "kind": "object",
-    "help": "",
+    "help": "Redistribute NHRP routes into level 2",
     "constraint": {},
     "children": {
      "metric": {
@@ -74759,7 +74759,7 @@
      "nhrp"
     ],
     "kind": "object",
-    "help": "",
+    "help": "Redistribute NHRP routes",
     "constraint": {},
     "children": {
      "metric": {
@@ -76205,7 +76205,7 @@
        "segments"
       ],
       "kind": "string",
-      "help": "",
+      "help": "SRv6 segments",
       "constraint": {}
      },
      "vrf": {
@@ -76256,7 +76256,7 @@
          "source-address"
         ],
         "kind": "string",
-        "help": "",
+        "help": "Local address for a multihop BFD session",
         "constraint": {}
        },
        "profile": {
@@ -76305,7 +76305,7 @@
        "segments"
       ],
       "kind": "string",
-      "help": "",
+      "help": "SRv6 segments",
       "constraint": {}
      },
      "vrf": {
@@ -76554,7 +76554,7 @@
          "source-address"
         ],
         "kind": "string",
-        "help": "",
+        "help": "Local address for a multihop BFD session",
         "constraint": {}
        },
        "profile": {

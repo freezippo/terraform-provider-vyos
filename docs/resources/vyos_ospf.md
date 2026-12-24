@@ -1,284 +1,375 @@
+---
+page_title: "vyos_ospf Resource"
+subcategory: "Dynamic routing"
+description: |-
+  Configures OSPF for IPv4 with its areas and interfaces.
+---
+
+<!-- cmd/gen makes this file from schema/docs.yaml, the schema and the example. Do not change it. -->
+
 # vyos_ospf
 
-<!-- cmd/gen makes this file. Do not change it. -->
-
-Open Shortest Path First (OSPF).
+Configures OSPF for IPv4 with its areas and interfaces.
 
 VyOS path: `protocols ospf`
 
-## Import
+## Example Usage
 
-```bash
-tofu import vyos_ospf.example 'protocols ospf'
+```hcl
+resource "vyos_ospf" "main" {
+  parameters_router_id = "10.255.255.1"
+
+  areas = {
+    "0" = {}
+    "1" = { area_type_stub = { no_summary = true } }
+  }
+
+  interfaces = {
+    eth1 = { area = "0", passive = {} } # announce the network, but make no adjacency
+    eth2 = {
+      area                    = "0"
+      cost                    = 10
+      network                 = "point-to-point"
+      authentication_md5_keys = { "1" = { md5_key = var.ospf_key } }
+    }
+  }
+
+  default_information_originate = { metric = 10 }
+  redistribute_static           = { metric_type = 1 }
+}
 ```
 
-## Attributes
+Declare `var.ospf_key` as an input variable with `sensitive = true`. Do not write secrets in the configuration.
 
-| Attribute | Type | Description |
-|---|---|---|
-| `access_lists` | map of objects | Access list to filter networks in routing updates. Key rule: the range 0 to 4294967295. See the section below. |
-| `aggregation_timer` | number | Delay timer. Rule: the range 5 to 1800. VyOS default: `5`. |
-| `areas` | map of objects | OSPF area settings. Key rule: the range 0 to 4294967295 or the VyOS format ip-address. See the section below. |
-| `auto_cost_reference_bandwidth` | number | Reference bandwidth method to assign cost. Rule: the range 1 to 4294967. VyOS default: `100`. |
-| `capability_opaque` | bool | Opaque LSA. |
-| `default_information_originate` | object | Distribute a default route. See the section below. |
-| `default_metric` | number | Metric of redistributed routes. Rule: the range 0 to 16777214. |
-| `distance_global` | number | Administrative distance. Rule: the range 1 to 255. |
-| `distance_ospf_external` | number | Distance for external routes. Rule: the range 1 to 255. |
-| `distance_ospf_inter_area` | number | Distance for inter-area routes. Rule: the range 1 to 255. |
-| `distance_ospf_intra_area` | number | Distance for intra-area routes. Rule: the range 1 to 255. |
-| `graceful_restart` | object | Graceful Restart. See the section below. |
-| `interfaces` | map of objects | Interface configuration. See the section below. |
-| `log_adjacency_changes` | object | Log adjacency state changes. See the section below. |
-| `max_metric_router_lsa_administrative` | bool | Administratively apply, for an indefinite period. |
-| `max_metric_router_lsa_on_shutdown` | number | Advertise stub-router prior to full shutdown of OSPF. Rule: the range 5 to 100. |
-| `max_metric_router_lsa_on_startup` | number | Automatically advertise stub Router-LSA on startup of OSPF. Rule: the range 5 to 86400. |
-| `maximum_paths` | number | Maximum multiple paths (ECMP). Rule: the range 1 to 64. |
-| `neighbors` | map of objects | Specify neighbor router. Key rule: the VyOS format ipv4-address. See the section below. |
-| `parameters_abr_type` | string | OSPF ABR type. Rule: the pattern ^(?:(cisco\|ibm\|shortcut\|standard))$. VyOS default: `cisco`. |
-| `parameters_opaque_lsa` | bool | Enable the Opaque-LSA capability (rfc2370). |
-| `parameters_rfc1583_compatibility` | bool | Enable RFC1583 criteria for handling AS external routes. |
-| `parameters_router_id` | string | Override default router identifier. Rule: the VyOS format ipv4-address. |
-| `passive_interface` | string | Suppress routing updates on an interface. Rule: the pattern ^(?:(default))$. |
-| `redistribute_babel` | object | Redistribute Babel routes. See the section below. |
-| `redistribute_bgp` | object | Redistribute BGP routes. See the section below. |
-| `redistribute_connected` | object | Redistribute connected routes. See the section below. |
-| `redistribute_isis` | object | Redistribute IS-IS routes. See the section below. |
-| `redistribute_kernel` | object | Redistribute Kernel routes. See the section below. |
-| `redistribute_nhrp` | object | See the section below. |
-| `redistribute_rip` | object | Redistribute RIP routes. See the section below. |
-| `redistribute_static` | object | Redistribute statically configured routes. See the section below. |
-| `redistribute_table` | map of objects | Redistribute non-main Kernel Routing Table. See the section below. |
-| `refresh_timers` | number | Refresh timer. Rule: the range 10 to 1800. |
-| `summary_addresses` | map of objects | External summary address. Key rule: the VyOS format ipv4-prefix. See the section below. |
-| `timers_throttle_spf_delay` | number | Delay from the first change received to SPF calculation. Rule: the range 0 to 600000. VyOS default: `200`. |
-| `timers_throttle_spf_initial_holdtime` | number | Initial hold time between consecutive SPF calculations. Rule: the range 0 to 600000. VyOS default: `1000`. |
-| `timers_throttle_spf_max_holdtime` | number | Maximum hold time. Rule: the range 0 to 600000. VyOS default: `10000`. |
+## Dependencies
 
-### `access_lists.<key>`
+VyOS needs these items first. Refer to them, or write `depends_on`:
 
-| Attribute | Type | Description |
-|---|---|---|
-| `export` | set of string | Filter for outgoing routing update. Rule: Must be bgp, connected, kernel, rip, or static. |
+- The interfaces, the access lists and the route maps
 
-### `areas.<key>`
+## Notes
 
-| Attribute | Type | Description |
-|---|---|---|
-| `area_type_normal` | bool | Normal OSPF area. |
-| `area_type_nssa` | object | Not-So-Stubby OSPF area. See the section below. |
-| `area_type_stub` | object | Stub OSPF area. See the section below. |
-| `authentication` | string | OSPF area authentication type. Rule: the pattern ^(?:(plaintext-password\|md5))$. |
-| `export_list` | number | Set the filter for networks announced to other areas. Rule: the range 0 to 4294967295. |
-| `import_list` | number | Set the filter for networks from other areas announced. Rule: the range 0 to 4294967295. |
-| `networks` | set of string | OSPF network. Rule: the VyOS format ipv4-prefix. |
-| `ranges` | map of objects | Summarize routes matching a prefix (border routers only). Key rule: the VyOS format ipv4-prefix. See the section below. |
-| `shortcut` | string | Area shortcut mode. Rule: the pattern ^(?:(default\|disable\|enable))$. |
-| `virtual_links` | map of objects | Virtual link. Key rule: the range 0 to 4294967295 or the VyOS format ip-address. See the section below. |
+- A router has only one resource of this type.
+- Use `networks` in an area or `area` in an interface. VyOS rejects a configuration that contains the two.
+- Set `parameters_router_id`. If you do not, the router ID can change when an address changes.
 
-### `areas.<key>.area_type_nssa`
+## Schema
 
-| Attribute | Type | Description |
-|---|---|---|
-| `default_cost` | number | Summary-default cost of an NSSA area. Rule: the range 0 to 16777215. |
-| `no_summary` | bool | Do not inject inter-area routes into stub. |
-| `translate` | string | Configure NSSA-ABR. Rule: the pattern ^(?:(always\|candidate\|never))$. VyOS default: `candidate`. |
+### Optional
 
-### `areas.<key>.area_type_stub`
+- `access_lists` (Map of Object) Access list to filter networks in routing updates. Map key: 0 to 4294967295. See the [nested schema](#nested--access_lists).
+- `aggregation_timer` (Number) Delay timer. Value: 5 to 1800. VyOS default: `5`.
+- `areas` (Map of Object) OSPF area settings. Map key: 0 to 4294967295 or an IP address. See the [nested schema](#nested--areas).
+- `auto_cost_reference_bandwidth` (Number) Reference bandwidth method to assign cost. Value: 1 to 4294967. VyOS default: `100`.
+- `capability_opaque` (Boolean) Opaque LSA.
+- `default_information_originate` (Object) Distribute a default route. See the [nested schema](#nested--default_information_originate).
+- `default_metric` (Number) Metric of redistributed routes. Value: 0 to 16777214.
+- `distance_global` (Number) Administrative distance. Value: 1 to 255.
+- `distance_ospf_external` (Number) Distance for external routes. Value: 1 to 255.
+- `distance_ospf_inter_area` (Number) Distance for inter-area routes. Value: 1 to 255.
+- `distance_ospf_intra_area` (Number) Distance for intra-area routes. Value: 1 to 255.
+- `graceful_restart` (Object) Graceful Restart. See the [nested schema](#nested--graceful_restart).
+- `interfaces` (Map of Object) Interface configuration. See the [nested schema](#nested--interfaces).
+- `log_adjacency_changes` (Object) Log adjacency state changes. See the [nested schema](#nested--log_adjacency_changes).
+- `max_metric_router_lsa_administrative` (Boolean) Administratively apply, for an indefinite period.
+- `max_metric_router_lsa_on_shutdown` (Number) Advertise stub-router prior to full shutdown of OSPF. Value: 5 to 100.
+- `max_metric_router_lsa_on_startup` (Number) Automatically advertise stub Router-LSA on startup of OSPF. Value: 5 to 86400.
+- `maximum_paths` (Number) Maximum multiple paths (ECMP). Value: 1 to 64.
+- `neighbors` (Map of Object) Specify neighbor router. Map key: an IPv4 address. See the [nested schema](#nested--neighbors).
+- `parameters_abr_type` (String) OSPF ABR type. Values: `cisco`, `ibm`, `shortcut` or `standard`. VyOS default: `cisco`.
+- `parameters_opaque_lsa` (Boolean) Enable the Opaque-LSA capability (rfc2370).
+- `parameters_rfc1583_compatibility` (Boolean) Enable RFC1583 criteria for handling AS external routes.
+- `parameters_router_id` (String) Override default router identifier. Value: an IPv4 address.
+- `passive_interface` (String) Suppress routing updates on an interface. Value: `default`.
+- `redistribute_babel` (Object) Redistribute Babel routes. See the [nested schema](#nested--redistribute_babel).
+- `redistribute_bgp` (Object) Redistribute BGP routes. See the [nested schema](#nested--redistribute_bgp).
+- `redistribute_connected` (Object) Redistribute connected routes. See the [nested schema](#nested--redistribute_connected).
+- `redistribute_isis` (Object) Redistribute IS-IS routes. See the [nested schema](#nested--redistribute_isis).
+- `redistribute_kernel` (Object) Redistribute Kernel routes. See the [nested schema](#nested--redistribute_kernel).
+- `redistribute_nhrp` (Object) Redistribute NHRP routes. See the [nested schema](#nested--redistribute_nhrp).
+- `redistribute_rip` (Object) Redistribute RIP routes. See the [nested schema](#nested--redistribute_rip).
+- `redistribute_static` (Object) Redistribute statically configured routes. See the [nested schema](#nested--redistribute_static).
+- `redistribute_table` (Map of Object) Redistribute non-main Kernel Routing Table. See the [nested schema](#nested--redistribute_table).
+- `refresh_timers` (Number) Refresh timer. Value: 10 to 1800.
+- `summary_addresses` (Map of Object) External summary address. Map key: an IPv4 network, for example `192.0.2.0/24`. See the [nested schema](#nested--summary_addresses).
+- `timers_throttle_spf_delay` (Number) Delay from the first change received to SPF calculation. Value: 0 to 600000. VyOS default: `200`.
+- `timers_throttle_spf_initial_holdtime` (Number) Initial hold time between consecutive SPF calculations. Value: 0 to 600000. VyOS default: `1000`.
+- `timers_throttle_spf_max_holdtime` (Number) Maximum hold time. Value: 0 to 600000. VyOS default: `10000`.
 
-| Attribute | Type | Description |
-|---|---|---|
-| `default_cost` | number | Summary-default cost. Rule: the range 0 to 16777215. |
-| `no_summary` | bool | Do not inject inter-area routes into the stub. |
+<a id="nested--access_lists"></a>
+### Nested schema for `access_lists.<key>`
 
-### `areas.<key>.ranges.<key>`
+Optional:
 
-| Attribute | Type | Description |
-|---|---|---|
-| `cost` | number | Metric for this range. Rule: the range 0 to 16777215. |
-| `not_advertise` | bool | Do not advertise this range. |
-| `substitute` | string | Advertise area range as another prefix. Rule: the VyOS format ipv4-prefix. |
+- `export` (Set of String) Filter for outgoing routing update. Values: `bgp`, `connected`, `isis`, `kernel`, `rip` or `static`.
 
-### `areas.<key>.virtual_links.<key>`
+<a id="nested--areas"></a>
+### Nested schema for `areas.<key>`
 
-| Attribute | Type | Description |
-|---|---|---|
-| `authentication_md5_keys` | map of objects | MD5 key id. Key rule: the range 1 to 255. See the section below. |
-| `authentication_null` | bool | Do not use authentication. |
-| `authentication_plaintext_password` | string, sensitive | Plain text password. Rule: Password must be 8 characters or less. |
-| `dead_interval` | number | Interval after which a neighbor is declared dead. Rule: the range 1 to 65535. VyOS default: `40`. |
-| `hello_interval` | number | Interval between hello packets. Rule: the range 1 to 65535. VyOS default: `10`. |
-| `retransmit_interval` | number | Interval between retransmitting lost link state advertisements. Rule: the range 1 to 65535. VyOS default: `5`. |
-| `retransmit_window` | string | Time window for the retransmission in milliseconds. VyOS default: `50`. |
-| `transmit_delay` | number | Link state transmit delay. Rule: the range 1 to 65535. VyOS default: `1`. |
+Optional:
 
-### `areas.<key>.virtual_links.<key>.authentication_md5_keys.<key>`
+- `area_type_normal` (Boolean) Normal OSPF area.
+- `area_type_nssa` (Object) Not-So-Stubby OSPF area. See the [nested schema](#nested--areas--area_type_nssa).
+- `area_type_stub` (Object) Stub OSPF area. See the [nested schema](#nested--areas--area_type_stub).
+- `authentication` (String) OSPF area authentication type. Values: `plaintext-password` or `md5`.
+- `export_list` (Number) Set the filter for networks announced to other areas. Value: 0 to 4294967295.
+- `import_list` (Number) Set the filter for networks from other areas announced. Value: 0 to 4294967295.
+- `networks` (Set of String) OSPF network. Value: an IPv4 network, for example `192.0.2.0/24`.
+- `ranges` (Map of Object) Summarize routes matching a prefix (border routers only). Map key: an IPv4 network, for example `192.0.2.0/24`. See the [nested schema](#nested--areas--ranges).
+- `shortcut` (String) Area shortcut mode. Values: `default`, `disable` or `enable`.
+- `virtual_links` (Map of Object) Virtual link. Map key: 0 to 4294967295 or an IP address. See the [nested schema](#nested--areas--virtual_links).
 
-| Attribute | Type | Description |
-|---|---|---|
-| `md5_key` | string, required, sensitive | MD5 authentication type. Rule: Password must be 16 characters or less. |
+<a id="nested--areas--area_type_nssa"></a>
+### Nested schema for `areas.<key>.area_type_nssa`
 
-### `default_information_originate`
+Optional:
 
-| Attribute | Type | Description |
-|---|---|---|
-| `always` | bool | Always advertise a default route. |
-| `metric` | number | OSPF default metric. Rule: the range 0 to 16777214. |
-| `metric_type` | number | OSPF metric type for default routes. Rule: the range 1 to 2. VyOS default: `2`. |
-| `route_map` | string | Specify route-map name to use. Rule: Name of route-map can only contain alpha-numeric letters, hyphen and underscores. |
+- `default_cost` (Number) Summary-default cost of an NSSA area. Value: 0 to 16777215.
+- `no_summary` (Boolean) Do not inject inter-area routes into stub.
+- `translate` (String) Configure NSSA-ABR. Values: `always`, `candidate` or `never`. VyOS default: `candidate`.
 
-### `graceful_restart`
+<a id="nested--areas--area_type_stub"></a>
+### Nested schema for `areas.<key>.area_type_stub`
 
-| Attribute | Type | Description |
-|---|---|---|
-| `grace_period` | number | Maximum length of the grace period. Rule: the range 5 to 1800. VyOS default: `120`. |
-| `helper_enable` | object | Enable helper support. See the section below. |
-| `helper_no_strict_lsa_checking` | bool | Disable strict LSA check. |
-| `helper_planned_only` | bool | Supported only planned restart. |
-| `helper_supported_grace_time` | number | Supported grace timer. Rule: the range 10 to 1800. |
+Optional:
 
-### `graceful_restart.helper_enable`
+- `default_cost` (Number) Summary-default cost. Value: 0 to 16777215.
+- `no_summary` (Boolean) Do not inject inter-area routes into the stub.
 
-| Attribute | Type | Description |
-|---|---|---|
-| `router_ids` | set of string | Advertising Router-ID. Rule: the VyOS format ipv4-address. |
+<a id="nested--areas--ranges"></a>
+### Nested schema for `areas.<key>.ranges.<key>`
 
-### `interfaces.<key>`
+Optional:
 
-| Attribute | Type | Description |
-|---|---|---|
-| `area` | string | Enable OSPF on this interface. Rule: the range 0 to 4294967295 or the VyOS format ip-address. |
-| `authentication_md5_keys` | map of objects | MD5 key id. Key rule: the range 1 to 255. See the section below. |
-| `authentication_null` | bool | Do not use authentication. |
-| `authentication_plaintext_password` | string, sensitive | Plain text password. Rule: Password must be 8 characters or less. |
-| `bandwidth` | number | Interface bandwidth (Mbit/s). Rule: the range 1 to 100000. |
-| `bfd` | object | Enable Bidirectional Forwarding Detection (BFD). See the section below. |
-| `cost` | number | Interface cost. Rule: the range 1 to 65535. |
-| `dead_interval` | number | Interval after which a neighbor is declared dead. Rule: the range 1 to 65535. VyOS default: `40`. |
-| `hello_interval` | number | Interval between hello packets. Rule: the range 1 to 65535. VyOS default: `10`. |
-| `hello_multiplier` | number | Hello multiplier factor. Rule: the range 1 to 10. |
-| `ldp_sync` | object | LDP-IGP synchronization configuration for interface. See the section below. |
-| `mtu_ignore` | bool | Disable Maximum Transmission Unit (MTU) mismatch detection. |
-| `network` | string | Network type. Rule: Must be broadcast, non-broadcast, point-to-multipoint or point-to-point. |
-| `passive` | object | Suppress routing updates on an interface. See the section below. |
-| `priority` | number | Router priority. Rule: the range 0 to 255. VyOS default: `1`. |
-| `retransmit_interval` | number | Interval between retransmitting lost link state advertisements. Rule: the range 1 to 65535. VyOS default: `5`. |
-| `retransmit_window` | string | Time window for the retransmission in milliseconds. VyOS default: `50`. |
-| `transmit_delay` | number | Link state transmit delay. Rule: the range 1 to 65535. VyOS default: `1`. |
+- `cost` (Number) Metric for this range. Value: 0 to 16777215.
+- `not_advertise` (Boolean) Do not advertise this range.
+- `substitute` (String) Advertise area range as another prefix. Value: an IPv4 network, for example `192.0.2.0/24`.
 
-### `interfaces.<key>.authentication_md5_keys.<key>`
+<a id="nested--areas--virtual_links"></a>
+### Nested schema for `areas.<key>.virtual_links.<key>`
 
-| Attribute | Type | Description |
-|---|---|---|
-| `md5_key` | string, required, sensitive | MD5 authentication type. Rule: Password must be 16 characters or less. |
+Optional:
 
-### `interfaces.<key>.bfd`
+- `authentication_md5_keys` (Map of Object) MD5 key id. Map key: 1 to 255. See the [nested schema](#nested--areas--virtual_links--authentication_md5_keys).
+- `authentication_null` (Boolean) Do not use authentication.
+- `authentication_plaintext_password` (String, Sensitive) Plain text password. Value: a text without spaces and with a maximum of 8 characters.
+- `dead_interval` (Number) Interval after which a neighbor is declared dead. Value: 1 to 65535. VyOS default: `40`.
+- `hello_interval` (Number) Interval between hello packets. Value: 1 to 65535. VyOS default: `10`.
+- `retransmit_interval` (Number) Interval between retransmitting lost link state advertisements. Value: 1 to 65535. VyOS default: `5`.
+- `retransmit_window` (String) Time window for the retransmission in milliseconds. VyOS default: `50`.
+- `transmit_delay` (Number) Link state transmit delay. Value: 1 to 65535. VyOS default: `1`.
 
-| Attribute | Type | Description |
-|---|---|---|
-| `profile` | string | Use settings from BFD profile. |
+<a id="nested--areas--virtual_links--authentication_md5_keys"></a>
+### Nested schema for `areas.<key>.virtual_links.<key>.authentication_md5_keys.<key>`
 
-### `interfaces.<key>.ldp_sync`
+Required:
 
-| Attribute | Type | Description |
-|---|---|---|
-| `disable` | bool | Disable instance. |
-| `holddown` | number | Hold down timer for LDP-IGP cost restoration. Rule: the range 0 to 10000. |
+- `md5_key` (String, Sensitive) MD5 authentication type. Value: a text without spaces and with a maximum of 16 characters.
 
-### `interfaces.<key>.passive`
+<a id="nested--default_information_originate"></a>
+### Nested schema for `default_information_originate`
 
-| Attribute | Type | Description |
-|---|---|---|
-| `disable` | bool | Disable instance. |
+Optional:
 
-### `log_adjacency_changes`
+- `always` (Boolean) Always advertise a default route.
+- `metric` (Number) OSPF default metric. Value: 0 to 16777214.
+- `metric_type` (Number) OSPF metric type for default routes. Value: 1 to 2. VyOS default: `2`.
+- `route_map` (String) Specify route-map name to use. Value: a name with letters, digits, `-`, `_`, `.` and `+`.
 
-| Attribute | Type | Description |
-|---|---|---|
-| `detail` | bool | Log all state changes. |
+<a id="nested--graceful_restart"></a>
+### Nested schema for `graceful_restart`
 
-### `neighbors.<key>`
+Optional:
 
-| Attribute | Type | Description |
-|---|---|---|
-| `poll_interval` | number | Dead neighbor polling interval. Rule: the range 1 to 65535. VyOS default: `60`. |
-| `priority` | number | Neighbor priority in seconds. Rule: the range 0 to 255. VyOS default: `0`. |
+- `grace_period` (Number) Maximum length of the grace period. Value: 5 to 1800. VyOS default: `120`.
+- `helper_enable` (Object) Enable helper support. See the [nested schema](#nested--graceful_restart--helper_enable).
+- `helper_no_strict_lsa_checking` (Boolean) Disable strict LSA check.
+- `helper_planned_only` (Boolean) Supported only planned restart.
+- `helper_supported_grace_time` (Number) Supported grace timer. Value: 10 to 1800.
 
-### `redistribute_babel`
+<a id="nested--graceful_restart--helper_enable"></a>
+### Nested schema for `graceful_restart.helper_enable`
 
-| Attribute | Type | Description |
-|---|---|---|
-| `metric` | number | OSPF default metric. Rule: the range 0 to 16777214. |
-| `metric_type` | number | OSPF metric type for default routes. Rule: the range 1 to 2. VyOS default: `2`. |
-| `route_map` | string | Specify route-map name to use. Rule: Name of route-map can only contain alpha-numeric letters, hyphen and underscores. |
+Optional:
 
-### `redistribute_bgp`
+- `router_ids` (Set of String) Advertising Router-ID. Value: an IPv4 address.
 
-| Attribute | Type | Description |
-|---|---|---|
-| `metric` | number | OSPF default metric. Rule: the range 0 to 16777214. |
-| `metric_type` | number | OSPF metric type for default routes. Rule: the range 1 to 2. VyOS default: `2`. |
-| `route_map` | string | Specify route-map name to use. Rule: Name of route-map can only contain alpha-numeric letters, hyphen and underscores. |
+<a id="nested--interfaces"></a>
+### Nested schema for `interfaces.<key>`
 
-### `redistribute_connected`
+Optional:
 
-| Attribute | Type | Description |
-|---|---|---|
-| `metric` | number | OSPF default metric. Rule: the range 0 to 16777214. |
-| `metric_type` | number | OSPF metric type for default routes. Rule: the range 1 to 2. VyOS default: `2`. |
-| `route_map` | string | Specify route-map name to use. Rule: Name of route-map can only contain alpha-numeric letters, hyphen and underscores. |
+- `area` (String) Enable OSPF on this interface. Values: 0 to 4294967295 or an IP address.
+- `authentication_md5_keys` (Map of Object) MD5 key id. Map key: 1 to 255. See the [nested schema](#nested--interfaces--authentication_md5_keys).
+- `authentication_null` (Boolean) Do not use authentication.
+- `authentication_plaintext_password` (String, Sensitive) Plain text password. Value: a text without spaces and with a maximum of 8 characters.
+- `bandwidth` (Number) Interface bandwidth (Mbit/s). Value: 1 to 100000.
+- `bfd` (Object) Enable Bidirectional Forwarding Detection (BFD). See the [nested schema](#nested--interfaces--bfd).
+- `cost` (Number) Interface cost. Value: 1 to 65535.
+- `dead_interval` (Number) Interval after which a neighbor is declared dead. Value: 1 to 65535. VyOS default: `40`.
+- `hello_interval` (Number) Interval between hello packets. Value: 1 to 65535. VyOS default: `10`.
+- `hello_multiplier` (Number) Hello multiplier factor. Value: 1 to 10.
+- `ldp_sync` (Object) LDP-IGP synchronization configuration for interface. See the [nested schema](#nested--interfaces--ldp_sync).
+- `mtu_ignore` (Boolean) Disable Maximum Transmission Unit (MTU) mismatch detection.
+- `network` (String) Network type. Values: `broadcast`, `non-broadcast`, `point-to-multipoint` or `point-to-point`.
+- `passive` (Object) Suppress routing updates on an interface. See the [nested schema](#nested--interfaces--passive).
+- `priority` (Number) Router priority. Value: 0 to 255. VyOS default: `1`.
+- `retransmit_interval` (Number) Interval between retransmitting lost link state advertisements. Value: 1 to 65535. VyOS default: `5`.
+- `retransmit_window` (String) Time window for the retransmission in milliseconds. VyOS default: `50`.
+- `transmit_delay` (Number) Link state transmit delay. Value: 1 to 65535. VyOS default: `1`.
 
-### `redistribute_isis`
+<a id="nested--interfaces--authentication_md5_keys"></a>
+### Nested schema for `interfaces.<key>.authentication_md5_keys.<key>`
 
-| Attribute | Type | Description |
-|---|---|---|
-| `metric` | number | OSPF default metric. Rule: the range 0 to 16777214. |
-| `metric_type` | number | OSPF metric type for default routes. Rule: the range 1 to 2. VyOS default: `2`. |
-| `route_map` | string | Specify route-map name to use. Rule: Name of route-map can only contain alpha-numeric letters, hyphen and underscores. |
+Required:
 
-### `redistribute_kernel`
+- `md5_key` (String, Sensitive) MD5 authentication type. Value: a text without spaces and with a maximum of 16 characters.
 
-| Attribute | Type | Description |
-|---|---|---|
-| `metric` | number | OSPF default metric. Rule: the range 0 to 16777214. |
-| `metric_type` | number | OSPF metric type for default routes. Rule: the range 1 to 2. VyOS default: `2`. |
-| `route_map` | string | Specify route-map name to use. Rule: Name of route-map can only contain alpha-numeric letters, hyphen and underscores. |
+<a id="nested--interfaces--bfd"></a>
+### Nested schema for `interfaces.<key>.bfd`
 
-### `redistribute_nhrp`
+Optional:
 
-| Attribute | Type | Description |
-|---|---|---|
-| `metric` | number | Metric of the routes. |
-| `metric_type` | number | OSPF metric type: 1 or 2. VyOS default: `2`. |
-| `route_map` | string | Name of the route map. |
+- `profile` (String) Use settings from BFD profile.
 
-### `redistribute_rip`
+<a id="nested--interfaces--ldp_sync"></a>
+### Nested schema for `interfaces.<key>.ldp_sync`
 
-| Attribute | Type | Description |
-|---|---|---|
-| `metric` | number | OSPF default metric. Rule: the range 0 to 16777214. |
-| `metric_type` | number | OSPF metric type for default routes. Rule: the range 1 to 2. VyOS default: `2`. |
-| `route_map` | string | Specify route-map name to use. Rule: Name of route-map can only contain alpha-numeric letters, hyphen and underscores. |
+Optional:
 
-### `redistribute_static`
+- `disable` (Boolean) Disable instance.
+- `holddown` (Number) Hold down timer for LDP-IGP cost restoration. Value: 0 to 10000.
 
-| Attribute | Type | Description |
-|---|---|---|
-| `metric` | number | OSPF default metric. Rule: the range 0 to 16777214. |
-| `metric_type` | number | OSPF metric type for default routes. Rule: the range 1 to 2. VyOS default: `2`. |
-| `route_map` | string | Specify route-map name to use. Rule: Name of route-map can only contain alpha-numeric letters, hyphen and underscores. |
+<a id="nested--interfaces--passive"></a>
+### Nested schema for `interfaces.<key>.passive`
 
-### `redistribute_table.<key>`
+Optional:
 
-| Attribute | Type | Description |
-|---|---|---|
-| `metric` | number | OSPF default metric. Rule: the range 0 to 16777214. |
-| `metric_type` | number | OSPF metric type for default routes. Rule: the range 1 to 2. VyOS default: `2`. |
-| `route_map` | string | Specify route-map name to use. Rule: Name of route-map can only contain alpha-numeric letters, hyphen and underscores. |
+- `disable` (Boolean) Disable instance.
 
-### `summary_addresses.<key>`
+<a id="nested--log_adjacency_changes"></a>
+### Nested schema for `log_adjacency_changes`
 
-| Attribute | Type | Description |
-|---|---|---|
-| `no_advertise` | bool | Don not advertise summary route. |
-| `tag` | number | Router tag. Rule: the range 1 to 4294967295. |
+Optional:
+
+- `detail` (Boolean) Log all state changes.
+
+<a id="nested--neighbors"></a>
+### Nested schema for `neighbors.<key>`
+
+Optional:
+
+- `poll_interval` (Number) Dead neighbor polling interval. Value: 1 to 65535. VyOS default: `60`.
+- `priority` (Number) Neighbor priority in seconds. Value: 0 to 255. VyOS default: `0`.
+
+<a id="nested--redistribute_babel"></a>
+### Nested schema for `redistribute_babel`
+
+Optional:
+
+- `metric` (Number) OSPF default metric. Value: 0 to 16777214.
+- `metric_type` (Number) OSPF metric type for default routes. Value: 1 to 2. VyOS default: `2`.
+- `route_map` (String) Specify route-map name to use. Value: a name with letters, digits, `-`, `_`, `.` and `+`.
+
+<a id="nested--redistribute_bgp"></a>
+### Nested schema for `redistribute_bgp`
+
+Optional:
+
+- `metric` (Number) OSPF default metric. Value: 0 to 16777214.
+- `metric_type` (Number) OSPF metric type for default routes. Value: 1 to 2. VyOS default: `2`.
+- `route_map` (String) Specify route-map name to use. Value: a name with letters, digits, `-`, `_`, `.` and `+`.
+
+<a id="nested--redistribute_connected"></a>
+### Nested schema for `redistribute_connected`
+
+Optional:
+
+- `metric` (Number) OSPF default metric. Value: 0 to 16777214.
+- `metric_type` (Number) OSPF metric type for default routes. Value: 1 to 2. VyOS default: `2`.
+- `route_map` (String) Specify route-map name to use. Value: a name with letters, digits, `-`, `_`, `.` and `+`.
+
+<a id="nested--redistribute_isis"></a>
+### Nested schema for `redistribute_isis`
+
+Optional:
+
+- `metric` (Number) OSPF default metric. Value: 0 to 16777214.
+- `metric_type` (Number) OSPF metric type for default routes. Value: 1 to 2. VyOS default: `2`.
+- `route_map` (String) Specify route-map name to use. Value: a name with letters, digits, `-`, `_`, `.` and `+`.
+
+<a id="nested--redistribute_kernel"></a>
+### Nested schema for `redistribute_kernel`
+
+Optional:
+
+- `metric` (Number) OSPF default metric. Value: 0 to 16777214.
+- `metric_type` (Number) OSPF metric type for default routes. Value: 1 to 2. VyOS default: `2`.
+- `route_map` (String) Specify route-map name to use. Value: a name with letters, digits, `-`, `_`, `.` and `+`.
+
+<a id="nested--redistribute_nhrp"></a>
+### Nested schema for `redistribute_nhrp`
+
+Optional:
+
+- `metric` (Number) Metric of the routes.
+- `metric_type` (Number) OSPF metric type: 1 or 2. VyOS default: `2`.
+- `route_map` (String) Name of the route map.
+
+<a id="nested--redistribute_rip"></a>
+### Nested schema for `redistribute_rip`
+
+Optional:
+
+- `metric` (Number) OSPF default metric. Value: 0 to 16777214.
+- `metric_type` (Number) OSPF metric type for default routes. Value: 1 to 2. VyOS default: `2`.
+- `route_map` (String) Specify route-map name to use. Value: a name with letters, digits, `-`, `_`, `.` and `+`.
+
+<a id="nested--redistribute_static"></a>
+### Nested schema for `redistribute_static`
+
+Optional:
+
+- `metric` (Number) OSPF default metric. Value: 0 to 16777214.
+- `metric_type` (Number) OSPF metric type for default routes. Value: 1 to 2. VyOS default: `2`.
+- `route_map` (String) Specify route-map name to use. Value: a name with letters, digits, `-`, `_`, `.` and `+`.
+
+<a id="nested--redistribute_table"></a>
+### Nested schema for `redistribute_table.<key>`
+
+Optional:
+
+- `metric` (Number) OSPF default metric. Value: 0 to 16777214.
+- `metric_type` (Number) OSPF metric type for default routes. Value: 1 to 2. VyOS default: `2`.
+- `route_map` (String) Specify route-map name to use. Value: a name with letters, digits, `-`, `_`, `.` and `+`.
+
+<a id="nested--summary_addresses"></a>
+### Nested schema for `summary_addresses.<key>`
+
+Optional:
+
+- `no_advertise` (Boolean) Don not advertise summary route.
+- `tag` (Number) Router tag. Value: 1 to 4294967295.
+
+## Import
+
+The ID is always `protocols ospf`.
+
+```bash
+tofu import vyos_ospf.main 'protocols ospf'
+```
+
+As an alternative, write an `import` block. OpenTofu then shows the import in the plan:
+
+```hcl
+import {
+  to = vyos_ospf.main
+  id = "protocols ospf"
+}
+```
+
+## Related documents
+
+- [`vyos_ospfv3`](vyos_ospfv3.md)
+- [`vyos_vrf_ospf`](vyos_vrf_ospf.md)
+- [`vyos_route_map`](vyos_route_map.md)

@@ -1,466 +1,567 @@
+---
+page_title: "vyos_vrf_isis Resource"
+subcategory: "VRF"
+description: |-
+  Configures IS-IS in a VRF.
+---
+
+<!-- cmd/gen makes this file from schema/docs.yaml, the schema and the example. Do not change it. -->
+
 # vyos_vrf_isis
 
-<!-- cmd/gen makes this file. Do not change it. -->
-
-Intermediate System to Intermediate System (IS-IS).
+Configures IS-IS in a VRF.
 
 VyOS path: `vrf name {vrf} protocols isis`
 
-## Import
+## Example Usage
 
-```bash
-tofu import vyos_vrf_isis.example '<vrf>'
+```hcl
+resource "vyos_vrf" "customer" {
+  name  = "customer-a"
+  table = 201
+}
+
+resource "vyos_interface_ethernet" "customer" {
+  name      = "eth2"
+  addresses = ["10.0.30.1/24"]
+  vrf       = vyos_vrf.customer.name
+}
+
+resource "vyos_vrf_isis" "customer" {
+  vrf        = vyos_vrf.customer.name
+  net        = "49.0002.0100.0003.0001.00"
+  interfaces = { (vyos_interface_ethernet.customer.name) = {} }
+}
 ```
 
-## Attributes
-
-| Attribute | Type | Description |
-|---|---|---|
-| `vrf` | string, required | Virtual Routing and Forwarding instance. A change replaces the resource. Rule: VRF instance name must be 15 characters or less and can not be named as regular network interfaces. A name must starts from a letter. |
-| `advertise_high_metrics` | bool | Advertise high metric value on all interfaces. |
-| `advertise_passive_only` | bool | Advertise prefixes of passive interfaces only. |
-| `area_password_md5` | string, sensitive | MD5 authentication type. |
-| `area_password_plaintext_password` | string, sensitive | Plain-text authentication type. |
-| `default_information_originate_ipv4_level_1` | object | Distribute default route into level-1. See the section below. |
-| `default_information_originate_ipv4_level_2` | object | Distribute default route into level-2. See the section below. |
-| `default_information_originate_ipv6_level_1` | object | Distribute default route into level-1. See the section below. |
-| `default_information_originate_ipv6_level_2` | object | Distribute default route into level-2. See the section below. |
-| `domain_password_md5` | string, sensitive | MD5 authentication type. |
-| `domain_password_plaintext_password` | string, sensitive | Plain-text authentication type. |
-| `dynamic_hostname` | bool | Dynamic hostname for IS-IS. |
-| `fast_reroute_lfa_local_load_sharing_disable` | object | Disable load sharing. See the section below. |
-| `fast_reroute_lfa_local_priority_limit_critical_level_1` | bool | Match on IS-IS level-1 routes. |
-| `fast_reroute_lfa_local_priority_limit_critical_level_2` | bool | Match on IS-IS level-2 routes. |
-| `fast_reroute_lfa_local_priority_limit_high_level_1` | bool | Match on IS-IS level-1 routes. |
-| `fast_reroute_lfa_local_priority_limit_high_level_2` | bool | Match on IS-IS level-2 routes. |
-| `fast_reroute_lfa_local_priority_limit_medium_level_1` | bool | Match on IS-IS level-1 routes. |
-| `fast_reroute_lfa_local_priority_limit_medium_level_2` | bool | Match on IS-IS level-2 routes. |
-| `fast_reroute_lfa_local_tiebreaker_downstream_index` | map of objects | Set preference order among tiebreakers. Key rule: the range 1 to 255. See the section below. |
-| `fast_reroute_lfa_local_tiebreaker_lowest_backup_metric_index` | map of objects | Set preference order among tiebreakers. Key rule: the range 1 to 255. See the section below. |
-| `fast_reroute_lfa_local_tiebreaker_node_protecting_index` | map of objects | Set preference order among tiebreakers. Key rule: the range 1 to 255. See the section below. |
-| `fast_reroute_lfa_remote_prefix_list` | map of objects | Filter PQ node router ID based on prefix list. Key rule: Name of prefix-list can only contain alpha-numeric letters, hyphen and underscores. See the section below. |
-| `interfaces` | map of objects, required | Interface params. See the section below. |
-| `ldp_sync` | object | Protocol wide LDP-IGP synchronization configuration. See the section below. |
-| `level` | string | IS-IS level number. Rule: the pattern ^(?:(level-1\|level-1-2\|level-2))$. |
-| `log_adjacency_changes` | bool | Log adjacency state changes. |
-| `lsp_gen_interval` | number | Minimum interval between regenerating same LSP. Rule: the range 1 to 120. VyOS default: `30`. |
-| `lsp_mtu` | number | Configure the maximum size of generated LSPs. Rule: the range 128 to 4352. VyOS default: `1497`. |
-| `lsp_refresh_interval` | number | LSP refresh interval. Rule: the range 1 to 65235. VyOS default: `900`. |
-| `max_lsp_lifetime` | number | Maximum LSP lifetime. Rule: the range 1 to 65535. VyOS default: `1200`. |
-| `metric_style` | string | Use old-style (ISO 10589) or new-style packet formats. Rule: the pattern ^(?:(narrow\|transition\|wide))$. |
-| `net` | string, required | A Network Entity Title for this process (ISO only). Rule: the pattern ^(?:[a-fA-F0-9]{2}(\.[a-fA-F0-9]{4}){3,9}\.[a-fA-F0-9]{2})$. |
-| `purge_originator` | bool | Use the RFC 6232 purge-originator. |
-| `redistribute_ipv4_babel_level_1` | object | Redistribute into level-1. See the section below. |
-| `redistribute_ipv4_babel_level_2` | object | Redistribute into level-2. See the section below. |
-| `redistribute_ipv4_bgp_level_1` | object | Redistribute into level-1. See the section below. |
-| `redistribute_ipv4_bgp_level_2` | object | Redistribute into level-2. See the section below. |
-| `redistribute_ipv4_connected_level_1` | object | Redistribute into level-1. See the section below. |
-| `redistribute_ipv4_connected_level_2` | object | Redistribute into level-2. See the section below. |
-| `redistribute_ipv4_kernel_level_1` | object | Redistribute into level-1. See the section below. |
-| `redistribute_ipv4_kernel_level_2` | object | Redistribute into level-2. See the section below. |
-| `redistribute_ipv4_nhrp_level_1` | object | See the section below. |
-| `redistribute_ipv4_nhrp_level_2` | object | See the section below. |
-| `redistribute_ipv4_ospf_level_1` | object | Redistribute into level-1. See the section below. |
-| `redistribute_ipv4_ospf_level_2` | object | Redistribute into level-2. See the section below. |
-| `redistribute_ipv4_rip_level_1` | object | Redistribute into level-1. See the section below. |
-| `redistribute_ipv4_rip_level_2` | object | Redistribute into level-2. See the section below. |
-| `redistribute_ipv4_static_level_1` | object | Redistribute into level-1. See the section below. |
-| `redistribute_ipv4_static_level_2` | object | Redistribute into level-2. See the section below. |
-| `redistribute_ipv6_babel_level_1` | object | Redistribute into level-1. See the section below. |
-| `redistribute_ipv6_babel_level_2` | object | Redistribute into level-2. See the section below. |
-| `redistribute_ipv6_bgp_level_1` | object | Redistribute into level-1. See the section below. |
-| `redistribute_ipv6_bgp_level_2` | object | Redistribute into level-2. See the section below. |
-| `redistribute_ipv6_connected_level_1` | object | Redistribute into level-1. See the section below. |
-| `redistribute_ipv6_connected_level_2` | object | Redistribute into level-2. See the section below. |
-| `redistribute_ipv6_kernel_level_1` | object | Redistribute into level-1. See the section below. |
-| `redistribute_ipv6_kernel_level_2` | object | Redistribute into level-2. See the section below. |
-| `redistribute_ipv6_ospf6_level_1` | object | Redistribute into level-1. See the section below. |
-| `redistribute_ipv6_ospf6_level_2` | object | Redistribute into level-2. See the section below. |
-| `redistribute_ipv6_ripng_level_1` | object | Redistribute into level-1. See the section below. |
-| `redistribute_ipv6_ripng_level_2` | object | Redistribute into level-2. See the section below. |
-| `redistribute_ipv6_static_level_1` | object | Redistribute into level-1. See the section below. |
-| `redistribute_ipv6_static_level_2` | object | Redistribute into level-2. See the section below. |
-| `segment_routing_global_block_high_label_value` | number | MPLS label upper bound. Rule: the range 16 to 1048575. |
-| `segment_routing_global_block_low_label_value` | number | MPLS label lower bound. Rule: the range 16 to 1048575. |
-| `segment_routing_local_block_high_label_value` | number | MPLS label upper bound. Rule: the range 16 to 1048575. |
-| `segment_routing_local_block_low_label_value` | number | MPLS label lower bound. Rule: the range 16 to 1048575. |
-| `segment_routing_maximum_label_depth` | number | Maximum MPLS labels allowed for this router. Rule: the range 1 to 16. |
-| `segment_routing_prefix` | map of objects | Static IPv4/IPv6 prefix segment/label mapping. Key rule: the VyOS format ipv4-prefix or the VyOS format ipv6-prefix. See the section below. |
-| `segment_routing_srv6_interface` | string | Interface for Segment-Routing over IPv6 (SRv6). |
-| `segment_routing_srv6_locator` | string | Specify SRv6 locator. |
-| `segment_routing_srv6_node_msd_max_end_d` | number | Maximum Segment Identifier for End-of-Data. |
-| `segment_routing_srv6_node_msd_max_end_pop` | number | Maximum number of SIDs in Segment-Routing Header (SRH) for segment pop. |
-| `segment_routing_srv6_node_msd_max_h_encaps` | number | Maximum Headend Encapsulation in MSD. |
-| `segment_routing_srv6_node_msd_max_segs_left` | number | Maximum Segments left in MSD. |
-| `set_attached_bit` | bool | Set attached bit to identify as L1/L2 router for inter-area traffic. |
-| `set_overload_bit` | bool | Set overload bit to avoid any transit traffic. |
-| `spf_delay_ietf_holddown` | number | Time with no received IGP events before considering IGP stable. Rule: the range 0 to 60000. |
-| `spf_delay_ietf_init_delay` | number | Delay used while in QUIET state. Rule: the range 0 to 60000. |
-| `spf_delay_ietf_long_delay` | number | Delay used while in LONG_WAIT. Rule: the range 0 to 60000. |
-| `spf_delay_ietf_short_delay` | number | Delay used while in SHORT_WAIT state. Rule: the range 0 to 60000. |
-| `spf_delay_ietf_time_to_learn` | number | Maximum duration needed to learn all the events related to a single failure. Rule: the range 0 to 60000. |
-| `spf_interval` | number | Minimum interval between SPF calculations. Rule: the range 1 to 120. |
-| `topology` | string | Configure IS-IS topologies. Rule: the pattern ^(?:(ipv4-multicast\|ipv4-mgmt\|ipv6-unicast\|ipv6-multicast\|ipv6-mgmt\|ipv6-dstsrc))$. |
-| `traffic_engineering_address` | string | MPLS traffic engineering router ID. Rule: the VyOS format ipv4-address. |
-| `traffic_engineering_enable` | bool | Enable MPLS traffic engineering extensions. |
-| `traffic_engineering_export` | bool | Export Traffic Engineering Database, see options under protocols traffic-engineering. |
-
-### `default_information_originate_ipv4_level_1`
-
-| Attribute | Type | Description |
-|---|---|---|
-| `always` | bool | Always advertise default route. |
-| `metric` | number | Set default metric for circuit. Rule: the range 0 to 16777215. |
-| `route_map` | string | Specify route-map name to use. Rule: Name of route-map can only contain alpha-numeric letters, hyphen and underscores. |
-
-### `default_information_originate_ipv4_level_2`
-
-| Attribute | Type | Description |
-|---|---|---|
-| `always` | bool | Always advertise default route. |
-| `metric` | number | Set default metric for circuit. Rule: the range 0 to 16777215. |
-| `route_map` | string | Specify route-map name to use. Rule: Name of route-map can only contain alpha-numeric letters, hyphen and underscores. |
-
-### `default_information_originate_ipv6_level_1`
-
-| Attribute | Type | Description |
-|---|---|---|
-| `always` | bool | Always advertise default route. |
-| `metric` | number | Set default metric for circuit. Rule: the range 0 to 16777215. |
-| `route_map` | string | Specify route-map name to use. Rule: Name of route-map can only contain alpha-numeric letters, hyphen and underscores. |
-
-### `default_information_originate_ipv6_level_2`
-
-| Attribute | Type | Description |
-|---|---|---|
-| `always` | bool | Always advertise default route. |
-| `metric` | number | Set default metric for circuit. Rule: the range 0 to 16777215. |
-| `route_map` | string | Specify route-map name to use. Rule: Name of route-map can only contain alpha-numeric letters, hyphen and underscores. |
-
-### `fast_reroute_lfa_local_load_sharing_disable`
-
-| Attribute | Type | Description |
-|---|---|---|
-| `level_1` | bool | Match on IS-IS level-1 routes. |
-| `level_2` | bool | Match on IS-IS level-2 routes. |
-
-### `fast_reroute_lfa_local_tiebreaker_downstream_index.<key>`
-
-| Attribute | Type | Description |
-|---|---|---|
-| `level_1` | bool | Match on IS-IS level-1 routes. |
-| `level_2` | bool | Match on IS-IS level-2 routes. |
-
-### `fast_reroute_lfa_local_tiebreaker_lowest_backup_metric_index.<key>`
+## Dependencies
+
+VyOS needs these items first. Refer to them, or write `depends_on`:
+
+- `vyos_vrf`, and the interfaces in it
+
+## Schema
+
+### Required
+
+- `interfaces` (Map of Object) Interface params. See the [nested schema](#nested--interfaces).
+- `net` (String) A Network Entity Title for this process (ISO only). Value: a NET address, for example `49.0001.1921.6800.1001.00`.
+- `vrf` (String) Virtual Routing and Forwarding instance. A change replaces the resource. Value: a VRF name.
+
+### Optional
+
+- `advertise_high_metrics` (Boolean) Advertise high metric value on all interfaces.
+- `advertise_passive_only` (Boolean) Advertise prefixes of passive interfaces only.
+- `area_password_md5` (String, Sensitive) MD5 authentication type.
+- `area_password_plaintext_password` (String, Sensitive) Plain-text authentication type.
+- `default_information_originate_ipv4_level_1` (Object) Distribute default route into level-1. See the [nested schema](#nested--default_information_originate_ipv4_level_1).
+- `default_information_originate_ipv4_level_2` (Object) Distribute default route into level-2. See the [nested schema](#nested--default_information_originate_ipv4_level_2).
+- `default_information_originate_ipv6_level_1` (Object) Distribute default route into level-1. See the [nested schema](#nested--default_information_originate_ipv6_level_1).
+- `default_information_originate_ipv6_level_2` (Object) Distribute default route into level-2. See the [nested schema](#nested--default_information_originate_ipv6_level_2).
+- `domain_password_md5` (String, Sensitive) MD5 authentication type.
+- `domain_password_plaintext_password` (String, Sensitive) Plain-text authentication type.
+- `dynamic_hostname` (Boolean) Dynamic hostname for IS-IS.
+- `fast_reroute_lfa_local_load_sharing_disable` (Object) Disable load sharing. See the [nested schema](#nested--fast_reroute_lfa_local_load_sharing_disable).
+- `fast_reroute_lfa_local_priority_limit_critical_level_1` (Boolean) Match on IS-IS level-1 routes.
+- `fast_reroute_lfa_local_priority_limit_critical_level_2` (Boolean) Match on IS-IS level-2 routes.
+- `fast_reroute_lfa_local_priority_limit_high_level_1` (Boolean) Match on IS-IS level-1 routes.
+- `fast_reroute_lfa_local_priority_limit_high_level_2` (Boolean) Match on IS-IS level-2 routes.
+- `fast_reroute_lfa_local_priority_limit_medium_level_1` (Boolean) Match on IS-IS level-1 routes.
+- `fast_reroute_lfa_local_priority_limit_medium_level_2` (Boolean) Match on IS-IS level-2 routes.
+- `fast_reroute_lfa_local_tiebreaker_downstream_index` (Map of Object) Set preference order among tiebreakers. Map key: 1 to 255. See the [nested schema](#nested--fast_reroute_lfa_local_tiebreaker_downstream_index).
+- `fast_reroute_lfa_local_tiebreaker_lowest_backup_metric_index` (Map of Object) Set preference order among tiebreakers. Map key: 1 to 255. See the [nested schema](#nested--fast_reroute_lfa_local_tiebreaker_lowest_backup_metric_index).
+- `fast_reroute_lfa_local_tiebreaker_node_protecting_index` (Map of Object) Set preference order among tiebreakers. Map key: 1 to 255. See the [nested schema](#nested--fast_reroute_lfa_local_tiebreaker_node_protecting_index).
+- `fast_reroute_lfa_remote_prefix_list` (Map of Object) Filter PQ node router ID based on prefix list. Map key: a name with letters, digits, `-` and `_`. See the [nested schema](#nested--fast_reroute_lfa_remote_prefix_list).
+- `ldp_sync` (Object) Protocol wide LDP-IGP synchronization configuration. See the [nested schema](#nested--ldp_sync).
+- `level` (String) IS-IS level number. Values: `level-1`, `level-1-2` or `level-2`.
+- `log_adjacency_changes` (Boolean) Log adjacency state changes.
+- `lsp_gen_interval` (Number) Minimum interval between regenerating same LSP. Value: 1 to 120. VyOS default: `30`.
+- `lsp_mtu` (Number) Configure the maximum size of generated LSPs. Value: 128 to 4352. VyOS default: `1497`.
+- `lsp_refresh_interval` (Number) LSP refresh interval. Value: 1 to 65235. VyOS default: `900`.
+- `max_lsp_lifetime` (Number) Maximum LSP lifetime. Value: 1 to 65535. VyOS default: `1200`.
+- `metric_style` (String) Use old-style (ISO 10589) or new-style packet formats. Values: `narrow`, `transition` or `wide`.
+- `purge_originator` (Boolean) Use the RFC 6232 purge-originator.
+- `redistribute_ipv4_babel_level_1` (Object) Redistribute into level-1. See the [nested schema](#nested--redistribute_ipv4_babel_level_1).
+- `redistribute_ipv4_babel_level_2` (Object) Redistribute into level-2. See the [nested schema](#nested--redistribute_ipv4_babel_level_2).
+- `redistribute_ipv4_bgp_level_1` (Object) Redistribute into level-1. See the [nested schema](#nested--redistribute_ipv4_bgp_level_1).
+- `redistribute_ipv4_bgp_level_2` (Object) Redistribute into level-2. See the [nested schema](#nested--redistribute_ipv4_bgp_level_2).
+- `redistribute_ipv4_connected_level_1` (Object) Redistribute into level-1. See the [nested schema](#nested--redistribute_ipv4_connected_level_1).
+- `redistribute_ipv4_connected_level_2` (Object) Redistribute into level-2. See the [nested schema](#nested--redistribute_ipv4_connected_level_2).
+- `redistribute_ipv4_kernel_level_1` (Object) Redistribute into level-1. See the [nested schema](#nested--redistribute_ipv4_kernel_level_1).
+- `redistribute_ipv4_kernel_level_2` (Object) Redistribute into level-2. See the [nested schema](#nested--redistribute_ipv4_kernel_level_2).
+- `redistribute_ipv4_nhrp_level_1` (Object) Redistribute NHRP routes into level 1. See the [nested schema](#nested--redistribute_ipv4_nhrp_level_1).
+- `redistribute_ipv4_nhrp_level_2` (Object) Redistribute NHRP routes into level 2. See the [nested schema](#nested--redistribute_ipv4_nhrp_level_2).
+- `redistribute_ipv4_ospf_level_1` (Object) Redistribute into level-1. See the [nested schema](#nested--redistribute_ipv4_ospf_level_1).
+- `redistribute_ipv4_ospf_level_2` (Object) Redistribute into level-2. See the [nested schema](#nested--redistribute_ipv4_ospf_level_2).
+- `redistribute_ipv4_rip_level_1` (Object) Redistribute into level-1. See the [nested schema](#nested--redistribute_ipv4_rip_level_1).
+- `redistribute_ipv4_rip_level_2` (Object) Redistribute into level-2. See the [nested schema](#nested--redistribute_ipv4_rip_level_2).
+- `redistribute_ipv4_static_level_1` (Object) Redistribute into level-1. See the [nested schema](#nested--redistribute_ipv4_static_level_1).
+- `redistribute_ipv4_static_level_2` (Object) Redistribute into level-2. See the [nested schema](#nested--redistribute_ipv4_static_level_2).
+- `redistribute_ipv6_babel_level_1` (Object) Redistribute into level-1. See the [nested schema](#nested--redistribute_ipv6_babel_level_1).
+- `redistribute_ipv6_babel_level_2` (Object) Redistribute into level-2. See the [nested schema](#nested--redistribute_ipv6_babel_level_2).
+- `redistribute_ipv6_bgp_level_1` (Object) Redistribute into level-1. See the [nested schema](#nested--redistribute_ipv6_bgp_level_1).
+- `redistribute_ipv6_bgp_level_2` (Object) Redistribute into level-2. See the [nested schema](#nested--redistribute_ipv6_bgp_level_2).
+- `redistribute_ipv6_connected_level_1` (Object) Redistribute into level-1. See the [nested schema](#nested--redistribute_ipv6_connected_level_1).
+- `redistribute_ipv6_connected_level_2` (Object) Redistribute into level-2. See the [nested schema](#nested--redistribute_ipv6_connected_level_2).
+- `redistribute_ipv6_kernel_level_1` (Object) Redistribute into level-1. See the [nested schema](#nested--redistribute_ipv6_kernel_level_1).
+- `redistribute_ipv6_kernel_level_2` (Object) Redistribute into level-2. See the [nested schema](#nested--redistribute_ipv6_kernel_level_2).
+- `redistribute_ipv6_ospf6_level_1` (Object) Redistribute into level-1. See the [nested schema](#nested--redistribute_ipv6_ospf6_level_1).
+- `redistribute_ipv6_ospf6_level_2` (Object) Redistribute into level-2. See the [nested schema](#nested--redistribute_ipv6_ospf6_level_2).
+- `redistribute_ipv6_ripng_level_1` (Object) Redistribute into level-1. See the [nested schema](#nested--redistribute_ipv6_ripng_level_1).
+- `redistribute_ipv6_ripng_level_2` (Object) Redistribute into level-2. See the [nested schema](#nested--redistribute_ipv6_ripng_level_2).
+- `redistribute_ipv6_static_level_1` (Object) Redistribute into level-1. See the [nested schema](#nested--redistribute_ipv6_static_level_1).
+- `redistribute_ipv6_static_level_2` (Object) Redistribute into level-2. See the [nested schema](#nested--redistribute_ipv6_static_level_2).
+- `segment_routing_global_block_high_label_value` (Number) MPLS label upper bound. Value: 16 to 1048575.
+- `segment_routing_global_block_low_label_value` (Number) MPLS label lower bound. Value: 16 to 1048575.
+- `segment_routing_local_block_high_label_value` (Number) MPLS label upper bound. Value: 16 to 1048575.
+- `segment_routing_local_block_low_label_value` (Number) MPLS label lower bound. Value: 16 to 1048575.
+- `segment_routing_maximum_label_depth` (Number) Maximum MPLS labels allowed for this router. Value: 1 to 16.
+- `segment_routing_prefix` (Map of Object) Static IPv4/IPv6 prefix segment/label mapping. Map key: an IPv4 network, for example `192.0.2.0/24` or an IPv6 network, for example `2001:db8::/32`. See the [nested schema](#nested--segment_routing_prefix).
+- `segment_routing_srv6_interface` (String) Interface for Segment-Routing over IPv6 (SRv6).
+- `segment_routing_srv6_locator` (String) Specify SRv6 locator.
+- `segment_routing_srv6_node_msd_max_end_d` (Number) Maximum Segment Identifier for End-of-Data.
+- `segment_routing_srv6_node_msd_max_end_pop` (Number) Maximum number of SIDs in Segment-Routing Header (SRH) for segment pop.
+- `segment_routing_srv6_node_msd_max_h_encaps` (Number) Maximum Headend Encapsulation in MSD.
+- `segment_routing_srv6_node_msd_max_segs_left` (Number) Maximum Segments left in MSD.
+- `set_attached_bit` (Boolean) Set attached bit to identify as L1/L2 router for inter-area traffic.
+- `set_overload_bit` (Boolean) Set overload bit to avoid any transit traffic.
+- `spf_delay_ietf_holddown` (Number) Time with no received IGP events before considering IGP stable. Value: 0 to 60000.
+- `spf_delay_ietf_init_delay` (Number) Delay used while in QUIET state. Value: 0 to 60000.
+- `spf_delay_ietf_long_delay` (Number) Delay used while in LONG\_WAIT. Value: 0 to 60000.
+- `spf_delay_ietf_short_delay` (Number) Delay used while in SHORT\_WAIT state. Value: 0 to 60000.
+- `spf_delay_ietf_time_to_learn` (Number) Maximum duration needed to learn all the events related to a single failure. Value: 0 to 60000.
+- `spf_interval` (Number) Minimum interval between SPF calculations. Value: 1 to 120.
+- `topology` (String) Configure IS-IS topologies. Values: `ipv4-multicast`, `ipv4-mgmt`, `ipv6-unicast`, `ipv6-multicast`, `ipv6-mgmt` or `ipv6-dstsrc`.
+- `traffic_engineering_address` (String) MPLS traffic engineering router ID. Value: an IPv4 address.
+- `traffic_engineering_enable` (Boolean) Enable MPLS traffic engineering extensions.
+- `traffic_engineering_export` (Boolean) Export Traffic Engineering Database, see options under protocols traffic-engineering.
 
-| Attribute | Type | Description |
-|---|---|---|
-| `level_1` | bool | Match on IS-IS level-1 routes. |
-| `level_2` | bool | Match on IS-IS level-2 routes. |
-
-### `fast_reroute_lfa_local_tiebreaker_node_protecting_index.<key>`
+<a id="nested--interfaces"></a>
+### Nested schema for `interfaces.<key>`
 
-| Attribute | Type | Description |
-|---|---|---|
-| `level_1` | bool | Match on IS-IS level-1 routes. |
-| `level_2` | bool | Match on IS-IS level-2 routes. |
+Optional:
 
-### `fast_reroute_lfa_remote_prefix_list.<key>`
+- `bfd` (Object) Enable Bidirectional Forwarding Detection (BFD). See the [nested schema](#nested--interfaces--bfd).
+- `circuit_type` (String) Configure circuit type for interface. Values: `level-1`, `level-1-2` or `level-2-only`.
+- `fast_reroute_lfa_level_1_enable` (Boolean) Enable LFA.
+- `fast_reroute_lfa_level_1_exclude_interfaces` (Set of String) Interface.
+- `fast_reroute_lfa_level_2_enable` (Boolean) Enable LFA.
+- `fast_reroute_lfa_level_2_exclude_interfaces` (Set of String) Interface.
+- `fast_reroute_remote_lfa_level_1_maximum_metric` (Number) Limit remote LFA node selection within the metric.
+- `fast_reroute_remote_lfa_level_1_tunnel_mpls_ldp` (Boolean) Use MPLS LDP tunnel to reach the remote LFA node.
+- `fast_reroute_remote_lfa_level_2_maximum_metric` (Number) Limit remote LFA node selection within the metric.
+- `fast_reroute_remote_lfa_level_2_tunnel_mpls_ldp` (Boolean) Use MPLS LDP tunnel to reach the remote LFA node.
+- `fast_reroute_ti_lfa_level_1` (Object) Topology independent loop-free alternates for level 1. See the [nested schema](#nested--interfaces--fast_reroute_ti_lfa_level_1).
+- `fast_reroute_ti_lfa_level_2` (Object) Topology independent loop-free alternates for level 2. See the [nested schema](#nested--interfaces--fast_reroute_ti_lfa_level_2).
+- `hello_interval` (Number) Set Hello interval. Value: 1 to 600.
+- `hello_multiplier` (Number) Set Hello interval. Value: 2 to 100.
+- `hello_padding` (Boolean) Add padding to IS-IS hello packets.
+- `ldp_sync` (Object) LDP-IGP synchronization configuration for interface. See the [nested schema](#nested--interfaces--ldp_sync).
+- `metric` (Number) Set default metric for circuit. Value: 0 to 16777215.
+- `network_point_to_point` (Boolean) point-to-point network type.
+- `no_three_way_handshake` (Boolean) Disable three-way handshake.
+- `passive` (Boolean) Configure passive mode for interface.
+- `password_md5` (String, Sensitive) MD5 authentication type.
+- `password_plaintext_password` (String, Sensitive) Plain-text authentication type.
+- `priority` (Number) Set priority for Designated Router election. Value: 0 to 127.
+- `psnp_interval` (Number) Set PSNP interval. Value: 0 to 127.
 
-| Attribute | Type | Description |
-|---|---|---|
-| `level_1` | bool | Match on IS-IS level-1 routes. |
-| `level_2` | bool | Match on IS-IS level-2 routes. |
+<a id="nested--interfaces--bfd"></a>
+### Nested schema for `interfaces.<key>.bfd`
 
-### `interfaces.<key>`
+Optional:
 
-| Attribute | Type | Description |
-|---|---|---|
-| `bfd` | object | Enable Bidirectional Forwarding Detection (BFD). See the section below. |
-| `circuit_type` | string | Configure circuit type for interface. Rule: the pattern ^(?:(level-1\|level-1-2\|level-2-only))$. |
-| `fast_reroute_lfa_level_1_enable` | bool | Enable LFA. |
-| `fast_reroute_lfa_level_1_exclude_interfaces` | set of string | Interface. |
-| `fast_reroute_lfa_level_2_enable` | bool | Enable LFA. |
-| `fast_reroute_lfa_level_2_exclude_interfaces` | set of string | Interface. |
-| `fast_reroute_remote_lfa_level_1_maximum_metric` | number | Limit remote LFA node selection within the metric. |
-| `fast_reroute_remote_lfa_level_1_tunnel_mpls_ldp` | bool | Use MPLS LDP tunnel to reach the remote LFA node. |
-| `fast_reroute_remote_lfa_level_2_maximum_metric` | number | Limit remote LFA node selection within the metric. |
-| `fast_reroute_remote_lfa_level_2_tunnel_mpls_ldp` | bool | Use MPLS LDP tunnel to reach the remote LFA node. |
-| `fast_reroute_ti_lfa_level_1` | object | See the section below. |
-| `fast_reroute_ti_lfa_level_2` | object | See the section below. |
-| `hello_interval` | number | Set Hello interval. Rule: the range 1 to 600. |
-| `hello_multiplier` | number | Set Hello interval. Rule: the range 2 to 100. |
-| `hello_padding` | bool | Add padding to IS-IS hello packets. |
-| `ldp_sync` | object | LDP-IGP synchronization configuration for interface. See the section below. |
-| `metric` | number | Set default metric for circuit. Rule: the range 0 to 16777215. |
-| `network_point_to_point` | bool | point-to-point network type. |
-| `no_three_way_handshake` | bool | Disable three-way handshake. |
-| `passive` | bool | Configure passive mode for interface. |
-| `password_md5` | string, sensitive | MD5 authentication type. |
-| `password_plaintext_password` | string, sensitive | Plain-text authentication type. |
-| `priority` | number | Set priority for Designated Router election. Rule: the range 0 to 127. |
-| `psnp_interval` | number | Set PSNP interval. Rule: the range 0 to 127. |
+- `profile` (String) Use settings from BFD profile.
 
-### `interfaces.<key>.bfd`
+<a id="nested--interfaces--fast_reroute_ti_lfa_level_1"></a>
+### Nested schema for `interfaces.<key>.fast_reroute_ti_lfa_level_1`
 
-| Attribute | Type | Description |
-|---|---|---|
-| `profile` | string | Use settings from BFD profile. |
+Optional:
 
-### `interfaces.<key>.fast_reroute_ti_lfa_level_1`
+- `node_protection` (Object) Protect against the failure of a node. See the [nested schema](#nested--interfaces--fast_reroute_ti_lfa_level_1--node_protection).
 
-| Attribute | Type | Description |
-|---|---|---|
-| `node_protection` | object | See the section below. |
+<a id="nested--interfaces--fast_reroute_ti_lfa_level_1--node_protection"></a>
+### Nested schema for `interfaces.<key>.fast_reroute_ti_lfa_level_1.node_protection`
 
-### `interfaces.<key>.fast_reroute_ti_lfa_level_1.node_protection`
+Optional:
 
-| Attribute | Type | Description |
-|---|---|---|
-| `link_fallback` | bool | Enable link-protection fallback. |
+- `link_fallback` (Boolean) Enable link-protection fallback.
 
-### `interfaces.<key>.fast_reroute_ti_lfa_level_2`
+<a id="nested--interfaces--fast_reroute_ti_lfa_level_2"></a>
+### Nested schema for `interfaces.<key>.fast_reroute_ti_lfa_level_2`
 
-| Attribute | Type | Description |
-|---|---|---|
-| `node_protection` | object | See the section below. |
+Optional:
 
-### `interfaces.<key>.fast_reroute_ti_lfa_level_2.node_protection`
+- `node_protection` (Object) Protect against the failure of a node. See the [nested schema](#nested--interfaces--fast_reroute_ti_lfa_level_2--node_protection).
 
-| Attribute | Type | Description |
-|---|---|---|
-| `link_fallback` | bool | Enable link-protection fallback. |
+<a id="nested--interfaces--fast_reroute_ti_lfa_level_2--node_protection"></a>
+### Nested schema for `interfaces.<key>.fast_reroute_ti_lfa_level_2.node_protection`
 
-### `interfaces.<key>.ldp_sync`
+Optional:
 
-| Attribute | Type | Description |
-|---|---|---|
-| `disable` | bool | Disable instance. |
-| `holddown` | number | Hold down timer for LDP-IGP cost restoration. Rule: the range 0 to 10000. |
+- `link_fallback` (Boolean) Enable link-protection fallback.
 
-### `ldp_sync`
+<a id="nested--interfaces--ldp_sync"></a>
+### Nested schema for `interfaces.<key>.ldp_sync`
 
-| Attribute | Type | Description |
-|---|---|---|
-| `holddown` | number | Hold down timer for LDP-IGP cost restoration. Rule: the range 0 to 10000. |
+Optional:
 
-### `redistribute_ipv4_babel_level_1`
+- `disable` (Boolean) Disable instance.
+- `holddown` (Number) Hold down timer for LDP-IGP cost restoration. Value: 0 to 10000.
 
-| Attribute | Type | Description |
-|---|---|---|
-| `metric` | number | Set default metric for circuit. Rule: the range 0 to 16777215. |
-| `route_map` | string | Specify route-map name to use. Rule: Name of route-map can only contain alpha-numeric letters, hyphen and underscores. |
+<a id="nested--default_information_originate_ipv4_level_1"></a>
+### Nested schema for `default_information_originate_ipv4_level_1`
 
-### `redistribute_ipv4_babel_level_2`
+Optional:
 
-| Attribute | Type | Description |
-|---|---|---|
-| `metric` | number | Set default metric for circuit. Rule: the range 0 to 16777215. |
-| `route_map` | string | Specify route-map name to use. Rule: Name of route-map can only contain alpha-numeric letters, hyphen and underscores. |
+- `always` (Boolean) Always advertise default route.
+- `metric` (Number) Set default metric for circuit. Value: 0 to 16777215.
+- `route_map` (String) Specify route-map name to use. Value: a name with letters, digits, `-`, `_`, `.` and `+`.
 
-### `redistribute_ipv4_bgp_level_1`
+<a id="nested--default_information_originate_ipv4_level_2"></a>
+### Nested schema for `default_information_originate_ipv4_level_2`
 
-| Attribute | Type | Description |
-|---|---|---|
-| `metric` | number | Set default metric for circuit. Rule: the range 0 to 16777215. |
-| `route_map` | string | Specify route-map name to use. Rule: Name of route-map can only contain alpha-numeric letters, hyphen and underscores. |
+Optional:
 
-### `redistribute_ipv4_bgp_level_2`
+- `always` (Boolean) Always advertise default route.
+- `metric` (Number) Set default metric for circuit. Value: 0 to 16777215.
+- `route_map` (String) Specify route-map name to use. Value: a name with letters, digits, `-`, `_`, `.` and `+`.
 
-| Attribute | Type | Description |
-|---|---|---|
-| `metric` | number | Set default metric for circuit. Rule: the range 0 to 16777215. |
-| `route_map` | string | Specify route-map name to use. Rule: Name of route-map can only contain alpha-numeric letters, hyphen and underscores. |
+<a id="nested--default_information_originate_ipv6_level_1"></a>
+### Nested schema for `default_information_originate_ipv6_level_1`
 
-### `redistribute_ipv4_connected_level_1`
+Optional:
 
-| Attribute | Type | Description |
-|---|---|---|
-| `metric` | number | Set default metric for circuit. Rule: the range 0 to 16777215. |
-| `route_map` | string | Specify route-map name to use. Rule: Name of route-map can only contain alpha-numeric letters, hyphen and underscores. |
+- `always` (Boolean) Always advertise default route.
+- `metric` (Number) Set default metric for circuit. Value: 0 to 16777215.
+- `route_map` (String) Specify route-map name to use. Value: a name with letters, digits, `-`, `_`, `.` and `+`.
 
-### `redistribute_ipv4_connected_level_2`
+<a id="nested--default_information_originate_ipv6_level_2"></a>
+### Nested schema for `default_information_originate_ipv6_level_2`
 
-| Attribute | Type | Description |
-|---|---|---|
-| `metric` | number | Set default metric for circuit. Rule: the range 0 to 16777215. |
-| `route_map` | string | Specify route-map name to use. Rule: Name of route-map can only contain alpha-numeric letters, hyphen and underscores. |
+Optional:
 
-### `redistribute_ipv4_kernel_level_1`
+- `always` (Boolean) Always advertise default route.
+- `metric` (Number) Set default metric for circuit. Value: 0 to 16777215.
+- `route_map` (String) Specify route-map name to use. Value: a name with letters, digits, `-`, `_`, `.` and `+`.
 
-| Attribute | Type | Description |
-|---|---|---|
-| `metric` | number | Set default metric for circuit. Rule: the range 0 to 16777215. |
-| `route_map` | string | Specify route-map name to use. Rule: Name of route-map can only contain alpha-numeric letters, hyphen and underscores. |
+<a id="nested--fast_reroute_lfa_local_load_sharing_disable"></a>
+### Nested schema for `fast_reroute_lfa_local_load_sharing_disable`
 
-### `redistribute_ipv4_kernel_level_2`
+Optional:
 
-| Attribute | Type | Description |
-|---|---|---|
-| `metric` | number | Set default metric for circuit. Rule: the range 0 to 16777215. |
-| `route_map` | string | Specify route-map name to use. Rule: Name of route-map can only contain alpha-numeric letters, hyphen and underscores. |
+- `level_1` (Boolean) Match on IS-IS level-1 routes.
+- `level_2` (Boolean) Match on IS-IS level-2 routes.
 
-### `redistribute_ipv4_nhrp_level_1`
+<a id="nested--fast_reroute_lfa_local_tiebreaker_downstream_index"></a>
+### Nested schema for `fast_reroute_lfa_local_tiebreaker_downstream_index.<key>`
 
-| Attribute | Type | Description |
-|---|---|---|
-| `metric` | number | Set default metric for circuit. |
-| `route_map` | string | Specify route-map name to use. |
+Optional:
 
-### `redistribute_ipv4_nhrp_level_2`
+- `level_1` (Boolean) Match on IS-IS level-1 routes.
+- `level_2` (Boolean) Match on IS-IS level-2 routes.
 
-| Attribute | Type | Description |
-|---|---|---|
-| `metric` | number | Set default metric for circuit. |
-| `route_map` | string | Specify route-map name to use. |
+<a id="nested--fast_reroute_lfa_local_tiebreaker_lowest_backup_metric_index"></a>
+### Nested schema for `fast_reroute_lfa_local_tiebreaker_lowest_backup_metric_index.<key>`
 
-### `redistribute_ipv4_ospf_level_1`
+Optional:
 
-| Attribute | Type | Description |
-|---|---|---|
-| `metric` | number | Set default metric for circuit. Rule: the range 0 to 16777215. |
-| `route_map` | string | Specify route-map name to use. Rule: Name of route-map can only contain alpha-numeric letters, hyphen and underscores. |
+- `level_1` (Boolean) Match on IS-IS level-1 routes.
+- `level_2` (Boolean) Match on IS-IS level-2 routes.
 
-### `redistribute_ipv4_ospf_level_2`
+<a id="nested--fast_reroute_lfa_local_tiebreaker_node_protecting_index"></a>
+### Nested schema for `fast_reroute_lfa_local_tiebreaker_node_protecting_index.<key>`
 
-| Attribute | Type | Description |
-|---|---|---|
-| `metric` | number | Set default metric for circuit. Rule: the range 0 to 16777215. |
-| `route_map` | string | Specify route-map name to use. Rule: Name of route-map can only contain alpha-numeric letters, hyphen and underscores. |
+Optional:
 
-### `redistribute_ipv4_rip_level_1`
+- `level_1` (Boolean) Match on IS-IS level-1 routes.
+- `level_2` (Boolean) Match on IS-IS level-2 routes.
 
-| Attribute | Type | Description |
-|---|---|---|
-| `metric` | number | Set default metric for circuit. Rule: the range 0 to 16777215. |
-| `route_map` | string | Specify route-map name to use. Rule: Name of route-map can only contain alpha-numeric letters, hyphen and underscores. |
+<a id="nested--fast_reroute_lfa_remote_prefix_list"></a>
+### Nested schema for `fast_reroute_lfa_remote_prefix_list.<key>`
 
-### `redistribute_ipv4_rip_level_2`
+Optional:
 
-| Attribute | Type | Description |
-|---|---|---|
-| `metric` | number | Set default metric for circuit. Rule: the range 0 to 16777215. |
-| `route_map` | string | Specify route-map name to use. Rule: Name of route-map can only contain alpha-numeric letters, hyphen and underscores. |
+- `level_1` (Boolean) Match on IS-IS level-1 routes.
+- `level_2` (Boolean) Match on IS-IS level-2 routes.
 
-### `redistribute_ipv4_static_level_1`
+<a id="nested--ldp_sync"></a>
+### Nested schema for `ldp_sync`
 
-| Attribute | Type | Description |
-|---|---|---|
-| `metric` | number | Set default metric for circuit. Rule: the range 0 to 16777215. |
-| `route_map` | string | Specify route-map name to use. Rule: Name of route-map can only contain alpha-numeric letters, hyphen and underscores. |
+Optional:
 
-### `redistribute_ipv4_static_level_2`
+- `holddown` (Number) Hold down timer for LDP-IGP cost restoration. Value: 0 to 10000.
 
-| Attribute | Type | Description |
-|---|---|---|
-| `metric` | number | Set default metric for circuit. Rule: the range 0 to 16777215. |
-| `route_map` | string | Specify route-map name to use. Rule: Name of route-map can only contain alpha-numeric letters, hyphen and underscores. |
+<a id="nested--redistribute_ipv4_babel_level_1"></a>
+### Nested schema for `redistribute_ipv4_babel_level_1`
 
-### `redistribute_ipv6_babel_level_1`
+Optional:
 
-| Attribute | Type | Description |
-|---|---|---|
-| `metric` | number | Set default metric for circuit. Rule: the range 0 to 16777215. |
-| `route_map` | string | Specify route-map name to use. Rule: Name of route-map can only contain alpha-numeric letters, hyphen and underscores. |
+- `metric` (Number) Set default metric for circuit. Value: 0 to 16777215.
+- `route_map` (String) Specify route-map name to use. Value: a name with letters, digits, `-`, `_`, `.` and `+`.
 
-### `redistribute_ipv6_babel_level_2`
+<a id="nested--redistribute_ipv4_babel_level_2"></a>
+### Nested schema for `redistribute_ipv4_babel_level_2`
 
-| Attribute | Type | Description |
-|---|---|---|
-| `metric` | number | Set default metric for circuit. Rule: the range 0 to 16777215. |
-| `route_map` | string | Specify route-map name to use. Rule: Name of route-map can only contain alpha-numeric letters, hyphen and underscores. |
+Optional:
 
-### `redistribute_ipv6_bgp_level_1`
+- `metric` (Number) Set default metric for circuit. Value: 0 to 16777215.
+- `route_map` (String) Specify route-map name to use. Value: a name with letters, digits, `-`, `_`, `.` and `+`.
 
-| Attribute | Type | Description |
-|---|---|---|
-| `metric` | number | Set default metric for circuit. Rule: the range 0 to 16777215. |
-| `route_map` | string | Specify route-map name to use. Rule: Name of route-map can only contain alpha-numeric letters, hyphen and underscores. |
+<a id="nested--redistribute_ipv4_bgp_level_1"></a>
+### Nested schema for `redistribute_ipv4_bgp_level_1`
 
-### `redistribute_ipv6_bgp_level_2`
+Optional:
 
-| Attribute | Type | Description |
-|---|---|---|
-| `metric` | number | Set default metric for circuit. Rule: the range 0 to 16777215. |
-| `route_map` | string | Specify route-map name to use. Rule: Name of route-map can only contain alpha-numeric letters, hyphen and underscores. |
+- `metric` (Number) Set default metric for circuit. Value: 0 to 16777215.
+- `route_map` (String) Specify route-map name to use. Value: a name with letters, digits, `-`, `_`, `.` and `+`.
 
-### `redistribute_ipv6_connected_level_1`
+<a id="nested--redistribute_ipv4_bgp_level_2"></a>
+### Nested schema for `redistribute_ipv4_bgp_level_2`
 
-| Attribute | Type | Description |
-|---|---|---|
-| `metric` | number | Set default metric for circuit. Rule: the range 0 to 16777215. |
-| `route_map` | string | Specify route-map name to use. Rule: Name of route-map can only contain alpha-numeric letters, hyphen and underscores. |
+Optional:
 
-### `redistribute_ipv6_connected_level_2`
+- `metric` (Number) Set default metric for circuit. Value: 0 to 16777215.
+- `route_map` (String) Specify route-map name to use. Value: a name with letters, digits, `-`, `_`, `.` and `+`.
 
-| Attribute | Type | Description |
-|---|---|---|
-| `metric` | number | Set default metric for circuit. Rule: the range 0 to 16777215. |
-| `route_map` | string | Specify route-map name to use. Rule: Name of route-map can only contain alpha-numeric letters, hyphen and underscores. |
+<a id="nested--redistribute_ipv4_connected_level_1"></a>
+### Nested schema for `redistribute_ipv4_connected_level_1`
 
-### `redistribute_ipv6_kernel_level_1`
+Optional:
 
-| Attribute | Type | Description |
-|---|---|---|
-| `metric` | number | Set default metric for circuit. Rule: the range 0 to 16777215. |
-| `route_map` | string | Specify route-map name to use. Rule: Name of route-map can only contain alpha-numeric letters, hyphen and underscores. |
+- `metric` (Number) Set default metric for circuit. Value: 0 to 16777215.
+- `route_map` (String) Specify route-map name to use. Value: a name with letters, digits, `-`, `_`, `.` and `+`.
 
-### `redistribute_ipv6_kernel_level_2`
+<a id="nested--redistribute_ipv4_connected_level_2"></a>
+### Nested schema for `redistribute_ipv4_connected_level_2`
 
-| Attribute | Type | Description |
-|---|---|---|
-| `metric` | number | Set default metric for circuit. Rule: the range 0 to 16777215. |
-| `route_map` | string | Specify route-map name to use. Rule: Name of route-map can only contain alpha-numeric letters, hyphen and underscores. |
+Optional:
 
-### `redistribute_ipv6_ospf6_level_1`
+- `metric` (Number) Set default metric for circuit. Value: 0 to 16777215.
+- `route_map` (String) Specify route-map name to use. Value: a name with letters, digits, `-`, `_`, `.` and `+`.
 
-| Attribute | Type | Description |
-|---|---|---|
-| `metric` | number | Set default metric for circuit. Rule: the range 0 to 16777215. |
-| `route_map` | string | Specify route-map name to use. Rule: Name of route-map can only contain alpha-numeric letters, hyphen and underscores. |
+<a id="nested--redistribute_ipv4_kernel_level_1"></a>
+### Nested schema for `redistribute_ipv4_kernel_level_1`
 
-### `redistribute_ipv6_ospf6_level_2`
+Optional:
 
-| Attribute | Type | Description |
-|---|---|---|
-| `metric` | number | Set default metric for circuit. Rule: the range 0 to 16777215. |
-| `route_map` | string | Specify route-map name to use. Rule: Name of route-map can only contain alpha-numeric letters, hyphen and underscores. |
+- `metric` (Number) Set default metric for circuit. Value: 0 to 16777215.
+- `route_map` (String) Specify route-map name to use. Value: a name with letters, digits, `-`, `_`, `.` and `+`.
 
-### `redistribute_ipv6_ripng_level_1`
+<a id="nested--redistribute_ipv4_kernel_level_2"></a>
+### Nested schema for `redistribute_ipv4_kernel_level_2`
 
-| Attribute | Type | Description |
-|---|---|---|
-| `metric` | number | Set default metric for circuit. Rule: the range 0 to 16777215. |
-| `route_map` | string | Specify route-map name to use. Rule: Name of route-map can only contain alpha-numeric letters, hyphen and underscores. |
+Optional:
 
-### `redistribute_ipv6_ripng_level_2`
+- `metric` (Number) Set default metric for circuit. Value: 0 to 16777215.
+- `route_map` (String) Specify route-map name to use. Value: a name with letters, digits, `-`, `_`, `.` and `+`.
 
-| Attribute | Type | Description |
-|---|---|---|
-| `metric` | number | Set default metric for circuit. Rule: the range 0 to 16777215. |
-| `route_map` | string | Specify route-map name to use. Rule: Name of route-map can only contain alpha-numeric letters, hyphen and underscores. |
+<a id="nested--redistribute_ipv4_nhrp_level_1"></a>
+### Nested schema for `redistribute_ipv4_nhrp_level_1`
 
-### `redistribute_ipv6_static_level_1`
+Optional:
 
-| Attribute | Type | Description |
-|---|---|---|
-| `metric` | number | Set default metric for circuit. Rule: the range 0 to 16777215. |
-| `route_map` | string | Specify route-map name to use. Rule: Name of route-map can only contain alpha-numeric letters, hyphen and underscores. |
+- `metric` (Number) Set default metric for circuit.
+- `route_map` (String) Specify route-map name to use.
 
-### `redistribute_ipv6_static_level_2`
+<a id="nested--redistribute_ipv4_nhrp_level_2"></a>
+### Nested schema for `redistribute_ipv4_nhrp_level_2`
 
-| Attribute | Type | Description |
-|---|---|---|
-| `metric` | number | Set default metric for circuit. Rule: the range 0 to 16777215. |
-| `route_map` | string | Specify route-map name to use. Rule: Name of route-map can only contain alpha-numeric letters, hyphen and underscores. |
+Optional:
 
-### `segment_routing_prefix.<key>`
+- `metric` (Number) Set default metric for circuit.
+- `route_map` (String) Specify route-map name to use.
 
-| Attribute | Type | Description |
-|---|---|---|
-| `absolute_explicit_null` | bool | Request upstream neighbor to replace segment/label with explicit null label. |
-| `absolute_no_php_flag` | bool | Do not request penultimate hop popping for segment/label. |
-| `absolute_value` | number | Specify the absolute value of prefix segment/label ID. Rule: the range 16 to 1048575. |
-| `index_explicit_null` | bool | Request upstream neighbor to replace segment/label with explicit null label. |
-| `index_no_php_flag` | bool | Do not request penultimate hop popping for segment/label. |
-| `index_value` | number | Specify the index value of prefix segment/label ID. Rule: the range 0 to 65535. |
+<a id="nested--redistribute_ipv4_ospf_level_1"></a>
+### Nested schema for `redistribute_ipv4_ospf_level_1`
+
+Optional:
+
+- `metric` (Number) Set default metric for circuit. Value: 0 to 16777215.
+- `route_map` (String) Specify route-map name to use. Value: a name with letters, digits, `-`, `_`, `.` and `+`.
+
+<a id="nested--redistribute_ipv4_ospf_level_2"></a>
+### Nested schema for `redistribute_ipv4_ospf_level_2`
+
+Optional:
+
+- `metric` (Number) Set default metric for circuit. Value: 0 to 16777215.
+- `route_map` (String) Specify route-map name to use. Value: a name with letters, digits, `-`, `_`, `.` and `+`.
+
+<a id="nested--redistribute_ipv4_rip_level_1"></a>
+### Nested schema for `redistribute_ipv4_rip_level_1`
+
+Optional:
+
+- `metric` (Number) Set default metric for circuit. Value: 0 to 16777215.
+- `route_map` (String) Specify route-map name to use. Value: a name with letters, digits, `-`, `_`, `.` and `+`.
+
+<a id="nested--redistribute_ipv4_rip_level_2"></a>
+### Nested schema for `redistribute_ipv4_rip_level_2`
+
+Optional:
+
+- `metric` (Number) Set default metric for circuit. Value: 0 to 16777215.
+- `route_map` (String) Specify route-map name to use. Value: a name with letters, digits, `-`, `_`, `.` and `+`.
+
+<a id="nested--redistribute_ipv4_static_level_1"></a>
+### Nested schema for `redistribute_ipv4_static_level_1`
+
+Optional:
+
+- `metric` (Number) Set default metric for circuit. Value: 0 to 16777215.
+- `route_map` (String) Specify route-map name to use. Value: a name with letters, digits, `-`, `_`, `.` and `+`.
+
+<a id="nested--redistribute_ipv4_static_level_2"></a>
+### Nested schema for `redistribute_ipv4_static_level_2`
+
+Optional:
+
+- `metric` (Number) Set default metric for circuit. Value: 0 to 16777215.
+- `route_map` (String) Specify route-map name to use. Value: a name with letters, digits, `-`, `_`, `.` and `+`.
+
+<a id="nested--redistribute_ipv6_babel_level_1"></a>
+### Nested schema for `redistribute_ipv6_babel_level_1`
+
+Optional:
+
+- `metric` (Number) Set default metric for circuit. Value: 0 to 16777215.
+- `route_map` (String) Specify route-map name to use. Value: a name with letters, digits, `-`, `_`, `.` and `+`.
+
+<a id="nested--redistribute_ipv6_babel_level_2"></a>
+### Nested schema for `redistribute_ipv6_babel_level_2`
+
+Optional:
+
+- `metric` (Number) Set default metric for circuit. Value: 0 to 16777215.
+- `route_map` (String) Specify route-map name to use. Value: a name with letters, digits, `-`, `_`, `.` and `+`.
+
+<a id="nested--redistribute_ipv6_bgp_level_1"></a>
+### Nested schema for `redistribute_ipv6_bgp_level_1`
+
+Optional:
+
+- `metric` (Number) Set default metric for circuit. Value: 0 to 16777215.
+- `route_map` (String) Specify route-map name to use. Value: a name with letters, digits, `-`, `_`, `.` and `+`.
+
+<a id="nested--redistribute_ipv6_bgp_level_2"></a>
+### Nested schema for `redistribute_ipv6_bgp_level_2`
+
+Optional:
+
+- `metric` (Number) Set default metric for circuit. Value: 0 to 16777215.
+- `route_map` (String) Specify route-map name to use. Value: a name with letters, digits, `-`, `_`, `.` and `+`.
+
+<a id="nested--redistribute_ipv6_connected_level_1"></a>
+### Nested schema for `redistribute_ipv6_connected_level_1`
+
+Optional:
+
+- `metric` (Number) Set default metric for circuit. Value: 0 to 16777215.
+- `route_map` (String) Specify route-map name to use. Value: a name with letters, digits, `-`, `_`, `.` and `+`.
+
+<a id="nested--redistribute_ipv6_connected_level_2"></a>
+### Nested schema for `redistribute_ipv6_connected_level_2`
+
+Optional:
+
+- `metric` (Number) Set default metric for circuit. Value: 0 to 16777215.
+- `route_map` (String) Specify route-map name to use. Value: a name with letters, digits, `-`, `_`, `.` and `+`.
+
+<a id="nested--redistribute_ipv6_kernel_level_1"></a>
+### Nested schema for `redistribute_ipv6_kernel_level_1`
+
+Optional:
+
+- `metric` (Number) Set default metric for circuit. Value: 0 to 16777215.
+- `route_map` (String) Specify route-map name to use. Value: a name with letters, digits, `-`, `_`, `.` and `+`.
+
+<a id="nested--redistribute_ipv6_kernel_level_2"></a>
+### Nested schema for `redistribute_ipv6_kernel_level_2`
+
+Optional:
+
+- `metric` (Number) Set default metric for circuit. Value: 0 to 16777215.
+- `route_map` (String) Specify route-map name to use. Value: a name with letters, digits, `-`, `_`, `.` and `+`.
+
+<a id="nested--redistribute_ipv6_ospf6_level_1"></a>
+### Nested schema for `redistribute_ipv6_ospf6_level_1`
+
+Optional:
+
+- `metric` (Number) Set default metric for circuit. Value: 0 to 16777215.
+- `route_map` (String) Specify route-map name to use. Value: a name with letters, digits, `-`, `_`, `.` and `+`.
+
+<a id="nested--redistribute_ipv6_ospf6_level_2"></a>
+### Nested schema for `redistribute_ipv6_ospf6_level_2`
+
+Optional:
+
+- `metric` (Number) Set default metric for circuit. Value: 0 to 16777215.
+- `route_map` (String) Specify route-map name to use. Value: a name with letters, digits, `-`, `_`, `.` and `+`.
+
+<a id="nested--redistribute_ipv6_ripng_level_1"></a>
+### Nested schema for `redistribute_ipv6_ripng_level_1`
+
+Optional:
+
+- `metric` (Number) Set default metric for circuit. Value: 0 to 16777215.
+- `route_map` (String) Specify route-map name to use. Value: a name with letters, digits, `-`, `_`, `.` and `+`.
+
+<a id="nested--redistribute_ipv6_ripng_level_2"></a>
+### Nested schema for `redistribute_ipv6_ripng_level_2`
+
+Optional:
+
+- `metric` (Number) Set default metric for circuit. Value: 0 to 16777215.
+- `route_map` (String) Specify route-map name to use. Value: a name with letters, digits, `-`, `_`, `.` and `+`.
+
+<a id="nested--redistribute_ipv6_static_level_1"></a>
+### Nested schema for `redistribute_ipv6_static_level_1`
+
+Optional:
+
+- `metric` (Number) Set default metric for circuit. Value: 0 to 16777215.
+- `route_map` (String) Specify route-map name to use. Value: a name with letters, digits, `-`, `_`, `.` and `+`.
+
+<a id="nested--redistribute_ipv6_static_level_2"></a>
+### Nested schema for `redistribute_ipv6_static_level_2`
+
+Optional:
+
+- `metric` (Number) Set default metric for circuit. Value: 0 to 16777215.
+- `route_map` (String) Specify route-map name to use. Value: a name with letters, digits, `-`, `_`, `.` and `+`.
+
+<a id="nested--segment_routing_prefix"></a>
+### Nested schema for `segment_routing_prefix.<key>`
+
+Optional:
+
+- `absolute_explicit_null` (Boolean) Request upstream neighbor to replace segment/label with explicit null label.
+- `absolute_no_php_flag` (Boolean) Do not request penultimate hop popping for segment/label.
+- `absolute_value` (Number) Specify the absolute value of prefix segment/label ID. Value: 16 to 1048575.
+- `index_explicit_null` (Boolean) Request upstream neighbor to replace segment/label with explicit null label.
+- `index_no_php_flag` (Boolean) Do not request penultimate hop popping for segment/label.
+- `index_value` (Number) Specify the index value of prefix segment/label ID. Value: 0 to 65535.
+
+## Import
+
+The ID is the value of `vrf`.
+
+```bash
+tofu import vyos_vrf_isis.customer 'customer-a'
+```
+
+As an alternative, write an `import` block. OpenTofu then shows the import in the plan:
+
+```hcl
+import {
+  to = vyos_vrf_isis.customer
+  id = "customer-a"
+}
+```
+
+## Related documents
+
+- [`vyos_vrf`](vyos_vrf.md)
+- [`vyos_isis`](vyos_isis.md)

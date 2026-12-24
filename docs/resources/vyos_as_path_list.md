@@ -1,29 +1,73 @@
+---
+page_title: "vyos_as_path_list Resource"
+subcategory: "Routing policy"
+description: |-
+  Configures a list of regular expressions for the BGP AS path.
+---
+
+<!-- cmd/gen makes this file from schema/docs.yaml, the schema and the example. Do not change it. -->
+
 # vyos_as_path_list
 
-<!-- cmd/gen makes this file. Do not change it. -->
-
-Add a BGP autonomous system path filter.
+Configures a list of regular expressions for the BGP AS path. Use it in a route map.
 
 VyOS path: `policy as-path-list {name}`
 
-## Import
+## Example Usage
 
-```bash
-tofu import vyos_as_path_list.example '<name>'
+```hcl
+resource "vyos_as_path_list" "customer" {
+  name = "CUSTOMER"
+  rule = {
+    10 = { action = "permit", regex = "^65010$", description = "Only routes from the customer" }
+  }
+}
 ```
 
-## Attributes
+## Notes
 
-| Attribute | Type | Description |
-|---|---|---|
-| `name` | string, required | Add a BGP autonomous system path filter. A change replaces the resource. |
-| `description` | string | Description. Rule: Description too long (limit 255 characters). |
-| `rule` | map of objects | Rule for this as-path-list. Key rule: the range 1 to 65535. See the section below. |
+- To change the name while a different resource uses it, set `lifecycle { create_before_destroy = true }`. OpenTofu then makes the new object first. Set it also before you remove the object together with the reference.
 
-### `rule.<key>`
+## Schema
 
-| Attribute | Type | Description |
-|---|---|---|
-| `action` | string, required | Action to take on entries matching this rule. Rule: the pattern ^(?:(permit\|deny))$. |
-| `description` | string | Description. Rule: Description too long (limit 255 characters). |
-| `regex` | string, required | Regular expression to match against an AS path. |
+### Required
+
+- `name` (String) Add a BGP autonomous system path filter. A change replaces the resource.
+
+### Optional
+
+- `description` (String) Description. Value: a text with a maximum of 255 characters.
+- `rule` (Map of Object) Rule for this as-path-list. Map key: 1 to 65535. See the [nested schema](#nested--rule).
+
+<a id="nested--rule"></a>
+### Nested schema for `rule.<key>`
+
+Required:
+
+- `action` (String) Action to take on entries matching this rule. Values: `permit` or `deny`.
+- `regex` (String) Regular expression to match against an AS path.
+
+Optional:
+
+- `description` (String) Description. Value: a text with a maximum of 255 characters.
+
+## Import
+
+The ID is the value of `name`.
+
+```bash
+tofu import vyos_as_path_list.customer 'CUSTOMER'
+```
+
+As an alternative, write an `import` block. OpenTofu then shows the import in the plan:
+
+```hcl
+import {
+  to = vyos_as_path_list.customer
+  id = "CUSTOMER"
+}
+```
+
+## Related documents
+
+- [`vyos_route_map`](vyos_route_map.md)

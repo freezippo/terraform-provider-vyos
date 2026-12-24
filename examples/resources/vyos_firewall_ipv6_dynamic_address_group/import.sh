@@ -1,0 +1,1 @@
+tofu import vyos_firewall_ipv6_dynamic_address_group.scanners 'SCANNERS6'

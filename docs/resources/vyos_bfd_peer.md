@@ -1,32 +1,84 @@
+---
+page_title: "vyos_bfd_peer Resource"
+subcategory: "Dynamic routing"
+description: |-
+  Configures one BFD peer.
+---
+
+<!-- cmd/gen makes this file from schema/docs.yaml, the schema and the example. Do not change it. -->
+
 # vyos_bfd_peer
 
-<!-- cmd/gen makes this file. Do not change it. -->
-
-Configures BFD peer to listen and talk to.
+Configures one BFD peer. BFD finds a fault of the connection in less than one second.
 
 VyOS path: `protocols bfd peer {address}`
 
-## Import
+## Example Usage
 
-```bash
-tofu import vyos_bfd_peer.example '<address>'
+```hcl
+resource "vyos_bfd_profile" "fast" {
+  name              = "fast"
+  interval_transmit = 100
+  interval_receive  = 100
+}
+
+resource "vyos_bfd_peer" "core" {
+  address          = "10.0.100.2"
+  source_interface = "eth1"
+  profile          = vyos_bfd_profile.fast.name
+}
 ```
 
-## Attributes
+## Dependencies
 
-| Attribute | Type | Description |
-|---|---|---|
-| `address` | string, required | Configures BFD peer to listen and talk to. A change replaces the resource. Rule: the VyOS format ip-address. |
-| `echo_mode` | bool | Enables the echo transmission mode. |
-| `interval_echo_interval` | number | Echo receive transmission interval. Rule: the range 10 to 60000. |
-| `interval_multiplier` | number | Multiplier to determine packet loss. Rule: the range 2 to 255. VyOS default: `3`. |
-| `interval_receive` | number | Minimum interval of receiving control packets. Rule: the range 10 to 60000. VyOS default: `300`. |
-| `interval_transmit` | number | Minimum interval of transmitting control packets. Rule: the range 10 to 60000. VyOS default: `300`. |
-| `minimum_ttl` | number | Expect packets with at least this TTL. Rule: the range 1 to 254. |
-| `multihop` | bool | Allow this BFD peer to not be directly connected. |
-| `passive` | bool | Do not attempt to start sessions. |
-| `profile` | string | Use settings from BFD profile. |
-| `shutdown` | bool | Disable this peer. |
-| `source_address` | string | Local address to bind our peer listener to. Rule: the VyOS format ip-address. |
-| `source_interface` | string | Interface to use. |
-| `vrf` | string | VRF instance name. Rule: VRF instance name must be 15 characters or less and can not be named as regular network interfaces. A name must starts from a letter. |
+VyOS needs these items first. Refer to them, or write `depends_on`:
+
+- `vyos_bfd_profile`, if you set `profile`
+
+## Notes
+
+- For BGP, OSPF or IS-IS, set `bfd` in that resource. The protocol then makes the BFD session itself.
+- The interval multiplied by `interval_multiplier` gives the detection time.
+
+## Schema
+
+### Required
+
+- `address` (String) Configures BFD peer to listen and talk to. A change replaces the resource. Value: an IP address.
+
+### Optional
+
+- `echo_mode` (Boolean) Enables the echo transmission mode.
+- `interval_echo_interval` (Number) Echo receive transmission interval. Value: 10 to 60000.
+- `interval_multiplier` (Number) Multiplier to determine packet loss. Value: 2 to 255. VyOS default: `3`.
+- `interval_receive` (Number) Minimum interval of receiving control packets. Value: 10 to 60000. VyOS default: `300`.
+- `interval_transmit` (Number) Minimum interval of transmitting control packets. Value: 10 to 60000. VyOS default: `300`.
+- `minimum_ttl` (Number) Expect packets with at least this TTL. Value: 1 to 254.
+- `multihop` (Boolean) Allow this BFD peer to not be directly connected.
+- `passive` (Boolean) Do not attempt to start sessions.
+- `profile` (String) Use settings from BFD profile.
+- `shutdown` (Boolean) Disable this peer.
+- `source_address` (String) Local address to bind our peer listener to. Value: an IP address.
+- `source_interface` (String) Interface to use.
+- `vrf` (String) VRF instance name. Value: a VRF name.
+
+## Import
+
+The ID is the value of `address`.
+
+```bash
+tofu import vyos_bfd_peer.core '10.0.100.2'
+```
+
+As an alternative, write an `import` block. OpenTofu then shows the import in the plan:
+
+```hcl
+import {
+  to = vyos_bfd_peer.core
+  id = "10.0.100.2"
+}
+```
+
+## Related documents
+
+- [`vyos_bfd_profile`](vyos_bfd_profile.md)

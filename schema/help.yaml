@@ -1,0 +1,67 @@
+# Help texts for VyOS nodes that are not in the XML files, or that have no text there.
+# The key is the end of the VyOS path. The generator uses the longest key that agrees.
+"authentication/ppk/id": Post-quantum pre-shared key for this connection
+"authentication/ppk/required": Require a valid PPK for the connection
+"backend": Backend name
+"backend/server": Name of the backend server
+"backend/server/check": Examine the server at regular intervals
+"check/target": Address that VyOS examines
+"childless": Support for an IKE SA without a child SA (RFC 6023)
+"client-class": Name of the DHCP client class
+"dhcp-interface": DHCP interface that supplies the next-hop address
+"dhcpv6-options/no-request-dns": Do not request DNS servers
+"dhcpv6-options/no-request-domain-name": Do not request the domain name
+"facility": Facility for logging
+"level-1": Setting for level 1
+"level-2": Setting for level 2
+"fast-reroute/ti-lfa/level-1": Topology independent loop-free alternates for level 1
+"fast-reroute/ti-lfa/level-2": Topology independent loop-free alternates for level 2
+"gre/flags/checksum": The header contains the optional checksum
+"gre/flags/key": The header contains the optional key
+"gre/flags/sequence": The header contains a sequence number
+"wireguard/peer/host-name": Host name of the peer. Use this or an address
+"http-check": HTTP check of the servers in the backend
+"http-response-headers": Headers that HAProxy adds to the HTTP response
+"ipv6/address/interface-identifier": Interface identifier for the address from SLAAC
+"kernel/memory/hugepage-size": Size of the huge pages, for example 2M or 1G
+"haproxy/service": Name of the frontend service
+"haproxy/service/listen-address": Local address on which the service listens
+"mac": MAC address
+"match/rpki-extcommunity": Match the RPKI state in the extended community
+"match/source-vrf": Match the source VRF
+"max-dns-retry": Number of attempts to resolve the host name of a peer
+"metric": Metric for the redistributed routes
+"modules/dns/name": Name of the DNS module
+"modules/icmp/name": Name of the ICMP module
+"mtu": Maximum transmission unit (MTU)
+"multi-hop/source-address": Local address for a multihop BFD session
+"node-protection": Protect against the failure of a node
+"option/capwap-controller": Address of the CAPWAP access controller
+"option/interface-mtu": MTU for the client
+"options/retransmission/attempts": Maximum number of retransmissions
+"options/retransmission/base": Base of the exponential backoff
+"options/retransmission/timeout": Time before the first retransmission, in seconds
+"parameters/no-ipv6-auto-ra": Do not send automatic IPv6 router advertisements
+"ping-check": Send an ICMP echo request to an address before the server gives it to a client
+"redistribute/ipv4/nhrp/level-1": Redistribute NHRP routes into level 1
+"redistribute/ipv4/nhrp/level-2": Redistribute NHRP routes into level 2
+"redistribute/isis": Redistribute IS-IS routes
+"redistribute/nhrp": Redistribute NHRP routes
+"syslog/remote": Remote server that gets the log messages
+"route-map": Route map that filters or changes the routes
+"rule": Rule number
+"secret-type": Format of the secret
+"segments": SRv6 segments
+"solo": Do not send prefixes back to the neighbor from which they came
+"remote/tls": TLS options for the connection to the server
+"traffic-selector/local/prefix": Local networks for the VPN
+"traffic-selector/remote/prefix": Remote networks for the VPN
+# resources
+"bridge/input/filter": Filter for the traffic from a bridge to the router
+"bridge/output/filter": Filter for the traffic from the router to a bridge
+"bridge/prerouting/filter": Filter for the traffic that arrives on a bridge
+"group/remote-group": Firewall group with the addresses from a URL
+"load-balancing/haproxy": HAProxy reverse proxy
+"prometheus/blackbox-exporter": Prometheus exporter that examines other systems
+"prometheus/frr-exporter": Prometheus exporter for the routing protocols
+"prometheus/node-exporter": Prometheus exporter for the operating system

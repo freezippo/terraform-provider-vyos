@@ -1,153 +1,261 @@
+---
+page_title: "vyos_haproxy Resource"
+subcategory: "Load balancing"
+description: |-
+  Configures a reverse proxy for HTTP and TCP with HAProxy.
+---
+
+<!-- cmd/gen makes this file from schema/docs.yaml, the schema and the example. Do not change it. -->
+
 # vyos_haproxy
 
-<!-- cmd/gen makes this file. Do not change it. -->
+Configures a reverse proxy for HTTP and TCP with HAProxy. It can do the TLS encryption and examines the servers.
 
 VyOS path: `load-balancing haproxy`
 
-## Import
+> **Warning:** A service on port 443 without `listen_addresses` conflicts with the HTTPS API of the router. Write a listen address that OpenTofu does not use.
 
-```bash
-tofu import vyos_haproxy.example 'load-balancing haproxy'
+## Example Usage
+
+```hcl
+# HTTPS with TLS termination on the router, and a redirect from HTTP.
+resource "vyos_pki_certificate" "web" {
+  name        = "web"
+  certificate = replace(file("server.pem"), "/-----[^-]+-----|\\s/", "")
+  private_key = var.private_key
+}
+
+resource "vyos_haproxy" "main" {
+  services = {
+    web = {
+      listen_addresses       = { "203.0.113.2" = {} }
+      port                   = 443
+      mode                   = "http"
+      ssl_certificates       = [vyos_pki_certificate.web.name]
+      redirect_http_to_https = true
+      backends               = ["web"]
+      rules = {
+        10 = { domain_names = ["api.example.com"], set_backend = "api" }
+      }
+    }
+  }
+
+  backends = {
+    web = {
+      mode       = "http"
+      balance    = "round-robin"
+      http_check = { method = "get", uri = "/health" }
+      servers = {
+        web1 = { address = "10.0.0.81", port = 80, check = {} }
+        web2 = { address = "10.0.0.82", port = 80, check = {} }
+      }
+    }
+    api = {
+      mode    = "http"
+      servers = { api1 = { address = "10.0.0.90", port = 8080, check = {} } }
+    }
+  }
+}
 ```
 
-## Attributes
+Declare `var.private_key` as an input variable with `sensitive = true`. Do not write secrets in the configuration.
 
-| Attribute | Type | Description |
-|---|---|---|
-| `backends` | map of objects, required | See the section below. |
-| `global_parameters_logging_facilities` | map of objects | See the section below. |
-| `global_parameters_max_connections` | number | Maximum allowed connections. |
-| `global_parameters_ssl_bind_ciphers` | list of string | Cipher algorithms ("cipher suite") used during SSL/TLS handshake for all frontend servers. VyOS default: `ecdhe-ecdsa-aes128-gcm-sha256 ecdhe-rsa-aes128-gcm-sha256 ecdhe-ecdsa-aes256-gcm-sha384 ecdhe-rsa-aes256-gcm-sha384 ecdhe-ecdsa-chacha20-poly1305 ecdhe-rsa-chacha20-poly1305 dhe-rsa-aes128-gcm-sha256 dhe-rsa-aes256-gcm-sha384`. |
-| `global_parameters_tls_version_min` | string | Specify the minimum required TLS version. VyOS default: `1.3`. |
-| `services` | map of objects, required | See the section below. |
-| `timeout_check` | number | Timeout in seconds for established connections. VyOS default: `5`. |
-| `timeout_client` | number | Maximum inactivity time on the client side. VyOS default: `50`. |
-| `timeout_connect` | number | Set the maximum time to wait for a connection attempt to a server to succeed. VyOS default: `10`. |
-| `timeout_server` | number | Set the maximum inactivity time on the server side. VyOS default: `50`. |
-| `vrf` | string | VRF instance name. |
+## Dependencies
 
-### `backends.<key>`
+VyOS needs these items first. Refer to them, or write `depends_on`:
 
-| Attribute | Type | Description |
-|---|---|---|
-| `balance` | string | Load-balancing algorithm. VyOS default: `round-robin`. |
-| `description` | string | Description. |
-| `health_check` | string | Non HTTP health check options. |
-| `http_check` | object | See the section below. |
-| `http_response_headers` | map of objects | See the section below. |
-| `logging_facilities` | map of objects | See the section below. |
-| `mode` | string | Proxy mode. VyOS default: `http`. |
-| `rules` | map of objects | See the section below. |
-| `servers` | map of objects, required | See the section below. |
-| `ssl_ca_certificate` | string | Certificate Authority in PKI configuration. |
-| `ssl_no_verify` | bool | Do not attempt to verify SSL certificates for backend servers. |
-| `timeout_check` | number | Timeout in seconds for established connections. |
-| `timeout_connect` | number | Set the maximum time to wait for a connection attempt to a server to succeed. |
-| `timeout_server` | number | Set the maximum inactivity time on the server side. |
+- The PKI resources, if you use TLS, and the interface with the listen address
 
-### `backends.<key>.http_check`
+## Notes
 
-| Attribute | Type | Description |
-|---|---|---|
-| `expect_status` | number | Expected response status code for the health check to pass. |
-| `expect_string` | string | Expected to be in response body for the health check to pass. |
-| `method` | string | HTTP method used for health check. |
-| `uri` | string | URI used for HTTP health check (Example: '/' or '/health'). |
+- A router has only one resource of this type.
+- This resource contains all backends and services, because VyOS examines them together. Write the names of the backends as text.
 
-### `backends.<key>.http_response_headers.<key>`
+## Schema
 
-| Attribute | Type | Description |
-|---|---|---|
-| `value` | string | HTTP header value. |
+### Required
 
-### `backends.<key>.logging_facilities.<key>`
+- `backends` (Map of Object) Backend name. See the [nested schema](#nested--backends).
+- `services` (Map of Object) Name of the frontend service. See the [nested schema](#nested--services).
 
-| Attribute | Type | Description |
-|---|---|---|
-| `level` | string | Logging level. VyOS default: `err`. |
+### Optional
 
-### `backends.<key>.rules.<key>`
+- `global_parameters_logging_facilities` (Map of Object) Facility for logging. See the [nested schema](#nested--global_parameters_logging_facilities).
+- `global_parameters_max_connections` (Number) Maximum allowed connections.
+- `global_parameters_ssl_bind_ciphers` (List of String) Cipher algorithms ("cipher suite") used during SSL/TLS handshake for all frontend servers. VyOS default: `ecdhe-ecdsa-aes128-gcm-sha256 ecdhe-rsa-aes128-gcm-sha256 ecdhe-ecdsa-aes256-gcm-sha384 ecdhe-rsa-aes256-gcm-sha384 ecdhe-ecdsa-chacha20-poly1305 ecdhe-rsa-chacha20-poly1305 dhe-rsa-aes128-gcm-sha256 dhe-rsa-aes256-gcm-sha384`.
+- `global_parameters_tls_version_min` (String) Specify the minimum required TLS version. VyOS default: `1.3`.
+- `timeout_check` (Number) Timeout in seconds for established connections. VyOS default: `5`.
+- `timeout_client` (Number) Maximum inactivity time on the client side. VyOS default: `50`.
+- `timeout_connect` (Number) Set the maximum time to wait for a connection attempt to a server to succeed. VyOS default: `10`.
+- `timeout_server` (Number) Set the maximum inactivity time on the server side. VyOS default: `50`.
+- `vrf` (String) VRF instance name.
 
-| Attribute | Type | Description |
-|---|---|---|
-| `domain_names` | set of string | Domain name to match. |
-| `set_redirect_location` | string | Set URL location. |
-| `set_server` | string | Server name. |
-| `ssl` | string | SSL match options. |
-| `url_path_begin` | set of string | Begin URL match. |
-| `url_path_end` | set of string | End URL match. |
-| `url_path_exact` | set of string | Exactly URL match. |
-| `wildcard_domain` | bool | Match subdomains of specified domain(s). |
+<a id="nested--backends"></a>
+### Nested schema for `backends.<key>`
 
-### `backends.<key>.servers.<key>`
+Required:
 
-| Attribute | Type | Description |
-|---|---|---|
-| `address` | string, required | Backend server address. |
-| `backup` | bool | Use backup server if other servers are not available. |
-| `check` | object | See the section below. |
-| `port` | number, required | Port number used by connection. |
-| `send_proxy` | bool | Send a Proxy Protocol version 1 header (text format). |
-| `send_proxy_v2` | bool | Send a Proxy Protocol version 2 header (binary format). |
+- `servers` (Map of Object) Name of the backend server. See the [nested schema](#nested--backends--servers).
 
-### `backends.<key>.servers.<key>.check`
+Optional:
 
-| Attribute | Type | Description |
-|---|---|---|
-| `port` | number | Port number used by connection. |
+- `balance` (String) Load-balancing algorithm. VyOS default: `round-robin`.
+- `description` (String) Description.
+- `health_check` (String) Non HTTP health check options.
+- `http_check` (Object) HTTP check of the servers in the backend. See the [nested schema](#nested--backends--http_check).
+- `http_response_headers` (Map of Object) Headers that HAProxy adds to the HTTP response. See the [nested schema](#nested--backends--http_response_headers).
+- `logging_facilities` (Map of Object) Facility for logging. See the [nested schema](#nested--backends--logging_facilities).
+- `mode` (String) Proxy mode. VyOS default: `http`.
+- `rules` (Map of Object) Rule number. See the [nested schema](#nested--backends--rules).
+- `ssl_ca_certificate` (String) Certificate Authority in PKI configuration.
+- `ssl_no_verify` (Boolean) Do not attempt to verify SSL certificates for backend servers.
+- `timeout_check` (Number) Timeout in seconds for established connections.
+- `timeout_connect` (Number) Set the maximum time to wait for a connection attempt to a server to succeed.
+- `timeout_server` (Number) Set the maximum inactivity time on the server side.
 
-### `global_parameters_logging_facilities.<key>`
+<a id="nested--backends--servers"></a>
+### Nested schema for `backends.<key>.servers.<key>`
 
-| Attribute | Type | Description |
-|---|---|---|
-| `level` | string | Logging level. VyOS default: `err`. |
+Required:
 
-### `services.<key>`
+- `address` (String) Backend server address.
+- `port` (Number) Port number used by connection.
 
-| Attribute | Type | Description |
-|---|---|---|
-| `backends` | list of string | Backend member. |
-| `description` | string | Description. |
-| `http_compression_algorithm` | string | Compression algorithm. |
-| `http_compression_mime_types` | set of string | MIME types to compress. |
-| `http_response_headers` | map of objects | See the section below. |
-| `listen_addresses` | map of objects | See the section below. |
-| `logging_facilities` | map of objects | See the section below. |
-| `mode` | string | Proxy mode. VyOS default: `http`. |
-| `port` | number, required | Port number used by connection. |
-| `redirect_http_to_https` | bool | Redirect HTTP to HTTPS. |
-| `rules` | map of objects | See the section below. |
-| `ssl_certificates` | set of string | Certificate in PKI configuration. |
-| `tcp_request_inspect_delay` | number | Set the maximum allowed time to wait for data during content inspection. |
-| `timeout_client` | number | Maximum inactivity time on the client side. |
+Optional:
 
-### `services.<key>.http_response_headers.<key>`
+- `backup` (Boolean) Use backup server if other servers are not available.
+- `check` (Object) Examine the server at regular intervals. See the [nested schema](#nested--backends--servers--check).
+- `send_proxy` (Boolean) Send a Proxy Protocol version 1 header (text format).
+- `send_proxy_v2` (Boolean) Send a Proxy Protocol version 2 header (binary format).
 
-| Attribute | Type | Description |
-|---|---|---|
-| `value` | string | HTTP header value. |
+<a id="nested--backends--servers--check"></a>
+### Nested schema for `backends.<key>.servers.<key>.check`
 
-### `services.<key>.listen_addresses.<key>`
+Optional:
 
-| Attribute | Type | Description |
-|---|---|---|
-| `accept_proxy` | bool | Accept PROXY protocol. |
+- `port` (Number) Port number used by connection.
 
-### `services.<key>.logging_facilities.<key>`
+<a id="nested--backends--http_check"></a>
+### Nested schema for `backends.<key>.http_check`
 
-| Attribute | Type | Description |
-|---|---|---|
-| `level` | string | Logging level. VyOS default: `err`. |
+Optional:
 
-### `services.<key>.rules.<key>`
+- `expect_status` (Number) Expected response status code for the health check to pass.
+- `expect_string` (String) Expected to be in response body for the health check to pass.
+- `method` (String) HTTP method used for health check.
+- `uri` (String) URI used for HTTP health check (Example: '/' or '/health').
 
-| Attribute | Type | Description |
-|---|---|---|
-| `domain_names` | set of string | Domain name to match. |
-| `set_backend` | string | Backend name. |
-| `set_redirect_location` | string | Set path location. |
-| `ssl` | string | SSL match options. |
-| `url_path_begin` | set of string | Begin URL match. |
-| `url_path_end` | set of string | End URL match. |
-| `url_path_exact` | set of string | Exactly URL match. |
-| `wildcard_domain` | bool | Match subdomains of specified domain(s). |
+<a id="nested--backends--http_response_headers"></a>
+### Nested schema for `backends.<key>.http_response_headers.<key>`
+
+Optional:
+
+- `value` (String) HTTP header value.
+
+<a id="nested--backends--logging_facilities"></a>
+### Nested schema for `backends.<key>.logging_facilities.<key>`
+
+Optional:
+
+- `level` (String) Logging level. VyOS default: `err`.
+
+<a id="nested--backends--rules"></a>
+### Nested schema for `backends.<key>.rules.<key>`
+
+Optional:
+
+- `domain_names` (Set of String) Domain name to match.
+- `set_redirect_location` (String) Set URL location.
+- `set_server` (String) Server name.
+- `ssl` (String) SSL match options.
+- `url_path_begin` (Set of String) Begin URL match.
+- `url_path_end` (Set of String) End URL match.
+- `url_path_exact` (Set of String) Exactly URL match.
+- `wildcard_domain` (Boolean) Match subdomains of specified domain(s).
+
+<a id="nested--services"></a>
+### Nested schema for `services.<key>`
+
+Required:
+
+- `port` (Number) Port number used by connection.
+
+Optional:
+
+- `backends` (List of String) Backend member.
+- `description` (String) Description.
+- `http_compression_algorithm` (String) Compression algorithm.
+- `http_compression_mime_types` (Set of String) MIME types to compress.
+- `http_response_headers` (Map of Object) Headers that HAProxy adds to the HTTP response. See the [nested schema](#nested--services--http_response_headers).
+- `listen_addresses` (Map of Object) Local address on which the service listens. See the [nested schema](#nested--services--listen_addresses).
+- `logging_facilities` (Map of Object) Facility for logging. See the [nested schema](#nested--services--logging_facilities).
+- `mode` (String) Proxy mode. VyOS default: `http`.
+- `redirect_http_to_https` (Boolean) Redirect HTTP to HTTPS.
+- `rules` (Map of Object) Rule number. See the [nested schema](#nested--services--rules).
+- `ssl_certificates` (Set of String) Certificate in PKI configuration.
+- `tcp_request_inspect_delay` (Number) Set the maximum allowed time to wait for data during content inspection.
+- `timeout_client` (Number) Maximum inactivity time on the client side.
+
+<a id="nested--services--http_response_headers"></a>
+### Nested schema for `services.<key>.http_response_headers.<key>`
+
+Optional:
+
+- `value` (String) HTTP header value.
+
+<a id="nested--services--listen_addresses"></a>
+### Nested schema for `services.<key>.listen_addresses.<key>`
+
+Optional:
+
+- `accept_proxy` (Boolean) Accept PROXY protocol.
+
+<a id="nested--services--logging_facilities"></a>
+### Nested schema for `services.<key>.logging_facilities.<key>`
+
+Optional:
+
+- `level` (String) Logging level. VyOS default: `err`.
+
+<a id="nested--services--rules"></a>
+### Nested schema for `services.<key>.rules.<key>`
+
+Optional:
+
+- `domain_names` (Set of String) Domain name to match.
+- `set_backend` (String) Backend name.
+- `set_redirect_location` (String) Set path location.
+- `ssl` (String) SSL match options.
+- `url_path_begin` (Set of String) Begin URL match.
+- `url_path_end` (Set of String) End URL match.
+- `url_path_exact` (Set of String) Exactly URL match.
+- `wildcard_domain` (Boolean) Match subdomains of specified domain(s).
+
+<a id="nested--global_parameters_logging_facilities"></a>
+### Nested schema for `global_parameters_logging_facilities.<key>`
+
+Optional:
+
+- `level` (String) Logging level. VyOS default: `err`.
+
+## Import
+
+The ID is always `load-balancing haproxy`.
+
+```bash
+tofu import vyos_haproxy.main 'load-balancing haproxy'
+```
+
+As an alternative, write an `import` block. OpenTofu then shows the import in the plan:
+
+```hcl
+import {
+  to = vyos_haproxy.main
+  id = "load-balancing haproxy"
+}
+```
+
+## Related documents
+
+- [`vyos_pki_certificate`](vyos_pki_certificate.md)
+- [`vyos_virtual_server`](vyos_virtual_server.md)

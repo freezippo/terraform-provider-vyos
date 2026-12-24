@@ -1,64 +1,117 @@
+---
+page_title: "vyos_system_syslog Resource"
+subcategory: "System"
+description: |-
+  Configures the local log and sends the log messages to remote servers.
+---
+
+<!-- cmd/gen makes this file from schema/docs.yaml, the schema and the example. Do not change it. -->
+
 # vyos_system_syslog
 
-<!-- cmd/gen makes this file. Do not change it. -->
-
-System logging.
+Configures the local log and sends the log messages to remote servers.
 
 VyOS path: `system syslog`
 
-## Import
+## Example Usage
 
-```bash
-tofu import vyos_system_syslog.example 'system syslog'
+```hcl
+resource "vyos_system_syslog" "main" {
+  local_facility = {
+    all    = { level = "info" }
+    local7 = { level = "debug" }
+  }
+
+  remote = {
+    "10.0.0.70" = {
+      protocol = "tcp"
+      port     = 514
+      facility = { all = { level = "notice" } }
+    }
+  }
+}
 ```
 
-## Attributes
+## Dependencies
 
-| Attribute | Type | Description |
-|---|---|---|
-| `console_facility` | map of objects | Facility for logging. Key rule: Invalid facility type. See the section below. |
-| `local_facility` | map of objects | See the section below. |
-| `marker_disable` | bool | Do not write marker messages. |
-| `marker_interval` | number | Time between two marker messages in seconds. VyOS default: `1200`. |
-| `preserve_fqdn` | bool | Write the full domain name of the host in the messages. |
-| `remote` | map of objects | See the section below. |
+VyOS needs these items first. Refer to them, or write `depends_on`:
 
-### `console_facility.<key>`
+- The PKI resources, if you use TLS
 
-| Attribute | Type | Description |
-|---|---|---|
-| `level` | string | Logging level. Rule: Invalid loglevel. VyOS default: `err`. |
+## Notes
 
-### `local_facility.<key>`
+- A router has only one resource of this type.
+- A new VyOS installation contains this configuration. Import it first.
 
-| Attribute | Type | Description |
-|---|---|---|
-| `level` | string | Lowest severity of the messages, for example info, err or debug. VyOS default: `err`. |
+## Schema
 
-### `remote.<key>`
+### Optional
 
-| Attribute | Type | Description |
-|---|---|---|
-| `facility` | map of objects | See the section below. |
-| `format_include_timezone` | bool | Write the time zone in the messages. |
-| `format_octet_counted` | bool | Send the length of each message. This lets a message contain line breaks. |
-| `port` | number | Port of the server. VyOS default: `514`. |
-| `protocol` | string | Protocol: udp or tcp. VyOS default: `udp`. |
-| `source_address` | string | Source address of the messages. |
-| `tls` | object | See the section below. |
-| `vrf` | string | VRF of the connection. |
+- `console_facility` (Map of Object) Facility for logging. Map key: `auth`, `authpriv`, `cron`, `daemon`, `kern`, `lpr`, `mail`, `mark`, `news`, `syslog`, `user`, `uucp`, `local0`, `local1`, `local2`, `local3`, `local4`, `local5`, `local6`, `local7` or `all`. See the [nested schema](#nested--console_facility).
+- `local_facility` (Map of Object) Facility for logging. See the [nested schema](#nested--local_facility).
+- `marker_disable` (Boolean) Do not write marker messages.
+- `marker_interval` (Number) Time between two marker messages in seconds. VyOS default: `1200`.
+- `preserve_fqdn` (Boolean) Write the full domain name of the host in the messages.
+- `remote` (Map of Object) Remote server that gets the log messages. See the [nested schema](#nested--remote).
 
-### `remote.<key>.facility.<key>`
+<a id="nested--console_facility"></a>
+### Nested schema for `console_facility.<key>`
 
-| Attribute | Type | Description |
-|---|---|---|
-| `level` | string | Lowest severity of the messages, for example info, err or debug. VyOS default: `err`. |
+Optional:
 
-### `remote.<key>.tls`
+- `level` (String) Logging level. Values: `emerg`, `alert`, `crit`, `err`, `warning`, `notice`, `info`, `debug` or `all`. VyOS default: `err`.
 
-| Attribute | Type | Description |
-|---|---|---|
-| `auth_mode` | string | Authentication of the server: anon, fingerprint, certvalid or name. VyOS default: `anon`. |
-| `ca_certificate` | string | Name of the PKI certificate authority. |
-| `certificate` | string | Name of the PKI certificate of this router. |
-| `permitted_peers` | set of string | Fingerprints or names of the permitted servers. |
+<a id="nested--local_facility"></a>
+### Nested schema for `local_facility.<key>`
+
+Optional:
+
+- `level` (String) Lowest severity of the messages, for example info, err or debug. VyOS default: `err`.
+
+<a id="nested--remote"></a>
+### Nested schema for `remote.<key>`
+
+Optional:
+
+- `facility` (Map of Object) Facility for logging. See the [nested schema](#nested--remote--facility).
+- `format_include_timezone` (Boolean) Write the time zone in the messages.
+- `format_octet_counted` (Boolean) Send the length of each message. This lets a message contain line breaks.
+- `port` (Number) Port of the server. VyOS default: `514`.
+- `protocol` (String) Protocol: udp or tcp. VyOS default: `udp`.
+- `source_address` (String) Source address of the messages.
+- `tls` (Object) TLS options for the connection to the server. See the [nested schema](#nested--remote--tls).
+- `vrf` (String) VRF of the connection.
+
+<a id="nested--remote--facility"></a>
+### Nested schema for `remote.<key>.facility.<key>`
+
+Optional:
+
+- `level` (String) Lowest severity of the messages, for example info, err or debug. VyOS default: `err`.
+
+<a id="nested--remote--tls"></a>
+### Nested schema for `remote.<key>.tls`
+
+Optional:
+
+- `auth_mode` (String) Authentication of the server: anon, fingerprint, certvalid or name. VyOS default: `anon`.
+- `ca_certificate` (String) Name of the PKI certificate authority.
+- `certificate` (String) Name of the PKI certificate of this router.
+- `permitted_peers` (Set of String) Fingerprints or names of the permitted servers.
+
+## Import
+
+The ID is always `system syslog`.
+
+```bash
+tofu import vyos_system_syslog.main 'system syslog'
+```
+
+As an alternative, write an `import` block. OpenTofu then shows the import in the plan:
+
+```hcl
+import {
+  to = vyos_system_syslog.main
+  id = "system syslog"
+}
+```

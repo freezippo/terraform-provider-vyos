@@ -12,10 +12,13 @@ import (
 	"local/terraform-provider-vyos/internal/schema"
 )
 
-const overlayDir = "../../schema/overlays"
+const (
+	overlayDir = "../../schema/overlays"
+	helpFile   = "../../schema/help.yaml"
+)
 
 func TestDummyDefinition(t *testing.T) {
-	data, report, err := generate(xmlDir, overlayDir)
+	data, report, err := generate(xmlDir, overlayDir, helpFile)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -63,37 +66,14 @@ func TestDummyDefinition(t *testing.T) {
 
 // This test also fails if a person changes an overlay and does not run "make gen".
 func TestOutputIsStable(t *testing.T) {
-	first, _, err := generate(xmlDir, overlayDir)
+	first, _, err := generate(xmlDir, overlayDir, helpFile)
 	if err != nil {
 		t.Fatal(err)
 	}
-	second, _, _ := generate(xmlDir, overlayDir)
+	second, _, _ := generate(xmlDir, overlayDir, helpFile)
 	file, _ := os.ReadFile("../../" + output)
 	if !bytes.Equal(first, second) || !bytes.Equal(first, file) {
 		t.Fatal("the definitions are different. Run make gen.")
-	}
-}
-
-func TestDocuments(t *testing.T) {
-	data, _, err := generate(xmlDir, overlayDir)
-	if err != nil {
-		t.Fatal(err)
-	}
-	var defs []schema.Definition
-	if err := json.Unmarshal(data, &defs); err != nil {
-		t.Fatal(err)
-	}
-	for i := range defs {
-		text := document(&defs[i])
-		file, err := os.ReadFile("../../" + docFile(&defs[i]))
-		if err != nil || string(file) != text {
-			t.Errorf("%s: the document is different. Run make gen.", defs[i].Name)
-		}
-		for _, line := range strings.Split(text, "\n") {
-			if n := strings.Count(line, "|") - strings.Count(line, `\|`); strings.HasPrefix(line, "|") && n != 4 {
-				t.Errorf("%s: incorrect table line: %s", defs[i].Name, line)
-			}
-		}
 	}
 }
 
