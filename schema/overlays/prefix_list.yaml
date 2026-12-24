@@ -1,0 +1,11 @@
+resource: vyos_prefix_list
+path: [policy, prefix-list, "{name}"]
+attributes:
+  description: {}
+  rule:
+    attributes:
+      action: { required: true }
+      prefix: { required: true }
+      ge: {}
+      le: {}
+      description: {}

@@ -1,0 +1,35 @@
+resource: vyos_vrrp_group
+path: [high-availability, vrrp, group, "{name}"]
+# Without a group, keepalived has no function. This also stops the service.
+prune: high-availability
+attributes:
+  vrid: { required: true }
+  interface: { required: true }
+  address: { name: addresses, required: true, attributes: { interface: {} } }
+  excluded-address: { name: excluded_addresses, attributes: { interface: {} } }
+  priority: {}
+  advertise-interval: {}
+  authentication/password: { sensitive: true }
+  authentication/type: {}
+  description: {}
+  disable: {}
+  garp/interval: {}
+  garp/master-delay: {}
+  garp/master-refresh: {}
+  garp/master-refresh-repeat: {}
+  garp/master-repeat: {}
+  health-check/failure-count: {}
+  health-check/interval: {}
+  health-check/ping: {}
+  health-check/script: {}
+  hello-source-address: {}
+  no-preempt: {}
+  peer-address: { name: peer_addresses }
+  preempt-delay: {}
+  rfc3768-compatibility: {}
+  track/exclude-vrrp-interface: {}
+  track/interface: { name: track_interfaces }
+  transition-script/backup: {}
+  transition-script/fault: {}
+  transition-script/master: {}
+  transition-script/stop: {}

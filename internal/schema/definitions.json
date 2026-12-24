@@ -1,5 +1,4168 @@
 [
  {
+  "name": "vyos_bgp",
+  "path": [
+   "protocols",
+   "bgp"
+  ],
+  "help": "Border Gateway Protocol (BGP)",
+  "keys": [],
+  "attributes": {
+   "ipv4_unicast": {
+    "node": [
+     "address-family",
+     "ipv4-unicast"
+    ],
+    "kind": "object",
+    "help": "IPv4 BGP settings",
+    "constraint": {},
+    "children": {
+     "aggregate_address": {
+      "node": [
+       "aggregate-address"
+      ],
+      "kind": "map",
+      "help": "BGP aggregate network",
+      "constraint": {},
+      "key": {
+       "validators": [
+        {
+         "name": "ipv4-prefix"
+        }
+       ]
+      },
+      "children": {
+       "as_set": {
+        "node": [
+         "as-set"
+        ],
+        "kind": "flag",
+        "help": "Generate AS-set path information for this aggregate address",
+        "constraint": {}
+       },
+       "route_map": {
+        "node": [
+         "route-map"
+        ],
+        "kind": "string",
+        "help": "Specify route-map name to use",
+        "constraint": {
+         "patterns": [
+          "^(?:[-_a-zA-Z0-9][\\w\\-\\.\\+]*)$"
+         ],
+         "message": "Name of route-map can only contain alpha-numeric letters, hyphen and underscores"
+        }
+       },
+       "summary_only": {
+        "node": [
+         "summary-only"
+        ],
+        "kind": "flag",
+        "help": "Announce the aggregate summary network only",
+        "constraint": {}
+       }
+      }
+     },
+     "distance_external": {
+      "node": [
+       "distance",
+       "external"
+      ],
+      "kind": "int",
+      "help": "eBGP routes administrative distance",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         255
+        ]
+       ]
+      }
+     },
+     "distance_internal": {
+      "node": [
+       "distance",
+       "internal"
+      ],
+      "kind": "int",
+      "help": "iBGP routes administrative distance",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         255
+        ]
+       ]
+      }
+     },
+     "distance_local": {
+      "node": [
+       "distance",
+       "local"
+      ],
+      "kind": "int",
+      "help": "Locally originated BGP routes administrative distance",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         255
+        ]
+       ]
+      }
+     },
+     "distance_prefix": {
+      "node": [
+       "distance",
+       "prefix"
+      ],
+      "kind": "map",
+      "help": "Administrative distance for a specific BGP prefix",
+      "constraint": {},
+      "key": {
+       "validators": [
+        {
+         "name": "ipv4-prefix"
+        }
+       ]
+      },
+      "children": {
+       "distance": {
+        "node": [
+         "distance"
+        ],
+        "kind": "int",
+        "required": true,
+        "help": "Administrative distance for prefix",
+        "constraint": {
+         "ranges": [
+          [
+           1,
+           255
+          ]
+         ]
+        }
+       }
+      }
+     },
+     "maximum_paths_ebgp": {
+      "node": [
+       "maximum-paths",
+       "ebgp"
+      ],
+      "kind": "int",
+      "help": "eBGP maximum paths",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         256
+        ]
+       ]
+      }
+     },
+     "maximum_paths_ibgp": {
+      "node": [
+       "maximum-paths",
+       "ibgp"
+      ],
+      "kind": "int",
+      "help": "iBGP maximum paths",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         256
+        ]
+       ]
+      }
+     },
+     "network": {
+      "node": [
+       "network"
+      ],
+      "kind": "map",
+      "help": "BGP network",
+      "constraint": {},
+      "key": {
+       "validators": [
+        {
+         "name": "ipv4-prefix"
+        }
+       ]
+      },
+      "children": {
+       "backdoor": {
+        "node": [
+         "backdoor"
+        ],
+        "kind": "flag",
+        "help": "Network as a backdoor route",
+        "constraint": {}
+       },
+       "route_map": {
+        "node": [
+         "route-map"
+        ],
+        "kind": "string",
+        "help": "Specify route-map name to use",
+        "constraint": {
+         "patterns": [
+          "^(?:[-_a-zA-Z0-9][\\w\\-\\.\\+]*)$"
+         ],
+         "message": "Name of route-map can only contain alpha-numeric letters, hyphen and underscores"
+        }
+       }
+      }
+     },
+     "redistribute_babel": {
+      "node": [
+       "redistribute",
+       "babel"
+      ],
+      "kind": "object",
+      "help": "Redistribute Babel routes into BGP",
+      "constraint": {},
+      "children": {
+       "metric": {
+        "node": [
+         "metric"
+        ],
+        "kind": "string",
+        "help": "Metric for redistributed routes",
+        "constraint": {}
+       },
+       "route_map": {
+        "node": [
+         "route-map"
+        ],
+        "kind": "string",
+        "help": "Specify route-map name to use",
+        "constraint": {
+         "patterns": [
+          "^(?:[-_a-zA-Z0-9][\\w\\-\\.\\+]*)$"
+         ],
+         "message": "Name of route-map can only contain alpha-numeric letters, hyphen and underscores"
+        }
+       }
+      }
+     },
+     "redistribute_connected": {
+      "node": [
+       "redistribute",
+       "connected"
+      ],
+      "kind": "object",
+      "help": "Redistribute connected routes into BGP",
+      "constraint": {},
+      "children": {
+       "metric": {
+        "node": [
+         "metric"
+        ],
+        "kind": "string",
+        "help": "Metric for redistributed routes",
+        "constraint": {}
+       },
+       "route_map": {
+        "node": [
+         "route-map"
+        ],
+        "kind": "string",
+        "help": "Specify route-map name to use",
+        "constraint": {
+         "patterns": [
+          "^(?:[-_a-zA-Z0-9][\\w\\-\\.\\+]*)$"
+         ],
+         "message": "Name of route-map can only contain alpha-numeric letters, hyphen and underscores"
+        }
+       }
+      }
+     },
+     "redistribute_isis": {
+      "node": [
+       "redistribute",
+       "isis"
+      ],
+      "kind": "object",
+      "help": "Redistribute IS-IS routes into BGP",
+      "constraint": {},
+      "children": {
+       "metric": {
+        "node": [
+         "metric"
+        ],
+        "kind": "string",
+        "help": "Metric for redistributed routes",
+        "constraint": {}
+       },
+       "route_map": {
+        "node": [
+         "route-map"
+        ],
+        "kind": "string",
+        "help": "Specify route-map name to use",
+        "constraint": {
+         "patterns": [
+          "^(?:[-_a-zA-Z0-9][\\w\\-\\.\\+]*)$"
+         ],
+         "message": "Name of route-map can only contain alpha-numeric letters, hyphen and underscores"
+        }
+       }
+      }
+     },
+     "redistribute_kernel": {
+      "node": [
+       "redistribute",
+       "kernel"
+      ],
+      "kind": "object",
+      "help": "Redistribute kernel routes into BGP",
+      "constraint": {},
+      "children": {
+       "metric": {
+        "node": [
+         "metric"
+        ],
+        "kind": "string",
+        "help": "Metric for redistributed routes",
+        "constraint": {}
+       },
+       "route_map": {
+        "node": [
+         "route-map"
+        ],
+        "kind": "string",
+        "help": "Specify route-map name to use",
+        "constraint": {
+         "patterns": [
+          "^(?:[-_a-zA-Z0-9][\\w\\-\\.\\+]*)$"
+         ],
+         "message": "Name of route-map can only contain alpha-numeric letters, hyphen and underscores"
+        }
+       }
+      }
+     },
+     "redistribute_nhrp": {
+      "node": [
+       "redistribute",
+       "nhrp"
+      ],
+      "kind": "object",
+      "help": "",
+      "constraint": {},
+      "children": {
+       "metric": {
+        "node": [
+         "metric"
+        ],
+        "kind": "string",
+        "help": "",
+        "constraint": {}
+       },
+       "route_map": {
+        "node": [
+         "route-map"
+        ],
+        "kind": "string",
+        "help": "",
+        "constraint": {}
+       }
+      }
+     },
+     "redistribute_ospf": {
+      "node": [
+       "redistribute",
+       "ospf"
+      ],
+      "kind": "object",
+      "help": "Redistribute OSPF routes into BGP",
+      "constraint": {},
+      "children": {
+       "metric": {
+        "node": [
+         "metric"
+        ],
+        "kind": "string",
+        "help": "Metric for redistributed routes",
+        "constraint": {}
+       },
+       "route_map": {
+        "node": [
+         "route-map"
+        ],
+        "kind": "string",
+        "help": "Specify route-map name to use",
+        "constraint": {
+         "patterns": [
+          "^(?:[-_a-zA-Z0-9][\\w\\-\\.\\+]*)$"
+         ],
+         "message": "Name of route-map can only contain alpha-numeric letters, hyphen and underscores"
+        }
+       }
+      }
+     },
+     "redistribute_rip": {
+      "node": [
+       "redistribute",
+       "rip"
+      ],
+      "kind": "object",
+      "help": "Redistribute RIP routes into BGP",
+      "constraint": {},
+      "children": {
+       "metric": {
+        "node": [
+         "metric"
+        ],
+        "kind": "string",
+        "help": "Metric for redistributed routes",
+        "constraint": {}
+       },
+       "route_map": {
+        "node": [
+         "route-map"
+        ],
+        "kind": "string",
+        "help": "Specify route-map name to use",
+        "constraint": {
+         "patterns": [
+          "^(?:[-_a-zA-Z0-9][\\w\\-\\.\\+]*)$"
+         ],
+         "message": "Name of route-map can only contain alpha-numeric letters, hyphen and underscores"
+        }
+       }
+      }
+     },
+     "redistribute_static": {
+      "node": [
+       "redistribute",
+       "static"
+      ],
+      "kind": "object",
+      "help": "Redistribute static routes into BGP",
+      "constraint": {},
+      "children": {
+       "metric": {
+        "node": [
+         "metric"
+        ],
+        "kind": "string",
+        "help": "Metric for redistributed routes",
+        "constraint": {}
+       },
+       "route_map": {
+        "node": [
+         "route-map"
+        ],
+        "kind": "string",
+        "help": "Specify route-map name to use",
+        "constraint": {
+         "patterns": [
+          "^(?:[-_a-zA-Z0-9][\\w\\-\\.\\+]*)$"
+         ],
+         "message": "Name of route-map can only contain alpha-numeric letters, hyphen and underscores"
+        }
+       }
+      }
+     },
+     "redistribute_table": {
+      "node": [
+       "redistribute",
+       "table"
+      ],
+      "kind": "map",
+      "help": "Redistribute non-main Kernel Routing Table",
+      "constraint": {},
+      "key": {},
+      "children": {
+       "metric": {
+        "node": [
+         "metric"
+        ],
+        "kind": "string",
+        "help": "",
+        "constraint": {}
+       },
+       "route_map": {
+        "node": [
+         "route-map"
+        ],
+        "kind": "string",
+        "help": "",
+        "constraint": {}
+       }
+      }
+     }
+    }
+   },
+   "ipv6_unicast": {
+    "node": [
+     "address-family",
+     "ipv6-unicast"
+    ],
+    "kind": "object",
+    "help": "IPv6 BGP settings",
+    "constraint": {},
+    "children": {
+     "aggregate_address": {
+      "node": [
+       "aggregate-address"
+      ],
+      "kind": "map",
+      "help": "BGP aggregate network",
+      "constraint": {},
+      "key": {
+       "validators": [
+        {
+         "name": "ipv6-prefix"
+        }
+       ]
+      },
+      "children": {
+       "as_set": {
+        "node": [
+         "as-set"
+        ],
+        "kind": "flag",
+        "help": "Generate AS-set path information for this aggregate address",
+        "constraint": {}
+       },
+       "route_map": {
+        "node": [
+         "route-map"
+        ],
+        "kind": "string",
+        "help": "Specify route-map name to use",
+        "constraint": {
+         "patterns": [
+          "^(?:[-_a-zA-Z0-9][\\w\\-\\.\\+]*)$"
+         ],
+         "message": "Name of route-map can only contain alpha-numeric letters, hyphen and underscores"
+        }
+       },
+       "summary_only": {
+        "node": [
+         "summary-only"
+        ],
+        "kind": "flag",
+        "help": "Announce the aggregate summary network only",
+        "constraint": {}
+       }
+      }
+     },
+     "distance_external": {
+      "node": [
+       "distance",
+       "external"
+      ],
+      "kind": "int",
+      "help": "eBGP routes administrative distance",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         255
+        ]
+       ]
+      }
+     },
+     "distance_internal": {
+      "node": [
+       "distance",
+       "internal"
+      ],
+      "kind": "int",
+      "help": "iBGP routes administrative distance",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         255
+        ]
+       ]
+      }
+     },
+     "distance_local": {
+      "node": [
+       "distance",
+       "local"
+      ],
+      "kind": "int",
+      "help": "Locally originated BGP routes administrative distance",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         255
+        ]
+       ]
+      }
+     },
+     "distance_prefix": {
+      "node": [
+       "distance",
+       "prefix"
+      ],
+      "kind": "map",
+      "help": "Administrative distance for a specific BGP prefix",
+      "constraint": {},
+      "key": {
+       "validators": [
+        {
+         "name": "ipv6-prefix"
+        }
+       ]
+      },
+      "children": {
+       "distance": {
+        "node": [
+         "distance"
+        ],
+        "kind": "int",
+        "required": true,
+        "help": "Administrative distance for prefix",
+        "constraint": {
+         "ranges": [
+          [
+           1,
+           255
+          ]
+         ]
+        }
+       }
+      }
+     },
+     "maximum_paths_ebgp": {
+      "node": [
+       "maximum-paths",
+       "ebgp"
+      ],
+      "kind": "int",
+      "help": "eBGP maximum paths",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         256
+        ]
+       ]
+      }
+     },
+     "maximum_paths_ibgp": {
+      "node": [
+       "maximum-paths",
+       "ibgp"
+      ],
+      "kind": "int",
+      "help": "iBGP maximum paths",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         256
+        ]
+       ]
+      }
+     },
+     "network": {
+      "node": [
+       "network"
+      ],
+      "kind": "map",
+      "help": "BGP network",
+      "constraint": {},
+      "key": {
+       "validators": [
+        {
+         "name": "ipv6-prefix"
+        }
+       ]
+      },
+      "children": {
+       "path_limit": {
+        "node": [
+         "path-limit"
+        ],
+        "kind": "int",
+        "help": "AS-path hopcount limit",
+        "constraint": {
+         "ranges": [
+          [
+           0,
+           255
+          ]
+         ]
+        }
+       },
+       "route_map": {
+        "node": [
+         "route-map"
+        ],
+        "kind": "string",
+        "help": "Specify route-map name to use",
+        "constraint": {
+         "patterns": [
+          "^(?:[-_a-zA-Z0-9][\\w\\-\\.\\+]*)$"
+         ],
+         "message": "Name of route-map can only contain alpha-numeric letters, hyphen and underscores"
+        }
+       }
+      }
+     },
+     "redistribute_babel": {
+      "node": [
+       "redistribute",
+       "babel"
+      ],
+      "kind": "object",
+      "help": "Redistribute Babel routes into BGP",
+      "constraint": {},
+      "children": {
+       "metric": {
+        "node": [
+         "metric"
+        ],
+        "kind": "string",
+        "help": "Metric for redistributed routes",
+        "constraint": {}
+       },
+       "route_map": {
+        "node": [
+         "route-map"
+        ],
+        "kind": "string",
+        "help": "Specify route-map name to use",
+        "constraint": {
+         "patterns": [
+          "^(?:[-_a-zA-Z0-9][\\w\\-\\.\\+]*)$"
+         ],
+         "message": "Name of route-map can only contain alpha-numeric letters, hyphen and underscores"
+        }
+       }
+      }
+     },
+     "redistribute_connected": {
+      "node": [
+       "redistribute",
+       "connected"
+      ],
+      "kind": "object",
+      "help": "Redistribute connected routes into BGP",
+      "constraint": {},
+      "children": {
+       "metric": {
+        "node": [
+         "metric"
+        ],
+        "kind": "string",
+        "help": "Metric for redistributed routes",
+        "constraint": {}
+       },
+       "route_map": {
+        "node": [
+         "route-map"
+        ],
+        "kind": "string",
+        "help": "Specify route-map name to use",
+        "constraint": {
+         "patterns": [
+          "^(?:[-_a-zA-Z0-9][\\w\\-\\.\\+]*)$"
+         ],
+         "message": "Name of route-map can only contain alpha-numeric letters, hyphen and underscores"
+        }
+       }
+      }
+     },
+     "redistribute_isis": {
+      "node": [
+       "redistribute",
+       "isis"
+      ],
+      "kind": "object",
+      "help": "",
+      "constraint": {},
+      "children": {
+       "metric": {
+        "node": [
+         "metric"
+        ],
+        "kind": "string",
+        "help": "",
+        "constraint": {}
+       },
+       "route_map": {
+        "node": [
+         "route-map"
+        ],
+        "kind": "string",
+        "help": "",
+        "constraint": {}
+       }
+      }
+     },
+     "redistribute_kernel": {
+      "node": [
+       "redistribute",
+       "kernel"
+      ],
+      "kind": "object",
+      "help": "Redistribute kernel routes into BGP",
+      "constraint": {},
+      "children": {
+       "metric": {
+        "node": [
+         "metric"
+        ],
+        "kind": "string",
+        "help": "Metric for redistributed routes",
+        "constraint": {}
+       },
+       "route_map": {
+        "node": [
+         "route-map"
+        ],
+        "kind": "string",
+        "help": "Specify route-map name to use",
+        "constraint": {
+         "patterns": [
+          "^(?:[-_a-zA-Z0-9][\\w\\-\\.\\+]*)$"
+         ],
+         "message": "Name of route-map can only contain alpha-numeric letters, hyphen and underscores"
+        }
+       }
+      }
+     },
+     "redistribute_nhrp": {
+      "node": [
+       "redistribute",
+       "nhrp"
+      ],
+      "kind": "object",
+      "help": "",
+      "constraint": {},
+      "children": {
+       "metric": {
+        "node": [
+         "metric"
+        ],
+        "kind": "string",
+        "help": "",
+        "constraint": {}
+       },
+       "route_map": {
+        "node": [
+         "route-map"
+        ],
+        "kind": "string",
+        "help": "",
+        "constraint": {}
+       }
+      }
+     },
+     "redistribute_ospfv3": {
+      "node": [
+       "redistribute",
+       "ospfv3"
+      ],
+      "kind": "object",
+      "help": "Redistribute OSPFv3 routes into BGP",
+      "constraint": {},
+      "children": {
+       "metric": {
+        "node": [
+         "metric"
+        ],
+        "kind": "string",
+        "help": "Metric for redistributed routes",
+        "constraint": {}
+       },
+       "route_map": {
+        "node": [
+         "route-map"
+        ],
+        "kind": "string",
+        "help": "Specify route-map name to use",
+        "constraint": {
+         "patterns": [
+          "^(?:[-_a-zA-Z0-9][\\w\\-\\.\\+]*)$"
+         ],
+         "message": "Name of route-map can only contain alpha-numeric letters, hyphen and underscores"
+        }
+       }
+      }
+     },
+     "redistribute_ripng": {
+      "node": [
+       "redistribute",
+       "ripng"
+      ],
+      "kind": "object",
+      "help": "Redistribute RIPng routes into BGP",
+      "constraint": {},
+      "children": {
+       "metric": {
+        "node": [
+         "metric"
+        ],
+        "kind": "string",
+        "help": "Metric for redistributed routes",
+        "constraint": {}
+       },
+       "route_map": {
+        "node": [
+         "route-map"
+        ],
+        "kind": "string",
+        "help": "Specify route-map name to use",
+        "constraint": {
+         "patterns": [
+          "^(?:[-_a-zA-Z0-9][\\w\\-\\.\\+]*)$"
+         ],
+         "message": "Name of route-map can only contain alpha-numeric letters, hyphen and underscores"
+        }
+       }
+      }
+     },
+     "redistribute_static": {
+      "node": [
+       "redistribute",
+       "static"
+      ],
+      "kind": "object",
+      "help": "Redistribute static routes into BGP",
+      "constraint": {},
+      "children": {
+       "metric": {
+        "node": [
+         "metric"
+        ],
+        "kind": "string",
+        "help": "Metric for redistributed routes",
+        "constraint": {}
+       },
+       "route_map": {
+        "node": [
+         "route-map"
+        ],
+        "kind": "string",
+        "help": "Specify route-map name to use",
+        "constraint": {
+         "patterns": [
+          "^(?:[-_a-zA-Z0-9][\\w\\-\\.\\+]*)$"
+         ],
+         "message": "Name of route-map can only contain alpha-numeric letters, hyphen and underscores"
+        }
+       }
+      }
+     }
+    }
+   },
+   "listen_limit": {
+    "node": [
+     "listen",
+     "limit"
+    ],
+    "kind": "int",
+    "help": "Maximum number of dynamic neighbors that can be created",
+    "constraint": {
+     "ranges": [
+      [
+       1,
+       5000
+      ]
+     ]
+    }
+   },
+   "listen_range": {
+    "node": [
+     "listen",
+     "range"
+    ],
+    "kind": "map",
+    "help": "BGP dynamic neighbors listen range",
+    "constraint": {},
+    "key": {
+     "validators": [
+      {
+       "name": "ipv4-prefix"
+      },
+      {
+       "name": "ipv6-prefix"
+      }
+     ]
+    },
+    "children": {
+     "peer_group": {
+      "node": [
+       "peer-group"
+      ],
+      "kind": "string",
+      "required": true,
+      "help": "Peer group for this peer",
+      "constraint": {}
+     }
+    }
+   },
+   "parameters_allow_martian_nexthop": {
+    "node": [
+     "parameters",
+     "allow-martian-nexthop"
+    ],
+    "kind": "flag",
+    "help": "Allow Martian nexthops to be received in the NLRI from a peer",
+    "constraint": {}
+   },
+   "parameters_always_compare_med": {
+    "node": [
+     "parameters",
+     "always-compare-med"
+    ],
+    "kind": "flag",
+    "help": "Always compare MEDs from different neighbors",
+    "constraint": {}
+   },
+   "parameters_bestpath_as_path_confed": {
+    "node": [
+     "parameters",
+     "bestpath",
+     "as-path",
+     "confed"
+    ],
+    "kind": "flag",
+    "help": "Compare AS-path lengths including confederation sets and sequences",
+    "constraint": {}
+   },
+   "parameters_bestpath_as_path_ignore": {
+    "node": [
+     "parameters",
+     "bestpath",
+     "as-path",
+     "ignore"
+    ],
+    "kind": "flag",
+    "help": "Ignore AS-path length in selecting a route",
+    "constraint": {}
+   },
+   "parameters_bestpath_as_path_multipath_relax": {
+    "node": [
+     "parameters",
+     "bestpath",
+     "as-path",
+     "multipath-relax"
+    ],
+    "kind": "flag",
+    "help": "Allow load sharing across routes that have different AS paths (but same length)",
+    "constraint": {}
+   },
+   "parameters_bestpath_bandwidth": {
+    "node": [
+     "parameters",
+     "bestpath",
+     "bandwidth"
+    ],
+    "kind": "string",
+    "help": "Link Bandwidth attribute",
+    "constraint": {
+     "patterns": [
+      "^(?:(default-weight-for-missing|ignore|skip-missing))$"
+     ]
+    }
+   },
+   "parameters_bestpath_compare_routerid": {
+    "node": [
+     "parameters",
+     "bestpath",
+     "compare-routerid"
+    ],
+    "kind": "flag",
+    "help": "Compare the router-id for identical EBGP paths",
+    "constraint": {}
+   },
+   "parameters_bestpath_med": {
+    "node": [
+     "parameters",
+     "bestpath",
+     "med"
+    ],
+    "kind": "set",
+    "help": "MED attribute comparison parameters",
+    "constraint": {
+     "patterns": [
+      "^(?:(confed|missing-as-worst))$"
+     ]
+    }
+   },
+   "parameters_bestpath_peer_type_multipath_relax": {
+    "node": [
+     "parameters",
+     "bestpath",
+     "peer-type",
+     "multipath-relax"
+    ],
+    "kind": "flag",
+    "help": "Allow load sharing across routes learned from different peer types",
+    "constraint": {}
+   },
+   "parameters_cluster_id": {
+    "node": [
+     "parameters",
+     "cluster-id"
+    ],
+    "kind": "string",
+    "help": "Route-reflector cluster-id",
+    "constraint": {
+     "validators": [
+      {
+       "name": "ipv4-address"
+      }
+     ]
+    }
+   },
+   "parameters_conditional_advertisement_timer": {
+    "node": [
+     "parameters",
+     "conditional-advertisement",
+     "timer"
+    ],
+    "kind": "int",
+    "help": "Set period to rescan BGP table to check if condition is met",
+    "default": "60",
+    "constraint": {
+     "ranges": [
+      [
+       5,
+       240
+      ]
+     ]
+    }
+   },
+   "parameters_confederation_identifier": {
+    "node": [
+     "parameters",
+     "confederation",
+     "identifier"
+    ],
+    "kind": "int",
+    "help": "Confederation AS identifier",
+    "constraint": {
+     "ranges": [
+      [
+       1,
+       4294967294
+      ]
+     ]
+    }
+   },
+   "parameters_confederation_peers": {
+    "node": [
+     "parameters",
+     "confederation",
+     "peers"
+    ],
+    "kind": "set",
+    "help": "Peer ASs in the BGP confederation",
+    "constraint": {
+     "ranges": [
+      [
+       1,
+       4294967294
+      ]
+     ]
+    }
+   },
+   "parameters_dampening_half_life": {
+    "node": [
+     "parameters",
+     "dampening",
+     "half-life"
+    ],
+    "kind": "int",
+    "help": "Half-life time for dampening",
+    "constraint": {
+     "ranges": [
+      [
+       1,
+       45
+      ]
+     ]
+    }
+   },
+   "parameters_dampening_max_suppress_time": {
+    "node": [
+     "parameters",
+     "dampening",
+     "max-suppress-time"
+    ],
+    "kind": "int",
+    "help": "Maximum duration to suppress a stable route",
+    "constraint": {
+     "ranges": [
+      [
+       1,
+       255
+      ]
+     ]
+    }
+   },
+   "parameters_dampening_re_use": {
+    "node": [
+     "parameters",
+     "dampening",
+     "re-use"
+    ],
+    "kind": "int",
+    "help": "Threshold to start reusing a route",
+    "constraint": {
+     "ranges": [
+      [
+       1,
+       20000
+      ]
+     ]
+    }
+   },
+   "parameters_dampening_start_suppress_time": {
+    "node": [
+     "parameters",
+     "dampening",
+     "start-suppress-time"
+    ],
+    "kind": "int",
+    "help": "When to start suppressing a route",
+    "constraint": {
+     "ranges": [
+      [
+       1,
+       20000
+      ]
+     ]
+    }
+   },
+   "parameters_default_local_pref": {
+    "node": [
+     "parameters",
+     "default",
+     "local-pref"
+    ],
+    "kind": "int",
+    "help": "Default local preference",
+    "constraint": {
+     "ranges": [
+      [
+       0,
+       4294967295
+      ]
+     ]
+    }
+   },
+   "parameters_deterministic_med": {
+    "node": [
+     "parameters",
+     "deterministic-med"
+    ],
+    "kind": "flag",
+    "help": "Compare MEDs between different peers in the same AS",
+    "constraint": {}
+   },
+   "parameters_disable_ebgp_connected_route_check": {
+    "node": [
+     "parameters",
+     "disable-ebgp-connected-route-check"
+    ],
+    "kind": "flag",
+    "help": "Disable checking if nexthop is connected on eBGP session",
+    "constraint": {}
+   },
+   "parameters_distance_global_external": {
+    "node": [
+     "parameters",
+     "distance",
+     "global",
+     "external"
+    ],
+    "kind": "int",
+    "help": "Administrative distance for external BGP routes",
+    "constraint": {
+     "ranges": [
+      [
+       1,
+       255
+      ]
+     ]
+    }
+   },
+   "parameters_distance_global_internal": {
+    "node": [
+     "parameters",
+     "distance",
+     "global",
+     "internal"
+    ],
+    "kind": "int",
+    "help": "Administrative distance for internal BGP routes",
+    "constraint": {
+     "ranges": [
+      [
+       1,
+       255
+      ]
+     ]
+    }
+   },
+   "parameters_distance_global_local": {
+    "node": [
+     "parameters",
+     "distance",
+     "global",
+     "local"
+    ],
+    "kind": "int",
+    "help": "Administrative distance for local BGP routes",
+    "constraint": {
+     "ranges": [
+      [
+       1,
+       255
+      ]
+     ]
+    }
+   },
+   "parameters_distance_prefix": {
+    "node": [
+     "parameters",
+     "distance",
+     "prefix"
+    ],
+    "kind": "map",
+    "help": "Administrative distance for a specific BGP prefix",
+    "constraint": {},
+    "key": {
+     "validators": [
+      {
+       "name": "ipv4-prefix"
+      }
+     ]
+    },
+    "children": {
+     "distance": {
+      "node": [
+       "distance"
+      ],
+      "kind": "int",
+      "required": true,
+      "help": "Administrative distance for prefix",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         255
+        ]
+       ]
+      }
+     }
+    }
+   },
+   "parameters_ebgp_requires_policy": {
+    "node": [
+     "parameters",
+     "ebgp-requires-policy"
+    ],
+    "kind": "flag",
+    "help": "Require in and out policy for eBGP peers (RFC8212)",
+    "constraint": {}
+   },
+   "parameters_fast_convergence": {
+    "node": [
+     "parameters",
+     "fast-convergence"
+    ],
+    "kind": "flag",
+    "help": "Teardown sessions immediately whenever peer becomes unreachable",
+    "constraint": {}
+   },
+   "parameters_graceful_restart_stalepath_time": {
+    "node": [
+     "parameters",
+     "graceful-restart",
+     "stalepath-time"
+    ],
+    "kind": "int",
+    "help": "Maximum time to hold onto restarting neighbors stale paths",
+    "constraint": {
+     "ranges": [
+      [
+       1,
+       3600
+      ]
+     ]
+    }
+   },
+   "parameters_graceful_shutdown": {
+    "node": [
+     "parameters",
+     "graceful-shutdown"
+    ],
+    "kind": "flag",
+    "help": "Graceful shutdown",
+    "constraint": {}
+   },
+   "parameters_labeled_unicast": {
+    "node": [
+     "parameters",
+     "labeled-unicast"
+    ],
+    "kind": "string",
+    "help": "BGP Labeled-unicast options",
+    "constraint": {
+     "patterns": [
+      "^(?:(explicit-null|ipv4-explicit-null|ipv6-explicit-null))$"
+     ]
+    }
+   },
+   "parameters_log_neighbor_changes": {
+    "node": [
+     "parameters",
+     "log-neighbor-changes"
+    ],
+    "kind": "flag",
+    "help": "Log neighbor up/down changes and reset reason",
+    "constraint": {}
+   },
+   "parameters_minimum_holdtime": {
+    "node": [
+     "parameters",
+     "minimum-holdtime"
+    ],
+    "kind": "int",
+    "help": "BGP minimum holdtime",
+    "constraint": {
+     "ranges": [
+      [
+       1,
+       65535
+      ]
+     ]
+    }
+   },
+   "parameters_network_import_check": {
+    "node": [
+     "parameters",
+     "network-import-check"
+    ],
+    "kind": "flag",
+    "help": "Enable IGP route check for network statements",
+    "constraint": {}
+   },
+   "parameters_no_client_to_client_reflection": {
+    "node": [
+     "parameters",
+     "no-client-to-client-reflection"
+    ],
+    "kind": "flag",
+    "help": "Disable client to client route reflection",
+    "constraint": {}
+   },
+   "parameters_no_fast_external_failover": {
+    "node": [
+     "parameters",
+     "no-fast-external-failover"
+    ],
+    "kind": "flag",
+    "help": "Disable immediate session reset on peer link down event",
+    "constraint": {}
+   },
+   "parameters_no_hard_administrative_reset": {
+    "node": [
+     "parameters",
+     "no-hard-administrative-reset"
+    ],
+    "kind": "flag",
+    "help": "Do not send hard reset CEASE Notification for 'Administrative Reset'",
+    "constraint": {}
+   },
+   "parameters_no_ipv6_auto_ra": {
+    "node": [
+     "parameters",
+     "no-ipv6-auto-ra"
+    ],
+    "kind": "flag",
+    "help": "",
+    "constraint": {}
+   },
+   "parameters_no_suppress_duplicates": {
+    "node": [
+     "parameters",
+     "no-suppress-duplicates"
+    ],
+    "kind": "flag",
+    "help": "Disable suppress duplicate updates if the route actually not changed",
+    "constraint": {}
+   },
+   "parameters_reject_as_sets": {
+    "node": [
+     "parameters",
+     "reject-as-sets"
+    ],
+    "kind": "flag",
+    "help": "Reject routes with AS_SET or AS_CONFED_SET flag",
+    "constraint": {}
+   },
+   "parameters_route_reflector_allow_outbound_policy": {
+    "node": [
+     "parameters",
+     "route-reflector-allow-outbound-policy"
+    ],
+    "kind": "flag",
+    "help": "Route reflector client allow policy outbound",
+    "constraint": {}
+   },
+   "parameters_router_id": {
+    "node": [
+     "parameters",
+     "router-id"
+    ],
+    "kind": "string",
+    "help": "Override default router identifier",
+    "constraint": {
+     "validators": [
+      {
+       "name": "ipv4-address"
+      }
+     ]
+    }
+   },
+   "parameters_shutdown": {
+    "node": [
+     "parameters",
+     "shutdown"
+    ],
+    "kind": "flag",
+    "help": "Administrative shutdown of the BGP instance",
+    "constraint": {}
+   },
+   "parameters_suppress_fib_pending": {
+    "node": [
+     "parameters",
+     "suppress-fib-pending"
+    ],
+    "kind": "flag",
+    "help": "Advertise only routes that are programmed in kernel to peers",
+    "constraint": {}
+   },
+   "parameters_tcp_keepalive_idle": {
+    "node": [
+     "parameters",
+     "tcp-keepalive",
+     "idle"
+    ],
+    "kind": "int",
+    "help": "TCP keepalive idle time",
+    "constraint": {
+     "ranges": [
+      [
+       1,
+       65535
+      ]
+     ]
+    }
+   },
+   "parameters_tcp_keepalive_interval": {
+    "node": [
+     "parameters",
+     "tcp-keepalive",
+     "interval"
+    ],
+    "kind": "int",
+    "help": "TCP keepalive interval",
+    "constraint": {
+     "ranges": [
+      [
+       1,
+       65535
+      ]
+     ]
+    }
+   },
+   "parameters_tcp_keepalive_probes": {
+    "node": [
+     "parameters",
+     "tcp-keepalive",
+     "probes"
+    ],
+    "kind": "int",
+    "help": "TCP keepalive maximum probes",
+    "constraint": {
+     "ranges": [
+      [
+       1,
+       30
+      ]
+     ]
+    }
+   },
+   "peer_group": {
+    "node": [
+     "peer-group"
+    ],
+    "kind": "map",
+    "help": "Name of peer-group",
+    "constraint": {},
+    "key": {
+     "patterns": [
+      "^(?:[-_a-zA-Z0-9]+)$"
+     ]
+    },
+    "children": {
+     "bfd": {
+      "node": [
+       "bfd"
+      ],
+      "kind": "object",
+      "help": "Enable Bidirectional Forwarding Detection (BFD) support",
+      "constraint": {},
+      "children": {
+       "check_control_plane_failure": {
+        "node": [
+         "check-control-plane-failure"
+        ],
+        "kind": "flag",
+        "help": "Allow to write CBIT independence in BFD outgoing packets and read both C-BIT value of BFD and lookup BGP peer status",
+        "constraint": {}
+       },
+       "profile": {
+        "node": [
+         "profile"
+        ],
+        "kind": "string",
+        "help": "Use settings from BFD profile",
+        "constraint": {}
+       }
+      }
+     },
+     "capability_dynamic": {
+      "node": [
+       "capability",
+       "dynamic"
+      ],
+      "kind": "flag",
+      "help": "Advertise dynamic capability to this neighbor",
+      "constraint": {}
+     },
+     "capability_extended_nexthop": {
+      "node": [
+       "capability",
+       "extended-nexthop"
+      ],
+      "kind": "flag",
+      "help": "Advertise extended-nexthop capability to this neighbor",
+      "constraint": {}
+     },
+     "capability_software_version": {
+      "node": [
+       "capability",
+       "software-version"
+      ],
+      "kind": "flag",
+      "help": "Advertise Software Version capability to the peer",
+      "constraint": {}
+     },
+     "description": {
+      "node": [
+       "description"
+      ],
+      "kind": "string",
+      "help": "Description",
+      "constraint": {
+       "patterns": [
+        "^(?:.{0,255})$"
+       ],
+       "message": "Description too long (limit 255 characters)"
+      }
+     },
+     "disable_capability_negotiation": {
+      "node": [
+       "disable-capability-negotiation"
+      ],
+      "kind": "flag",
+      "help": "Disable capability negotiation with this neighbor",
+      "constraint": {}
+     },
+     "disable_connected_check": {
+      "node": [
+       "disable-connected-check"
+      ],
+      "kind": "flag",
+      "help": "Allow peerings between eBGP peer using loopback/dummy address",
+      "constraint": {}
+     },
+     "ebgp_multihop": {
+      "node": [
+       "ebgp-multihop"
+      ],
+      "kind": "int",
+      "help": "Allow this EBGP neighbor to not be on a directly connected network",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         255
+        ]
+       ]
+      }
+     },
+     "graceful_restart": {
+      "node": [
+       "graceful-restart"
+      ],
+      "kind": "string",
+      "help": "BGP graceful restart functionality",
+      "constraint": {
+       "patterns": [
+        "^(?:(enable|disable|restart-helper))$"
+       ]
+      }
+     },
+     "ipv4_unicast": {
+      "node": [
+       "address-family",
+       "ipv4-unicast"
+      ],
+      "kind": "object",
+      "help": "IPv4 BGP neighbor parameters",
+      "constraint": {},
+      "children": {
+       "addpath_tx_all": {
+        "node": [
+         "addpath-tx-all"
+        ],
+        "kind": "flag",
+        "help": "Use addpath to advertise all paths to a neighbor",
+        "constraint": {}
+       },
+       "addpath_tx_per_as": {
+        "node": [
+         "addpath-tx-per-as"
+        ],
+        "kind": "flag",
+        "help": "Use addpath to advertise the bestpath per each neighboring AS",
+        "constraint": {}
+       },
+       "allowas_in": {
+        "node": [
+         "allowas-in"
+        ],
+        "kind": "object",
+        "help": "Accept route that contains the local-as in the as-path",
+        "constraint": {},
+        "children": {
+         "number": {
+          "node": [
+           "number"
+          ],
+          "kind": "int",
+          "help": "Number of occurrences of AS number",
+          "constraint": {
+           "ranges": [
+            [
+             1,
+             10
+            ]
+           ]
+          }
+         }
+        }
+       },
+       "as_override": {
+        "node": [
+         "as-override"
+        ],
+        "kind": "flag",
+        "help": "Override ASN in outbound updates to configured neighbor local-as",
+        "constraint": {}
+       },
+       "attribute_unchanged": {
+        "node": [
+         "attribute-unchanged"
+        ],
+        "kind": "object",
+        "help": "BGP attributes are sent unchanged",
+        "constraint": {},
+        "children": {
+         "as_path": {
+          "node": [
+           "as-path"
+          ],
+          "kind": "flag",
+          "help": "Send AS path unchanged",
+          "constraint": {}
+         },
+         "med": {
+          "node": [
+           "med"
+          ],
+          "kind": "flag",
+          "help": "Send multi-exit discriminator unchanged",
+          "constraint": {}
+         },
+         "next_hop": {
+          "node": [
+           "next-hop"
+          ],
+          "kind": "flag",
+          "help": "Send nexthop unchanged",
+          "constraint": {}
+         }
+        }
+       },
+       "capability_orf_prefix_list_receive": {
+        "node": [
+         "capability",
+         "orf",
+         "prefix-list",
+         "receive"
+        ],
+        "kind": "flag",
+        "help": "Capability to receive the ORF",
+        "constraint": {}
+       },
+       "capability_orf_prefix_list_send": {
+        "node": [
+         "capability",
+         "orf",
+         "prefix-list",
+         "send"
+        ],
+        "kind": "flag",
+        "help": "Capability to send the ORF",
+        "constraint": {}
+       },
+       "conditionally_advertise_advertise_map": {
+        "node": [
+         "conditionally-advertise",
+         "advertise-map"
+        ],
+        "kind": "string",
+        "help": "Route-map to conditionally advertise routes",
+        "constraint": {
+         "patterns": [
+          "^(?:[-_a-zA-Z0-9][\\w\\-\\.\\+]*)$"
+         ],
+         "message": "Name of route-map can only contain alpha-numeric letters, hyphen and underscores"
+        }
+       },
+       "conditionally_advertise_exist_map": {
+        "node": [
+         "conditionally-advertise",
+         "exist-map"
+        ],
+        "kind": "string",
+        "help": "Advertise routes only if prefixes in exist-map are installed in BGP table",
+        "constraint": {
+         "patterns": [
+          "^(?:[-_a-zA-Z0-9][\\w\\-\\.\\+]*)$"
+         ],
+         "message": "Name of route-map can only contain alpha-numeric letters, hyphen and underscores"
+        }
+       },
+       "conditionally_advertise_non_exist_map": {
+        "node": [
+         "conditionally-advertise",
+         "non-exist-map"
+        ],
+        "kind": "string",
+        "help": "Advertise routes only if prefixes in non-exist-map are not installed in BGP table",
+        "constraint": {
+         "patterns": [
+          "^(?:[-_a-zA-Z0-9][\\w\\-\\.\\+]*)$"
+         ],
+         "message": "Name of route-map can only contain alpha-numeric letters, hyphen and underscores"
+        }
+       },
+       "default_originate": {
+        "node": [
+         "default-originate"
+        ],
+        "kind": "object",
+        "help": "Originate default route to this peer",
+        "constraint": {},
+        "children": {
+         "route_map": {
+          "node": [
+           "route-map"
+          ],
+          "kind": "string",
+          "help": "Specify route-map name to use",
+          "constraint": {
+           "patterns": [
+            "^(?:[-_a-zA-Z0-9][\\w\\-\\.\\+]*)$"
+           ],
+           "message": "Name of route-map can only contain alpha-numeric letters, hyphen and underscores"
+          }
+         }
+        }
+       },
+       "disable_send_community_extended": {
+        "node": [
+         "disable-send-community",
+         "extended"
+        ],
+        "kind": "flag",
+        "help": "Disable sending extended community attributes to this peer",
+        "constraint": {}
+       },
+       "disable_send_community_standard": {
+        "node": [
+         "disable-send-community",
+         "standard"
+        ],
+        "kind": "flag",
+        "help": "Disable sending standard community attributes to this peer",
+        "constraint": {}
+       },
+       "distribute_list_export": {
+        "node": [
+         "distribute-list",
+         "export"
+        ],
+        "kind": "int",
+        "help": "Access-list to filter outgoing route updates to this peer-group",
+        "constraint": {
+         "ranges": [
+          [
+           1,
+           65535
+          ]
+         ]
+        }
+       },
+       "distribute_list_import": {
+        "node": [
+         "distribute-list",
+         "import"
+        ],
+        "kind": "int",
+        "help": "Access-list to filter incoming route updates from this peer-group",
+        "constraint": {
+         "ranges": [
+          [
+           1,
+           65535
+          ]
+         ]
+        }
+       },
+       "filter_list_export": {
+        "node": [
+         "filter-list",
+         "export"
+        ],
+        "kind": "string",
+        "help": "As-path-list to filter outgoing route updates to this peer",
+        "constraint": {}
+       },
+       "filter_list_import": {
+        "node": [
+         "filter-list",
+         "import"
+        ],
+        "kind": "string",
+        "help": "As-path-list to filter incoming route updates from this peer",
+        "constraint": {}
+       },
+       "maximum_prefix": {
+        "node": [
+         "maximum-prefix"
+        ],
+        "kind": "int",
+        "help": "Maximum number of prefixes to accept from this peer",
+        "constraint": {
+         "ranges": [
+          [
+           1,
+           4294967295
+          ]
+         ]
+        }
+       },
+       "maximum_prefix_out": {
+        "node": [
+         "maximum-prefix-out"
+        ],
+        "kind": "int",
+        "help": "Maximum number of prefixes to be sent to this peer",
+        "constraint": {
+         "ranges": [
+          [
+           1,
+           4294967295
+          ]
+         ]
+        }
+       },
+       "nexthop_self": {
+        "node": [
+         "nexthop-self"
+        ],
+        "kind": "object",
+        "help": "Disable the next hop calculation for this peer",
+        "constraint": {},
+        "children": {
+         "force": {
+          "node": [
+           "force"
+          ],
+          "kind": "flag",
+          "help": "Set the next hop to self for reflected routes",
+          "constraint": {}
+         }
+        }
+       },
+       "prefix_list_export": {
+        "node": [
+         "prefix-list",
+         "export"
+        ],
+        "kind": "string",
+        "help": "IPv4-Prefix-list to filter outgoing route updates to this peer",
+        "constraint": {
+         "patterns": [
+          "^(?:[-_a-zA-Z0-9]+)$"
+         ],
+         "message": "Name of prefix-list can only contain alpha-numeric letters, hyphen and underscores"
+        }
+       },
+       "prefix_list_import": {
+        "node": [
+         "prefix-list",
+         "import"
+        ],
+        "kind": "string",
+        "help": "IPv4-Prefix-list to filter incoming route updates from this peer",
+        "constraint": {
+         "patterns": [
+          "^(?:[-_a-zA-Z0-9]+)$"
+         ],
+         "message": "Name of prefix-list can only contain alpha-numeric letters, hyphen and underscores"
+        }
+       },
+       "remove_private_as": {
+        "node": [
+         "remove-private-as"
+        ],
+        "kind": "object",
+        "help": "Remove private AS numbers from AS path in outbound route updates",
+        "constraint": {},
+        "children": {
+         "all": {
+          "node": [
+           "all"
+          ],
+          "kind": "flag",
+          "help": "Remove private AS numbers to all AS numbers in outbound route updates",
+          "constraint": {}
+         }
+        }
+       },
+       "route_map_export": {
+        "node": [
+         "route-map",
+         "export"
+        ],
+        "kind": "string",
+        "help": "Route-map to filter outgoing route updates",
+        "constraint": {
+         "patterns": [
+          "^(?:[-_a-zA-Z0-9][\\w\\-\\.\\+]*)$"
+         ],
+         "message": "Name of route-map can only contain alpha-numeric letters, hyphen and underscores"
+        }
+       },
+       "route_map_import": {
+        "node": [
+         "route-map",
+         "import"
+        ],
+        "kind": "string",
+        "help": "Route-map to filter incoming route updates",
+        "constraint": {
+         "patterns": [
+          "^(?:[-_a-zA-Z0-9][\\w\\-\\.\\+]*)$"
+         ],
+         "message": "Name of route-map can only contain alpha-numeric letters, hyphen and underscores"
+        }
+       },
+       "route_reflector_client": {
+        "node": [
+         "route-reflector-client"
+        ],
+        "kind": "flag",
+        "help": "Peer is a route reflector client",
+        "constraint": {}
+       },
+       "route_server_client": {
+        "node": [
+         "route-server-client"
+        ],
+        "kind": "flag",
+        "help": "Peer is a route server client",
+        "constraint": {}
+       },
+       "soft_reconfiguration_inbound": {
+        "node": [
+         "soft-reconfiguration",
+         "inbound"
+        ],
+        "kind": "flag",
+        "help": "Enable inbound soft reconfiguration",
+        "constraint": {}
+       },
+       "unsuppress_map": {
+        "node": [
+         "unsuppress-map"
+        ],
+        "kind": "string",
+        "help": "Route-map to selectively unsuppress suppressed routes",
+        "constraint": {
+         "patterns": [
+          "^(?:[-_a-zA-Z0-9][\\w\\-\\.\\+]*)$"
+         ],
+         "message": "Name of route-map can only contain alpha-numeric letters, hyphen and underscores"
+        }
+       },
+       "weight": {
+        "node": [
+         "weight"
+        ],
+        "kind": "int",
+        "help": "Default weight for routes from this peer",
+        "constraint": {
+         "ranges": [
+          [
+           1,
+           65535
+          ]
+         ]
+        }
+       }
+      }
+     },
+     "ipv6_unicast": {
+      "node": [
+       "address-family",
+       "ipv6-unicast"
+      ],
+      "kind": "object",
+      "help": "IPv6 BGP neighbor parameters",
+      "constraint": {},
+      "children": {
+       "addpath_tx_all": {
+        "node": [
+         "addpath-tx-all"
+        ],
+        "kind": "flag",
+        "help": "Use addpath to advertise all paths to a neighbor",
+        "constraint": {}
+       },
+       "addpath_tx_per_as": {
+        "node": [
+         "addpath-tx-per-as"
+        ],
+        "kind": "flag",
+        "help": "Use addpath to advertise the bestpath per each neighboring AS",
+        "constraint": {}
+       },
+       "allowas_in": {
+        "node": [
+         "allowas-in"
+        ],
+        "kind": "object",
+        "help": "Accept route that contains the local-as in the as-path",
+        "constraint": {},
+        "children": {
+         "number": {
+          "node": [
+           "number"
+          ],
+          "kind": "int",
+          "help": "Number of occurrences of AS number",
+          "constraint": {
+           "ranges": [
+            [
+             1,
+             10
+            ]
+           ]
+          }
+         }
+        }
+       },
+       "as_override": {
+        "node": [
+         "as-override"
+        ],
+        "kind": "flag",
+        "help": "Override ASN in outbound updates to configured neighbor local-as",
+        "constraint": {}
+       },
+       "attribute_unchanged": {
+        "node": [
+         "attribute-unchanged"
+        ],
+        "kind": "object",
+        "help": "BGP attributes are sent unchanged",
+        "constraint": {},
+        "children": {
+         "as_path": {
+          "node": [
+           "as-path"
+          ],
+          "kind": "flag",
+          "help": "Send AS path unchanged",
+          "constraint": {}
+         },
+         "med": {
+          "node": [
+           "med"
+          ],
+          "kind": "flag",
+          "help": "Send multi-exit discriminator unchanged",
+          "constraint": {}
+         },
+         "next_hop": {
+          "node": [
+           "next-hop"
+          ],
+          "kind": "flag",
+          "help": "Send nexthop unchanged",
+          "constraint": {}
+         }
+        }
+       },
+       "capability_orf_prefix_list_receive": {
+        "node": [
+         "capability",
+         "orf",
+         "prefix-list",
+         "receive"
+        ],
+        "kind": "flag",
+        "help": "Capability to receive the ORF",
+        "constraint": {}
+       },
+       "capability_orf_prefix_list_send": {
+        "node": [
+         "capability",
+         "orf",
+         "prefix-list",
+         "send"
+        ],
+        "kind": "flag",
+        "help": "Capability to send the ORF",
+        "constraint": {}
+       },
+       "conditionally_advertise_advertise_map": {
+        "node": [
+         "conditionally-advertise",
+         "advertise-map"
+        ],
+        "kind": "string",
+        "help": "Route-map to conditionally advertise routes",
+        "constraint": {
+         "patterns": [
+          "^(?:[-_a-zA-Z0-9][\\w\\-\\.\\+]*)$"
+         ],
+         "message": "Name of route-map can only contain alpha-numeric letters, hyphen and underscores"
+        }
+       },
+       "conditionally_advertise_exist_map": {
+        "node": [
+         "conditionally-advertise",
+         "exist-map"
+        ],
+        "kind": "string",
+        "help": "Advertise routes only if prefixes in exist-map are installed in BGP table",
+        "constraint": {
+         "patterns": [
+          "^(?:[-_a-zA-Z0-9][\\w\\-\\.\\+]*)$"
+         ],
+         "message": "Name of route-map can only contain alpha-numeric letters, hyphen and underscores"
+        }
+       },
+       "conditionally_advertise_non_exist_map": {
+        "node": [
+         "conditionally-advertise",
+         "non-exist-map"
+        ],
+        "kind": "string",
+        "help": "Advertise routes only if prefixes in non-exist-map are not installed in BGP table",
+        "constraint": {
+         "patterns": [
+          "^(?:[-_a-zA-Z0-9][\\w\\-\\.\\+]*)$"
+         ],
+         "message": "Name of route-map can only contain alpha-numeric letters, hyphen and underscores"
+        }
+       },
+       "default_originate": {
+        "node": [
+         "default-originate"
+        ],
+        "kind": "object",
+        "help": "Originate default route to this peer",
+        "constraint": {},
+        "children": {
+         "route_map": {
+          "node": [
+           "route-map"
+          ],
+          "kind": "string",
+          "help": "Specify route-map name to use",
+          "constraint": {
+           "patterns": [
+            "^(?:[-_a-zA-Z0-9][\\w\\-\\.\\+]*)$"
+           ],
+           "message": "Name of route-map can only contain alpha-numeric letters, hyphen and underscores"
+          }
+         }
+        }
+       },
+       "disable_send_community_extended": {
+        "node": [
+         "disable-send-community",
+         "extended"
+        ],
+        "kind": "flag",
+        "help": "Disable sending extended community attributes to this peer",
+        "constraint": {}
+       },
+       "disable_send_community_standard": {
+        "node": [
+         "disable-send-community",
+         "standard"
+        ],
+        "kind": "flag",
+        "help": "Disable sending standard community attributes to this peer",
+        "constraint": {}
+       },
+       "distribute_list_export": {
+        "node": [
+         "distribute-list",
+         "export"
+        ],
+        "kind": "int",
+        "help": "Access-list to filter outgoing route updates to this peer-group",
+        "constraint": {
+         "ranges": [
+          [
+           1,
+           65535
+          ]
+         ]
+        }
+       },
+       "distribute_list_import": {
+        "node": [
+         "distribute-list",
+         "import"
+        ],
+        "kind": "int",
+        "help": "Access-list to filter incoming route updates from this peer-group",
+        "constraint": {
+         "ranges": [
+          [
+           1,
+           65535
+          ]
+         ]
+        }
+       },
+       "filter_list_export": {
+        "node": [
+         "filter-list",
+         "export"
+        ],
+        "kind": "string",
+        "help": "As-path-list to filter outgoing route updates to this peer",
+        "constraint": {}
+       },
+       "filter_list_import": {
+        "node": [
+         "filter-list",
+         "import"
+        ],
+        "kind": "string",
+        "help": "As-path-list to filter incoming route updates from this peer",
+        "constraint": {}
+       },
+       "maximum_prefix": {
+        "node": [
+         "maximum-prefix"
+        ],
+        "kind": "int",
+        "help": "Maximum number of prefixes to accept from this peer",
+        "constraint": {
+         "ranges": [
+          [
+           1,
+           4294967295
+          ]
+         ]
+        }
+       },
+       "maximum_prefix_out": {
+        "node": [
+         "maximum-prefix-out"
+        ],
+        "kind": "int",
+        "help": "Maximum number of prefixes to be sent to this peer",
+        "constraint": {
+         "ranges": [
+          [
+           1,
+           4294967295
+          ]
+         ]
+        }
+       },
+       "nexthop_local_unchanged": {
+        "node": [
+         "nexthop-local",
+         "unchanged"
+        ],
+        "kind": "flag",
+        "help": "Leave link-local nexthop unchanged for this peer",
+        "constraint": {}
+       },
+       "nexthop_self": {
+        "node": [
+         "nexthop-self"
+        ],
+        "kind": "object",
+        "help": "Disable the next hop calculation for this peer",
+        "constraint": {},
+        "children": {
+         "force": {
+          "node": [
+           "force"
+          ],
+          "kind": "flag",
+          "help": "Set the next hop to self for reflected routes",
+          "constraint": {}
+         }
+        }
+       },
+       "prefix_list_export": {
+        "node": [
+         "prefix-list",
+         "export"
+        ],
+        "kind": "string",
+        "help": "Prefix-list to filter outgoing route updates to this peer",
+        "constraint": {
+         "patterns": [
+          "^(?:[-_a-zA-Z0-9]+)$"
+         ],
+         "message": "Name of prefix-list6 can only contain alpha-numeric letters, hyphen and underscores"
+        }
+       },
+       "prefix_list_import": {
+        "node": [
+         "prefix-list",
+         "import"
+        ],
+        "kind": "string",
+        "help": "Prefix-list to filter incoming route updates from this peer",
+        "constraint": {
+         "patterns": [
+          "^(?:[-_a-zA-Z0-9]+)$"
+         ],
+         "message": "Name of prefix-list6 can only contain alpha-numeric letters, hyphen and underscores"
+        }
+       },
+       "remove_private_as": {
+        "node": [
+         "remove-private-as"
+        ],
+        "kind": "object",
+        "help": "Remove private AS numbers from AS path in outbound route updates",
+        "constraint": {},
+        "children": {
+         "all": {
+          "node": [
+           "all"
+          ],
+          "kind": "flag",
+          "help": "Remove private AS numbers to all AS numbers in outbound route updates",
+          "constraint": {}
+         }
+        }
+       },
+       "route_map_export": {
+        "node": [
+         "route-map",
+         "export"
+        ],
+        "kind": "string",
+        "help": "Route-map to filter outgoing route updates",
+        "constraint": {
+         "patterns": [
+          "^(?:[-_a-zA-Z0-9][\\w\\-\\.\\+]*)$"
+         ],
+         "message": "Name of route-map can only contain alpha-numeric letters, hyphen and underscores"
+        }
+       },
+       "route_map_import": {
+        "node": [
+         "route-map",
+         "import"
+        ],
+        "kind": "string",
+        "help": "Route-map to filter incoming route updates",
+        "constraint": {
+         "patterns": [
+          "^(?:[-_a-zA-Z0-9][\\w\\-\\.\\+]*)$"
+         ],
+         "message": "Name of route-map can only contain alpha-numeric letters, hyphen and underscores"
+        }
+       },
+       "route_reflector_client": {
+        "node": [
+         "route-reflector-client"
+        ],
+        "kind": "flag",
+        "help": "Peer is a route reflector client",
+        "constraint": {}
+       },
+       "route_server_client": {
+        "node": [
+         "route-server-client"
+        ],
+        "kind": "flag",
+        "help": "Peer is a route server client",
+        "constraint": {}
+       },
+       "soft_reconfiguration_inbound": {
+        "node": [
+         "soft-reconfiguration",
+         "inbound"
+        ],
+        "kind": "flag",
+        "help": "Enable inbound soft reconfiguration",
+        "constraint": {}
+       },
+       "unsuppress_map": {
+        "node": [
+         "unsuppress-map"
+        ],
+        "kind": "string",
+        "help": "Route-map to selectively unsuppress suppressed routes",
+        "constraint": {
+         "patterns": [
+          "^(?:[-_a-zA-Z0-9][\\w\\-\\.\\+]*)$"
+         ],
+         "message": "Name of route-map can only contain alpha-numeric letters, hyphen and underscores"
+        }
+       },
+       "weight": {
+        "node": [
+         "weight"
+        ],
+        "kind": "int",
+        "help": "Default weight for routes from this peer",
+        "constraint": {
+         "ranges": [
+          [
+           1,
+           65535
+          ]
+         ]
+        }
+       }
+      }
+     },
+     "local_as": {
+      "node": [
+       "local-as"
+      ],
+      "kind": "map",
+      "help": "Specify alternate ASN for this BGP process",
+      "constraint": {},
+      "key": {
+       "ranges": [
+        [
+         1,
+         4294967294
+        ]
+       ]
+      },
+      "children": {
+       "no_prepend": {
+        "node": [
+         "no-prepend"
+        ],
+        "kind": "object",
+        "help": "Disable prepending local-as from/to updates for eBGP peers",
+        "constraint": {},
+        "children": {
+         "replace_as": {
+          "node": [
+           "replace-as"
+          ],
+          "kind": "flag",
+          "help": "Prepend only local-as from/to updates for eBGP peers",
+          "constraint": {}
+         }
+        }
+       }
+      }
+     },
+     "local_role": {
+      "node": [
+       "local-role"
+      ],
+      "kind": "map",
+      "help": "Local role for BGP neighbor (RFC9234)",
+      "constraint": {},
+      "key": {
+       "patterns": [
+        "^(?:(provider|rs-server|rs-client|customer|peer))$"
+       ],
+       "message": "BGP local-role must be one of the following: customer, peer, provider, rs-client or rs-server"
+      },
+      "children": {
+       "strict": {
+        "node": [
+         "strict"
+        ],
+        "kind": "flag",
+        "help": "Neighbor must send this exact capability, otherwise a role missmatch notification will be sent",
+        "constraint": {}
+       }
+      }
+     },
+     "override_capability": {
+      "node": [
+       "override-capability"
+      ],
+      "kind": "flag",
+      "help": "Ignore capability negotiation with specified neighbor",
+      "constraint": {}
+     },
+     "passive": {
+      "node": [
+       "passive"
+      ],
+      "kind": "flag",
+      "help": "Do not initiate a session with this neighbor",
+      "constraint": {}
+     },
+     "password": {
+      "node": [
+       "password"
+      ],
+      "kind": "string",
+      "sensitive": true,
+      "help": "BGP MD5 password",
+      "constraint": {}
+     },
+     "path_attribute_discard": {
+      "node": [
+       "path-attribute",
+       "discard"
+      ],
+      "kind": "set",
+      "help": "Drop specified attributes from incoming UPDATE messages",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         255
+        ]
+       ]
+      }
+     },
+     "path_attribute_treat_as_withdraw": {
+      "node": [
+       "path-attribute",
+       "treat-as-withdraw"
+      ],
+      "kind": "int",
+      "help": "Treat-as-withdraw any incoming BGP UPDATE messages that contain the specified attribute",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         255
+        ]
+       ]
+      }
+     },
+     "port": {
+      "node": [
+       "port"
+      ],
+      "kind": "int",
+      "help": "Port number used by connection",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         65535
+        ]
+       ],
+       "message": "Port number must be in range 1 to 65535"
+      }
+     },
+     "remote_as": {
+      "node": [
+       "remote-as"
+      ],
+      "kind": "string",
+      "help": "Neighbor BGP AS number",
+      "constraint": {
+       "patterns": [
+        "^(?:(external|internal))$"
+       ],
+       "ranges": [
+        [
+         1,
+         4294967294
+        ]
+       ],
+       "message": "Invalid AS number"
+      }
+     },
+     "shutdown": {
+      "node": [
+       "shutdown"
+      ],
+      "kind": "flag",
+      "help": "Administratively shutdown this neighbor",
+      "constraint": {}
+     },
+     "solo": {
+      "node": [
+       "solo"
+      ],
+      "kind": "flag",
+      "help": "",
+      "constraint": {}
+     },
+     "ttl_security_hops": {
+      "node": [
+       "ttl-security",
+       "hops"
+      ],
+      "kind": "int",
+      "help": "Number of the maximum number of hops to the BGP peer",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         254
+        ]
+       ]
+      }
+     },
+     "update_source": {
+      "node": [
+       "update-source"
+      ],
+      "kind": "string",
+      "help": "Source IP of routing updates",
+      "constraint": {}
+     }
+    }
+   },
+   "system_as": {
+    "node": [
+     "system-as"
+    ],
+    "kind": "int",
+    "required": true,
+    "help": "Autonomous System Number (ASN)",
+    "constraint": {
+     "ranges": [
+      [
+       1,
+       4294967294
+      ]
+     ]
+    }
+   },
+   "timers_holdtime": {
+    "node": [
+     "timers",
+     "holdtime"
+    ],
+    "kind": "int",
+    "help": "Hold timer",
+    "constraint": {
+     "ranges": [
+      [
+       0,
+       65535
+      ]
+     ]
+    }
+   },
+   "timers_keepalive": {
+    "node": [
+     "timers",
+     "keepalive"
+    ],
+    "kind": "int",
+    "help": "BGP keepalive interval for this neighbor",
+    "constraint": {
+     "ranges": [
+      [
+       1,
+       65535
+      ]
+     ]
+    }
+   }
+  },
+  "exclude": [
+   [
+    "neighbor"
+   ]
+  ]
+ },
+ {
+  "name": "vyos_bgp_neighbor",
+  "path": [
+   "protocols",
+   "bgp",
+   "neighbor",
+   "{address}"
+  ],
+  "help": "BGP neighbor",
+  "keys": [
+   {
+    "name": "address",
+    "help": "BGP neighbor",
+    "constraint": {}
+   }
+  ],
+  "attributes": {
+   "advertisement_interval": {
+    "node": [
+     "advertisement-interval"
+    ],
+    "kind": "int",
+    "help": "Minimum interval for sending routing updates",
+    "constraint": {
+     "ranges": [
+      [
+       0,
+       600
+      ]
+     ]
+    }
+   },
+   "bfd": {
+    "node": [
+     "bfd"
+    ],
+    "kind": "object",
+    "help": "Enable Bidirectional Forwarding Detection (BFD) support",
+    "constraint": {},
+    "children": {
+     "check_control_plane_failure": {
+      "node": [
+       "check-control-plane-failure"
+      ],
+      "kind": "flag",
+      "help": "Allow to write CBIT independence in BFD outgoing packets and read both C-BIT value of BFD and lookup BGP peer status",
+      "constraint": {}
+     },
+     "profile": {
+      "node": [
+       "profile"
+      ],
+      "kind": "string",
+      "help": "Use settings from BFD profile",
+      "constraint": {}
+     }
+    }
+   },
+   "capability_dynamic": {
+    "node": [
+     "capability",
+     "dynamic"
+    ],
+    "kind": "flag",
+    "help": "Advertise dynamic capability to this neighbor",
+    "constraint": {}
+   },
+   "capability_extended_nexthop": {
+    "node": [
+     "capability",
+     "extended-nexthop"
+    ],
+    "kind": "flag",
+    "help": "Advertise extended-nexthop capability to this neighbor",
+    "constraint": {}
+   },
+   "capability_software_version": {
+    "node": [
+     "capability",
+     "software-version"
+    ],
+    "kind": "flag",
+    "help": "Advertise Software Version capability to the peer",
+    "constraint": {}
+   },
+   "description": {
+    "node": [
+     "description"
+    ],
+    "kind": "string",
+    "help": "Description",
+    "constraint": {
+     "patterns": [
+      "^(?:.{0,255})$"
+     ],
+     "message": "Description too long (limit 255 characters)"
+    }
+   },
+   "disable_capability_negotiation": {
+    "node": [
+     "disable-capability-negotiation"
+    ],
+    "kind": "flag",
+    "help": "Disable capability negotiation with this neighbor",
+    "constraint": {}
+   },
+   "disable_connected_check": {
+    "node": [
+     "disable-connected-check"
+    ],
+    "kind": "flag",
+    "help": "Allow peerings between eBGP peer using loopback/dummy address",
+    "constraint": {}
+   },
+   "ebgp_multihop": {
+    "node": [
+     "ebgp-multihop"
+    ],
+    "kind": "int",
+    "help": "Allow this EBGP neighbor to not be on a directly connected network",
+    "constraint": {
+     "ranges": [
+      [
+       1,
+       255
+      ]
+     ]
+    }
+   },
+   "enforce_first_as": {
+    "node": [
+     "enforce-first-as"
+    ],
+    "kind": "flag",
+    "help": "Ensure the first AS in the AS path matches the peer AS",
+    "constraint": {}
+   },
+   "graceful_restart": {
+    "node": [
+     "graceful-restart"
+    ],
+    "kind": "string",
+    "help": "BGP graceful restart functionality",
+    "constraint": {
+     "patterns": [
+      "^(?:(enable|disable|restart-helper))$"
+     ]
+    }
+   },
+   "interface_peer_group": {
+    "node": [
+     "interface",
+     "peer-group"
+    ],
+    "kind": "string",
+    "help": "Peer group for this peer",
+    "constraint": {}
+   },
+   "interface_remote_as": {
+    "node": [
+     "interface",
+     "remote-as"
+    ],
+    "kind": "string",
+    "help": "Neighbor BGP AS number",
+    "constraint": {
+     "patterns": [
+      "^(?:(external|internal))$"
+     ],
+     "ranges": [
+      [
+       1,
+       4294967294
+      ]
+     ],
+     "message": "Invalid AS number"
+    }
+   },
+   "interface_source_interface": {
+    "node": [
+     "interface",
+     "source-interface"
+    ],
+    "kind": "string",
+    "help": "Interface used to establish connection",
+    "constraint": {}
+   },
+   "interface_v6only_peer_group": {
+    "node": [
+     "interface",
+     "v6only",
+     "peer-group"
+    ],
+    "kind": "string",
+    "help": "Peer group for this peer",
+    "constraint": {}
+   },
+   "interface_v6only_remote_as": {
+    "node": [
+     "interface",
+     "v6only",
+     "remote-as"
+    ],
+    "kind": "string",
+    "help": "Neighbor BGP AS number",
+    "constraint": {
+     "patterns": [
+      "^(?:(external|internal))$"
+     ],
+     "ranges": [
+      [
+       1,
+       4294967294
+      ]
+     ],
+     "message": "Invalid AS number"
+    }
+   },
+   "ipv4_unicast": {
+    "node": [
+     "address-family",
+     "ipv4-unicast"
+    ],
+    "kind": "object",
+    "help": "IPv4 BGP neighbor parameters",
+    "constraint": {},
+    "children": {
+     "addpath_tx_all": {
+      "node": [
+       "addpath-tx-all"
+      ],
+      "kind": "flag",
+      "help": "Use addpath to advertise all paths to a neighbor",
+      "constraint": {}
+     },
+     "addpath_tx_per_as": {
+      "node": [
+       "addpath-tx-per-as"
+      ],
+      "kind": "flag",
+      "help": "Use addpath to advertise the bestpath per each neighboring AS",
+      "constraint": {}
+     },
+     "allowas_in": {
+      "node": [
+       "allowas-in"
+      ],
+      "kind": "object",
+      "help": "Accept route that contains the local-as in the as-path",
+      "constraint": {},
+      "children": {
+       "number": {
+        "node": [
+         "number"
+        ],
+        "kind": "int",
+        "help": "Number of occurrences of AS number",
+        "constraint": {
+         "ranges": [
+          [
+           1,
+           10
+          ]
+         ]
+        }
+       }
+      }
+     },
+     "as_override": {
+      "node": [
+       "as-override"
+      ],
+      "kind": "flag",
+      "help": "Override ASN in outbound updates to configured neighbor local-as",
+      "constraint": {}
+     },
+     "attribute_unchanged": {
+      "node": [
+       "attribute-unchanged"
+      ],
+      "kind": "object",
+      "help": "BGP attributes are sent unchanged",
+      "constraint": {},
+      "children": {
+       "as_path": {
+        "node": [
+         "as-path"
+        ],
+        "kind": "flag",
+        "help": "Send AS path unchanged",
+        "constraint": {}
+       },
+       "med": {
+        "node": [
+         "med"
+        ],
+        "kind": "flag",
+        "help": "Send multi-exit discriminator unchanged",
+        "constraint": {}
+       },
+       "next_hop": {
+        "node": [
+         "next-hop"
+        ],
+        "kind": "flag",
+        "help": "Send nexthop unchanged",
+        "constraint": {}
+       }
+      }
+     },
+     "capability_orf_prefix_list_receive": {
+      "node": [
+       "capability",
+       "orf",
+       "prefix-list",
+       "receive"
+      ],
+      "kind": "flag",
+      "help": "Capability to receive the ORF",
+      "constraint": {}
+     },
+     "capability_orf_prefix_list_send": {
+      "node": [
+       "capability",
+       "orf",
+       "prefix-list",
+       "send"
+      ],
+      "kind": "flag",
+      "help": "Capability to send the ORF",
+      "constraint": {}
+     },
+     "conditionally_advertise_advertise_map": {
+      "node": [
+       "conditionally-advertise",
+       "advertise-map"
+      ],
+      "kind": "string",
+      "help": "Route-map to conditionally advertise routes",
+      "constraint": {
+       "patterns": [
+        "^(?:[-_a-zA-Z0-9][\\w\\-\\.\\+]*)$"
+       ],
+       "message": "Name of route-map can only contain alpha-numeric letters, hyphen and underscores"
+      }
+     },
+     "conditionally_advertise_exist_map": {
+      "node": [
+       "conditionally-advertise",
+       "exist-map"
+      ],
+      "kind": "string",
+      "help": "Advertise routes only if prefixes in exist-map are installed in BGP table",
+      "constraint": {
+       "patterns": [
+        "^(?:[-_a-zA-Z0-9][\\w\\-\\.\\+]*)$"
+       ],
+       "message": "Name of route-map can only contain alpha-numeric letters, hyphen and underscores"
+      }
+     },
+     "conditionally_advertise_non_exist_map": {
+      "node": [
+       "conditionally-advertise",
+       "non-exist-map"
+      ],
+      "kind": "string",
+      "help": "Advertise routes only if prefixes in non-exist-map are not installed in BGP table",
+      "constraint": {
+       "patterns": [
+        "^(?:[-_a-zA-Z0-9][\\w\\-\\.\\+]*)$"
+       ],
+       "message": "Name of route-map can only contain alpha-numeric letters, hyphen and underscores"
+      }
+     },
+     "default_originate": {
+      "node": [
+       "default-originate"
+      ],
+      "kind": "object",
+      "help": "Originate default route to this peer",
+      "constraint": {},
+      "children": {
+       "route_map": {
+        "node": [
+         "route-map"
+        ],
+        "kind": "string",
+        "help": "Specify route-map name to use",
+        "constraint": {
+         "patterns": [
+          "^(?:[-_a-zA-Z0-9][\\w\\-\\.\\+]*)$"
+         ],
+         "message": "Name of route-map can only contain alpha-numeric letters, hyphen and underscores"
+        }
+       }
+      }
+     },
+     "disable_send_community_extended": {
+      "node": [
+       "disable-send-community",
+       "extended"
+      ],
+      "kind": "flag",
+      "help": "Disable sending extended community attributes to this peer",
+      "constraint": {}
+     },
+     "disable_send_community_standard": {
+      "node": [
+       "disable-send-community",
+       "standard"
+      ],
+      "kind": "flag",
+      "help": "Disable sending standard community attributes to this peer",
+      "constraint": {}
+     },
+     "distribute_list_export": {
+      "node": [
+       "distribute-list",
+       "export"
+      ],
+      "kind": "int",
+      "help": "Access-list to filter outgoing route updates to this peer-group",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         65535
+        ]
+       ]
+      }
+     },
+     "distribute_list_import": {
+      "node": [
+       "distribute-list",
+       "import"
+      ],
+      "kind": "int",
+      "help": "Access-list to filter incoming route updates from this peer-group",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         65535
+        ]
+       ]
+      }
+     },
+     "filter_list_export": {
+      "node": [
+       "filter-list",
+       "export"
+      ],
+      "kind": "string",
+      "help": "As-path-list to filter outgoing route updates to this peer",
+      "constraint": {}
+     },
+     "filter_list_import": {
+      "node": [
+       "filter-list",
+       "import"
+      ],
+      "kind": "string",
+      "help": "As-path-list to filter incoming route updates from this peer",
+      "constraint": {}
+     },
+     "maximum_prefix": {
+      "node": [
+       "maximum-prefix"
+      ],
+      "kind": "int",
+      "help": "Maximum number of prefixes to accept from this peer",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         4294967295
+        ]
+       ]
+      }
+     },
+     "maximum_prefix_out": {
+      "node": [
+       "maximum-prefix-out"
+      ],
+      "kind": "int",
+      "help": "Maximum number of prefixes to be sent to this peer",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         4294967295
+        ]
+       ]
+      }
+     },
+     "nexthop_self": {
+      "node": [
+       "nexthop-self"
+      ],
+      "kind": "object",
+      "help": "Disable the next hop calculation for this peer",
+      "constraint": {},
+      "children": {
+       "force": {
+        "node": [
+         "force"
+        ],
+        "kind": "flag",
+        "help": "Set the next hop to self for reflected routes",
+        "constraint": {}
+       }
+      }
+     },
+     "prefix_list_export": {
+      "node": [
+       "prefix-list",
+       "export"
+      ],
+      "kind": "string",
+      "help": "IPv4-Prefix-list to filter outgoing route updates to this peer",
+      "constraint": {
+       "patterns": [
+        "^(?:[-_a-zA-Z0-9]+)$"
+       ],
+       "message": "Name of prefix-list can only contain alpha-numeric letters, hyphen and underscores"
+      }
+     },
+     "prefix_list_import": {
+      "node": [
+       "prefix-list",
+       "import"
+      ],
+      "kind": "string",
+      "help": "IPv4-Prefix-list to filter incoming route updates from this peer",
+      "constraint": {
+       "patterns": [
+        "^(?:[-_a-zA-Z0-9]+)$"
+       ],
+       "message": "Name of prefix-list can only contain alpha-numeric letters, hyphen and underscores"
+      }
+     },
+     "remove_private_as": {
+      "node": [
+       "remove-private-as"
+      ],
+      "kind": "object",
+      "help": "Remove private AS numbers from AS path in outbound route updates",
+      "constraint": {},
+      "children": {
+       "all": {
+        "node": [
+         "all"
+        ],
+        "kind": "flag",
+        "help": "Remove private AS numbers to all AS numbers in outbound route updates",
+        "constraint": {}
+       }
+      }
+     },
+     "route_map_export": {
+      "node": [
+       "route-map",
+       "export"
+      ],
+      "kind": "string",
+      "help": "Route-map to filter outgoing route updates",
+      "constraint": {
+       "patterns": [
+        "^(?:[-_a-zA-Z0-9][\\w\\-\\.\\+]*)$"
+       ],
+       "message": "Name of route-map can only contain alpha-numeric letters, hyphen and underscores"
+      }
+     },
+     "route_map_import": {
+      "node": [
+       "route-map",
+       "import"
+      ],
+      "kind": "string",
+      "help": "Route-map to filter incoming route updates",
+      "constraint": {
+       "patterns": [
+        "^(?:[-_a-zA-Z0-9][\\w\\-\\.\\+]*)$"
+       ],
+       "message": "Name of route-map can only contain alpha-numeric letters, hyphen and underscores"
+      }
+     },
+     "route_reflector_client": {
+      "node": [
+       "route-reflector-client"
+      ],
+      "kind": "flag",
+      "help": "Peer is a route reflector client",
+      "constraint": {}
+     },
+     "route_server_client": {
+      "node": [
+       "route-server-client"
+      ],
+      "kind": "flag",
+      "help": "Peer is a route server client",
+      "constraint": {}
+     },
+     "soft_reconfiguration_inbound": {
+      "node": [
+       "soft-reconfiguration",
+       "inbound"
+      ],
+      "kind": "flag",
+      "help": "Enable inbound soft reconfiguration",
+      "constraint": {}
+     },
+     "unsuppress_map": {
+      "node": [
+       "unsuppress-map"
+      ],
+      "kind": "string",
+      "help": "Route-map to selectively unsuppress suppressed routes",
+      "constraint": {
+       "patterns": [
+        "^(?:[-_a-zA-Z0-9][\\w\\-\\.\\+]*)$"
+       ],
+       "message": "Name of route-map can only contain alpha-numeric letters, hyphen and underscores"
+      }
+     },
+     "weight": {
+      "node": [
+       "weight"
+      ],
+      "kind": "int",
+      "help": "Default weight for routes from this peer",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         65535
+        ]
+       ]
+      }
+     }
+    }
+   },
+   "ipv6_unicast": {
+    "node": [
+     "address-family",
+     "ipv6-unicast"
+    ],
+    "kind": "object",
+    "help": "IPv6 BGP neighbor parameters",
+    "constraint": {},
+    "children": {
+     "addpath_tx_all": {
+      "node": [
+       "addpath-tx-all"
+      ],
+      "kind": "flag",
+      "help": "Use addpath to advertise all paths to a neighbor",
+      "constraint": {}
+     },
+     "addpath_tx_per_as": {
+      "node": [
+       "addpath-tx-per-as"
+      ],
+      "kind": "flag",
+      "help": "Use addpath to advertise the bestpath per each neighboring AS",
+      "constraint": {}
+     },
+     "allowas_in": {
+      "node": [
+       "allowas-in"
+      ],
+      "kind": "object",
+      "help": "Accept route that contains the local-as in the as-path",
+      "constraint": {},
+      "children": {
+       "number": {
+        "node": [
+         "number"
+        ],
+        "kind": "int",
+        "help": "Number of occurrences of AS number",
+        "constraint": {
+         "ranges": [
+          [
+           1,
+           10
+          ]
+         ]
+        }
+       }
+      }
+     },
+     "as_override": {
+      "node": [
+       "as-override"
+      ],
+      "kind": "flag",
+      "help": "Override ASN in outbound updates to configured neighbor local-as",
+      "constraint": {}
+     },
+     "attribute_unchanged": {
+      "node": [
+       "attribute-unchanged"
+      ],
+      "kind": "object",
+      "help": "BGP attributes are sent unchanged",
+      "constraint": {},
+      "children": {
+       "as_path": {
+        "node": [
+         "as-path"
+        ],
+        "kind": "flag",
+        "help": "Send AS path unchanged",
+        "constraint": {}
+       },
+       "med": {
+        "node": [
+         "med"
+        ],
+        "kind": "flag",
+        "help": "Send multi-exit discriminator unchanged",
+        "constraint": {}
+       },
+       "next_hop": {
+        "node": [
+         "next-hop"
+        ],
+        "kind": "flag",
+        "help": "Send nexthop unchanged",
+        "constraint": {}
+       }
+      }
+     },
+     "capability_orf_prefix_list_receive": {
+      "node": [
+       "capability",
+       "orf",
+       "prefix-list",
+       "receive"
+      ],
+      "kind": "flag",
+      "help": "Capability to receive the ORF",
+      "constraint": {}
+     },
+     "capability_orf_prefix_list_send": {
+      "node": [
+       "capability",
+       "orf",
+       "prefix-list",
+       "send"
+      ],
+      "kind": "flag",
+      "help": "Capability to send the ORF",
+      "constraint": {}
+     },
+     "conditionally_advertise_advertise_map": {
+      "node": [
+       "conditionally-advertise",
+       "advertise-map"
+      ],
+      "kind": "string",
+      "help": "Route-map to conditionally advertise routes",
+      "constraint": {
+       "patterns": [
+        "^(?:[-_a-zA-Z0-9][\\w\\-\\.\\+]*)$"
+       ],
+       "message": "Name of route-map can only contain alpha-numeric letters, hyphen and underscores"
+      }
+     },
+     "conditionally_advertise_exist_map": {
+      "node": [
+       "conditionally-advertise",
+       "exist-map"
+      ],
+      "kind": "string",
+      "help": "Advertise routes only if prefixes in exist-map are installed in BGP table",
+      "constraint": {
+       "patterns": [
+        "^(?:[-_a-zA-Z0-9][\\w\\-\\.\\+]*)$"
+       ],
+       "message": "Name of route-map can only contain alpha-numeric letters, hyphen and underscores"
+      }
+     },
+     "conditionally_advertise_non_exist_map": {
+      "node": [
+       "conditionally-advertise",
+       "non-exist-map"
+      ],
+      "kind": "string",
+      "help": "Advertise routes only if prefixes in non-exist-map are not installed in BGP table",
+      "constraint": {
+       "patterns": [
+        "^(?:[-_a-zA-Z0-9][\\w\\-\\.\\+]*)$"
+       ],
+       "message": "Name of route-map can only contain alpha-numeric letters, hyphen and underscores"
+      }
+     },
+     "default_originate": {
+      "node": [
+       "default-originate"
+      ],
+      "kind": "object",
+      "help": "Originate default route to this peer",
+      "constraint": {},
+      "children": {
+       "route_map": {
+        "node": [
+         "route-map"
+        ],
+        "kind": "string",
+        "help": "Specify route-map name to use",
+        "constraint": {
+         "patterns": [
+          "^(?:[-_a-zA-Z0-9][\\w\\-\\.\\+]*)$"
+         ],
+         "message": "Name of route-map can only contain alpha-numeric letters, hyphen and underscores"
+        }
+       }
+      }
+     },
+     "disable_send_community_extended": {
+      "node": [
+       "disable-send-community",
+       "extended"
+      ],
+      "kind": "flag",
+      "help": "Disable sending extended community attributes to this peer",
+      "constraint": {}
+     },
+     "disable_send_community_standard": {
+      "node": [
+       "disable-send-community",
+       "standard"
+      ],
+      "kind": "flag",
+      "help": "Disable sending standard community attributes to this peer",
+      "constraint": {}
+     },
+     "distribute_list_export": {
+      "node": [
+       "distribute-list",
+       "export"
+      ],
+      "kind": "int",
+      "help": "Access-list to filter outgoing route updates to this peer-group",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         65535
+        ]
+       ]
+      }
+     },
+     "distribute_list_import": {
+      "node": [
+       "distribute-list",
+       "import"
+      ],
+      "kind": "int",
+      "help": "Access-list to filter incoming route updates from this peer-group",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         65535
+        ]
+       ]
+      }
+     },
+     "filter_list_export": {
+      "node": [
+       "filter-list",
+       "export"
+      ],
+      "kind": "string",
+      "help": "As-path-list to filter outgoing route updates to this peer",
+      "constraint": {}
+     },
+     "filter_list_import": {
+      "node": [
+       "filter-list",
+       "import"
+      ],
+      "kind": "string",
+      "help": "As-path-list to filter incoming route updates from this peer",
+      "constraint": {}
+     },
+     "maximum_prefix": {
+      "node": [
+       "maximum-prefix"
+      ],
+      "kind": "int",
+      "help": "Maximum number of prefixes to accept from this peer",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         4294967295
+        ]
+       ]
+      }
+     },
+     "maximum_prefix_out": {
+      "node": [
+       "maximum-prefix-out"
+      ],
+      "kind": "int",
+      "help": "Maximum number of prefixes to be sent to this peer",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         4294967295
+        ]
+       ]
+      }
+     },
+     "nexthop_local_unchanged": {
+      "node": [
+       "nexthop-local",
+       "unchanged"
+      ],
+      "kind": "flag",
+      "help": "Leave link-local nexthop unchanged for this peer",
+      "constraint": {}
+     },
+     "nexthop_self": {
+      "node": [
+       "nexthop-self"
+      ],
+      "kind": "object",
+      "help": "Disable the next hop calculation for this peer",
+      "constraint": {},
+      "children": {
+       "force": {
+        "node": [
+         "force"
+        ],
+        "kind": "flag",
+        "help": "Set the next hop to self for reflected routes",
+        "constraint": {}
+       }
+      }
+     },
+     "prefix_list_export": {
+      "node": [
+       "prefix-list",
+       "export"
+      ],
+      "kind": "string",
+      "help": "Prefix-list to filter outgoing route updates to this peer",
+      "constraint": {
+       "patterns": [
+        "^(?:[-_a-zA-Z0-9]+)$"
+       ],
+       "message": "Name of prefix-list6 can only contain alpha-numeric letters, hyphen and underscores"
+      }
+     },
+     "prefix_list_import": {
+      "node": [
+       "prefix-list",
+       "import"
+      ],
+      "kind": "string",
+      "help": "Prefix-list to filter incoming route updates from this peer",
+      "constraint": {
+       "patterns": [
+        "^(?:[-_a-zA-Z0-9]+)$"
+       ],
+       "message": "Name of prefix-list6 can only contain alpha-numeric letters, hyphen and underscores"
+      }
+     },
+     "remove_private_as": {
+      "node": [
+       "remove-private-as"
+      ],
+      "kind": "object",
+      "help": "Remove private AS numbers from AS path in outbound route updates",
+      "constraint": {},
+      "children": {
+       "all": {
+        "node": [
+         "all"
+        ],
+        "kind": "flag",
+        "help": "Remove private AS numbers to all AS numbers in outbound route updates",
+        "constraint": {}
+       }
+      }
+     },
+     "route_map_export": {
+      "node": [
+       "route-map",
+       "export"
+      ],
+      "kind": "string",
+      "help": "Route-map to filter outgoing route updates",
+      "constraint": {
+       "patterns": [
+        "^(?:[-_a-zA-Z0-9][\\w\\-\\.\\+]*)$"
+       ],
+       "message": "Name of route-map can only contain alpha-numeric letters, hyphen and underscores"
+      }
+     },
+     "route_map_import": {
+      "node": [
+       "route-map",
+       "import"
+      ],
+      "kind": "string",
+      "help": "Route-map to filter incoming route updates",
+      "constraint": {
+       "patterns": [
+        "^(?:[-_a-zA-Z0-9][\\w\\-\\.\\+]*)$"
+       ],
+       "message": "Name of route-map can only contain alpha-numeric letters, hyphen and underscores"
+      }
+     },
+     "route_reflector_client": {
+      "node": [
+       "route-reflector-client"
+      ],
+      "kind": "flag",
+      "help": "Peer is a route reflector client",
+      "constraint": {}
+     },
+     "route_server_client": {
+      "node": [
+       "route-server-client"
+      ],
+      "kind": "flag",
+      "help": "Peer is a route server client",
+      "constraint": {}
+     },
+     "soft_reconfiguration_inbound": {
+      "node": [
+       "soft-reconfiguration",
+       "inbound"
+      ],
+      "kind": "flag",
+      "help": "Enable inbound soft reconfiguration",
+      "constraint": {}
+     },
+     "unsuppress_map": {
+      "node": [
+       "unsuppress-map"
+      ],
+      "kind": "string",
+      "help": "Route-map to selectively unsuppress suppressed routes",
+      "constraint": {
+       "patterns": [
+        "^(?:[-_a-zA-Z0-9][\\w\\-\\.\\+]*)$"
+       ],
+       "message": "Name of route-map can only contain alpha-numeric letters, hyphen and underscores"
+      }
+     },
+     "weight": {
+      "node": [
+       "weight"
+      ],
+      "kind": "int",
+      "help": "Default weight for routes from this peer",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         65535
+        ]
+       ]
+      }
+     }
+    }
+   },
+   "local_as": {
+    "node": [
+     "local-as"
+    ],
+    "kind": "map",
+    "help": "Specify alternate ASN for this BGP process",
+    "constraint": {},
+    "key": {
+     "ranges": [
+      [
+       1,
+       4294967294
+      ]
+     ]
+    },
+    "children": {
+     "no_prepend": {
+      "node": [
+       "no-prepend"
+      ],
+      "kind": "object",
+      "help": "Disable prepending local-as from/to updates for eBGP peers",
+      "constraint": {},
+      "children": {
+       "replace_as": {
+        "node": [
+         "replace-as"
+        ],
+        "kind": "flag",
+        "help": "Prepend only local-as from/to updates for eBGP peers",
+        "constraint": {}
+       }
+      }
+     }
+    }
+   },
+   "local_role": {
+    "node": [
+     "local-role"
+    ],
+    "kind": "map",
+    "help": "Local role for BGP neighbor (RFC9234)",
+    "constraint": {},
+    "key": {
+     "patterns": [
+      "^(?:(provider|rs-server|rs-client|customer|peer))$"
+     ],
+     "message": "BGP local-role must be one of the following: customer, peer, provider, rs-client or rs-server"
+    },
+    "children": {
+     "strict": {
+      "node": [
+       "strict"
+      ],
+      "kind": "flag",
+      "help": "Neighbor must send this exact capability, otherwise a role missmatch notification will be sent",
+      "constraint": {}
+     }
+    }
+   },
+   "override_capability": {
+    "node": [
+     "override-capability"
+    ],
+    "kind": "flag",
+    "help": "Ignore capability negotiation with specified neighbor",
+    "constraint": {}
+   },
+   "passive": {
+    "node": [
+     "passive"
+    ],
+    "kind": "flag",
+    "help": "Do not initiate a session with this neighbor",
+    "constraint": {}
+   },
+   "password": {
+    "node": [
+     "password"
+    ],
+    "kind": "string",
+    "sensitive": true,
+    "help": "BGP MD5 password",
+    "constraint": {}
+   },
+   "path_attribute_discard": {
+    "node": [
+     "path-attribute",
+     "discard"
+    ],
+    "kind": "set",
+    "help": "Drop specified attributes from incoming UPDATE messages",
+    "constraint": {
+     "ranges": [
+      [
+       1,
+       255
+      ]
+     ]
+    }
+   },
+   "path_attribute_treat_as_withdraw": {
+    "node": [
+     "path-attribute",
+     "treat-as-withdraw"
+    ],
+    "kind": "int",
+    "help": "Treat-as-withdraw any incoming BGP UPDATE messages that contain the specified attribute",
+    "constraint": {
+     "ranges": [
+      [
+       1,
+       255
+      ]
+     ]
+    }
+   },
+   "peer_group": {
+    "node": [
+     "peer-group"
+    ],
+    "kind": "string",
+    "help": "Peer group for this peer",
+    "constraint": {}
+   },
+   "port": {
+    "node": [
+     "port"
+    ],
+    "kind": "int",
+    "help": "Port number used by connection",
+    "constraint": {
+     "ranges": [
+      [
+       1,
+       65535
+      ]
+     ],
+     "message": "Port number must be in range 1 to 65535"
+    }
+   },
+   "remote_as": {
+    "node": [
+     "remote-as"
+    ],
+    "kind": "string",
+    "help": "Neighbor BGP AS number",
+    "constraint": {
+     "patterns": [
+      "^(?:(external|internal))$"
+     ],
+     "ranges": [
+      [
+       1,
+       4294967294
+      ]
+     ],
+     "message": "Invalid AS number"
+    }
+   },
+   "shutdown": {
+    "node": [
+     "shutdown"
+    ],
+    "kind": "flag",
+    "help": "Administratively shutdown this neighbor",
+    "constraint": {}
+   },
+   "solo": {
+    "node": [
+     "solo"
+    ],
+    "kind": "flag",
+    "help": "Do not send back prefixes learned from the neighbor",
+    "constraint": {}
+   },
+   "strict_capability_match": {
+    "node": [
+     "strict-capability-match"
+    ],
+    "kind": "flag",
+    "help": "Enable strict capability negotiation",
+    "constraint": {}
+   },
+   "timers_connect": {
+    "node": [
+     "timers",
+     "connect"
+    ],
+    "kind": "int",
+    "help": "BGP connect timer for this neighbor",
+    "constraint": {
+     "ranges": [
+      [
+       0,
+       65535
+      ]
+     ]
+    }
+   },
+   "timers_holdtime": {
+    "node": [
+     "timers",
+     "holdtime"
+    ],
+    "kind": "int",
+    "help": "Hold timer",
+    "constraint": {
+     "ranges": [
+      [
+       0,
+       65535
+      ]
+     ]
+    }
+   },
+   "timers_keepalive": {
+    "node": [
+     "timers",
+     "keepalive"
+    ],
+    "kind": "int",
+    "help": "BGP keepalive interval for this neighbor",
+    "constraint": {
+     "ranges": [
+      [
+       1,
+       65535
+      ]
+     ]
+    }
+   },
+   "ttl_security_hops": {
+    "node": [
+     "ttl-security",
+     "hops"
+    ],
+    "kind": "int",
+    "help": "Number of the maximum number of hops to the BGP peer",
+    "constraint": {
+     "ranges": [
+      [
+       1,
+       254
+      ]
+     ]
+    }
+   },
+   "update_source": {
+    "node": [
+     "update-source"
+    ],
+    "kind": "string",
+    "help": "Source IP of routing updates",
+    "constraint": {}
+   }
+  }
+ },
+ {
   "name": "vyos_dhcp_server_network",
   "path": [
    "service",
@@ -5685,6 +9848,1312 @@
   "preset": true
  },
  {
+  "name": "vyos_prefix_list",
+  "path": [
+   "policy",
+   "prefix-list",
+   "{name}"
+  ],
+  "help": "IP prefix-list filter",
+  "keys": [
+   {
+    "name": "name",
+    "help": "IP prefix-list filter",
+    "constraint": {
+     "patterns": [
+      "^(?:[-_a-zA-Z0-9]+)$"
+     ],
+     "message": "Name of prefix-list can only contain alpha-numeric letters, hyphen and underscores"
+    }
+   }
+  ],
+  "attributes": {
+   "description": {
+    "node": [
+     "description"
+    ],
+    "kind": "string",
+    "help": "Description",
+    "constraint": {
+     "patterns": [
+      "^(?:.{0,255})$"
+     ],
+     "message": "Description too long (limit 255 characters)"
+    }
+   },
+   "rule": {
+    "node": [
+     "rule"
+    ],
+    "kind": "map",
+    "help": "Rule for this prefix-list",
+    "constraint": {},
+    "key": {
+     "ranges": [
+      [
+       1,
+       65535
+      ]
+     ]
+    },
+    "children": {
+     "action": {
+      "node": [
+       "action"
+      ],
+      "kind": "string",
+      "required": true,
+      "help": "Action to take on entries matching this rule",
+      "constraint": {
+       "patterns": [
+        "^(?:(permit|deny))$"
+       ]
+      }
+     },
+     "description": {
+      "node": [
+       "description"
+      ],
+      "kind": "string",
+      "help": "Description",
+      "constraint": {
+       "patterns": [
+        "^(?:.{0,255})$"
+       ],
+       "message": "Description too long (limit 255 characters)"
+      }
+     },
+     "ge": {
+      "node": [
+       "ge"
+      ],
+      "kind": "int",
+      "help": "Prefix length to match a netmask greater than or equal to it",
+      "constraint": {
+       "ranges": [
+        [
+         0,
+         32
+        ]
+       ]
+      }
+     },
+     "le": {
+      "node": [
+       "le"
+      ],
+      "kind": "int",
+      "help": "Prefix length to match a netmask less than or equal to it",
+      "constraint": {
+       "ranges": [
+        [
+         0,
+         32
+        ]
+       ]
+      }
+     },
+     "prefix": {
+      "node": [
+       "prefix"
+      ],
+      "kind": "string",
+      "required": true,
+      "help": "Prefix to match",
+      "constraint": {
+       "validators": [
+        {
+         "name": "ipv4-prefix"
+        }
+       ]
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "vyos_prefix_list6",
+  "path": [
+   "policy",
+   "prefix-list6",
+   "{name}"
+  ],
+  "help": "IPv6 prefix-list filter",
+  "keys": [
+   {
+    "name": "name",
+    "help": "IPv6 prefix-list filter",
+    "constraint": {
+     "patterns": [
+      "^(?:[-_a-zA-Z0-9]+)$"
+     ],
+     "message": "Name of prefix-list6 can only contain alpha-numeric letters, hyphen and underscores"
+    }
+   }
+  ],
+  "attributes": {
+   "description": {
+    "node": [
+     "description"
+    ],
+    "kind": "string",
+    "help": "Description",
+    "constraint": {
+     "patterns": [
+      "^(?:.{0,255})$"
+     ],
+     "message": "Description too long (limit 255 characters)"
+    }
+   },
+   "rule": {
+    "node": [
+     "rule"
+    ],
+    "kind": "map",
+    "help": "Rule for this prefix-list6",
+    "constraint": {},
+    "key": {
+     "ranges": [
+      [
+       1,
+       65535
+      ]
+     ]
+    },
+    "children": {
+     "action": {
+      "node": [
+       "action"
+      ],
+      "kind": "string",
+      "required": true,
+      "help": "Action to take on entries matching this rule",
+      "constraint": {
+       "patterns": [
+        "^(?:(permit|deny))$"
+       ]
+      }
+     },
+     "description": {
+      "node": [
+       "description"
+      ],
+      "kind": "string",
+      "help": "Description",
+      "constraint": {
+       "patterns": [
+        "^(?:.{0,255})$"
+       ],
+       "message": "Description too long (limit 255 characters)"
+      }
+     },
+     "ge": {
+      "node": [
+       "ge"
+      ],
+      "kind": "int",
+      "help": "Prefix length to match a netmask greater than or equal to it",
+      "constraint": {
+       "ranges": [
+        [
+         0,
+         128
+        ]
+       ]
+      }
+     },
+     "le": {
+      "node": [
+       "le"
+      ],
+      "kind": "int",
+      "help": "Prefix length to match a netmask less than or equal to it",
+      "constraint": {
+       "ranges": [
+        [
+         0,
+         128
+        ]
+       ]
+      }
+     },
+     "prefix": {
+      "node": [
+       "prefix"
+      ],
+      "kind": "string",
+      "required": true,
+      "help": "Prefix to match",
+      "constraint": {
+       "validators": [
+        {
+         "name": "ipv6-prefix"
+        }
+       ]
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "vyos_route_map",
+  "path": [
+   "policy",
+   "route-map",
+   "{name}"
+  ],
+  "help": "IP route-map",
+  "keys": [
+   {
+    "name": "name",
+    "help": "IP route-map",
+    "constraint": {
+     "patterns": [
+      "^(?:[-_a-zA-Z0-9][\\w\\-\\.\\+]*)$"
+     ],
+     "message": "Name of route-map can only contain alpha-numeric letters, hyphen and underscores"
+    }
+   }
+  ],
+  "attributes": {
+   "description": {
+    "node": [
+     "description"
+    ],
+    "kind": "string",
+    "help": "Description",
+    "constraint": {
+     "patterns": [
+      "^(?:.{0,255})$"
+     ],
+     "message": "Description too long (limit 255 characters)"
+    }
+   },
+   "rule": {
+    "node": [
+     "rule"
+    ],
+    "kind": "map",
+    "help": "Rule for this route-map",
+    "constraint": {},
+    "key": {
+     "ranges": [
+      [
+       1,
+       65535
+      ]
+     ]
+    },
+    "children": {
+     "action": {
+      "node": [
+       "action"
+      ],
+      "kind": "string",
+      "required": true,
+      "help": "Action to take on entries matching this rule",
+      "constraint": {
+       "patterns": [
+        "^(?:(permit|deny))$"
+       ]
+      }
+     },
+     "call": {
+      "node": [
+       "call"
+      ],
+      "kind": "string",
+      "help": "Call another route-map on match",
+      "constraint": {}
+     },
+     "continue": {
+      "node": [
+       "continue"
+      ],
+      "kind": "string",
+      "help": "Jump to a different rule in this route-map on a match",
+      "constraint": {}
+     },
+     "description": {
+      "node": [
+       "description"
+      ],
+      "kind": "string",
+      "help": "Description",
+      "constraint": {
+       "patterns": [
+        "^(?:.{0,255})$"
+       ],
+       "message": "Description too long (limit 255 characters)"
+      }
+     },
+     "match_as_path": {
+      "node": [
+       "match",
+       "as-path"
+      ],
+      "kind": "string",
+      "help": "BGP as-path-list to match",
+      "constraint": {}
+     },
+     "match_community_community_list": {
+      "node": [
+       "match",
+       "community",
+       "community-list"
+      ],
+      "kind": "string",
+      "help": "BGP community-list to match",
+      "constraint": {}
+     },
+     "match_community_exact_match": {
+      "node": [
+       "match",
+       "community",
+       "exact-match"
+      ],
+      "kind": "flag",
+      "help": "Community-list to exactly match",
+      "constraint": {}
+     },
+     "match_evpn_default_route": {
+      "node": [
+       "match",
+       "evpn",
+       "default-route"
+      ],
+      "kind": "flag",
+      "help": "Default EVPN type-5 route",
+      "constraint": {}
+     },
+     "match_evpn_rd": {
+      "node": [
+       "match",
+       "evpn",
+       "rd"
+      ],
+      "kind": "string",
+      "help": "Route Distinguisher",
+      "constraint": {}
+     },
+     "match_evpn_route_type": {
+      "node": [
+       "match",
+       "evpn",
+       "route-type"
+      ],
+      "kind": "string",
+      "help": "Match route-type",
+      "constraint": {
+       "patterns": [
+        "^(?:(macip|multicast|prefix))$"
+       ]
+      }
+     },
+     "match_evpn_vni": {
+      "node": [
+       "match",
+       "evpn",
+       "vni"
+      ],
+      "kind": "int",
+      "help": "Virtual Network Identifier",
+      "constraint": {
+       "ranges": [
+        [
+         0,
+         16777214
+        ]
+       ]
+      }
+     },
+     "match_extcommunity": {
+      "node": [
+       "match",
+       "extcommunity"
+      ],
+      "kind": "string",
+      "help": "BGP extended community to match",
+      "constraint": {}
+     },
+     "match_interface": {
+      "node": [
+       "match",
+       "interface"
+      ],
+      "kind": "string",
+      "help": "Interface to use",
+      "constraint": {}
+     },
+     "match_ip_address_access_list": {
+      "node": [
+       "match",
+       "ip",
+       "address",
+       "access-list"
+      ],
+      "kind": "string",
+      "help": "IP access-list to match",
+      "constraint": {}
+     },
+     "match_ip_address_prefix_len": {
+      "node": [
+       "match",
+       "ip",
+       "address",
+       "prefix-len"
+      ],
+      "kind": "int",
+      "help": "IP prefix-length to match (can be used for kernel routes only)",
+      "constraint": {
+       "ranges": [
+        [
+         0,
+         32
+        ]
+       ]
+      }
+     },
+     "match_ip_address_prefix_list": {
+      "node": [
+       "match",
+       "ip",
+       "address",
+       "prefix-list"
+      ],
+      "kind": "string",
+      "help": "IP prefix-list to match",
+      "constraint": {}
+     },
+     "match_ip_nexthop_access_list": {
+      "node": [
+       "match",
+       "ip",
+       "nexthop",
+       "access-list"
+      ],
+      "kind": "string",
+      "help": "IP access-list to match",
+      "constraint": {}
+     },
+     "match_ip_nexthop_address": {
+      "node": [
+       "match",
+       "ip",
+       "nexthop",
+       "address"
+      ],
+      "kind": "string",
+      "help": "IP address to match",
+      "constraint": {
+       "validators": [
+        {
+         "name": "ipv4-address"
+        }
+       ]
+      }
+     },
+     "match_ip_nexthop_prefix_len": {
+      "node": [
+       "match",
+       "ip",
+       "nexthop",
+       "prefix-len"
+      ],
+      "kind": "int",
+      "help": "IP prefix-length to match",
+      "constraint": {
+       "ranges": [
+        [
+         0,
+         32
+        ]
+       ]
+      }
+     },
+     "match_ip_nexthop_prefix_list": {
+      "node": [
+       "match",
+       "ip",
+       "nexthop",
+       "prefix-list"
+      ],
+      "kind": "string",
+      "help": "IP prefix-list to match",
+      "constraint": {}
+     },
+     "match_ip_nexthop_type": {
+      "node": [
+       "match",
+       "ip",
+       "nexthop",
+       "type"
+      ],
+      "kind": "string",
+      "help": "Match type",
+      "constraint": {
+       "patterns": [
+        "^(?:(blackhole))$"
+       ]
+      }
+     },
+     "match_ip_route_source_access_list": {
+      "node": [
+       "match",
+       "ip",
+       "route-source",
+       "access-list"
+      ],
+      "kind": "string",
+      "help": "IP access-list to match",
+      "constraint": {}
+     },
+     "match_ip_route_source_prefix_list": {
+      "node": [
+       "match",
+       "ip",
+       "route-source",
+       "prefix-list"
+      ],
+      "kind": "string",
+      "help": "IP prefix-list to match",
+      "constraint": {}
+     },
+     "match_ipv6_address_access_list": {
+      "node": [
+       "match",
+       "ipv6",
+       "address",
+       "access-list"
+      ],
+      "kind": "string",
+      "help": "IPv6 access-list to match",
+      "constraint": {}
+     },
+     "match_ipv6_address_prefix_len": {
+      "node": [
+       "match",
+       "ipv6",
+       "address",
+       "prefix-len"
+      ],
+      "kind": "int",
+      "help": "IPv6 prefix-length to match (can be used for kernel routes only)",
+      "constraint": {
+       "ranges": [
+        [
+         0,
+         128
+        ]
+       ]
+      }
+     },
+     "match_ipv6_address_prefix_list": {
+      "node": [
+       "match",
+       "ipv6",
+       "address",
+       "prefix-list"
+      ],
+      "kind": "string",
+      "help": "IPv6 prefix-list to match",
+      "constraint": {}
+     },
+     "match_ipv6_nexthop_access_list": {
+      "node": [
+       "match",
+       "ipv6",
+       "nexthop",
+       "access-list"
+      ],
+      "kind": "string",
+      "help": "IPv6 access-list to match",
+      "constraint": {}
+     },
+     "match_ipv6_nexthop_address": {
+      "node": [
+       "match",
+       "ipv6",
+       "nexthop",
+       "address"
+      ],
+      "kind": "string",
+      "help": "IPv6 address of next-hop",
+      "constraint": {
+       "validators": [
+        {
+         "name": "ipv6-address"
+        }
+       ]
+      }
+     },
+     "match_ipv6_nexthop_prefix_list": {
+      "node": [
+       "match",
+       "ipv6",
+       "nexthop",
+       "prefix-list"
+      ],
+      "kind": "string",
+      "help": "IPv6 prefix-list to match",
+      "constraint": {}
+     },
+     "match_ipv6_nexthop_type": {
+      "node": [
+       "match",
+       "ipv6",
+       "nexthop",
+       "type"
+      ],
+      "kind": "string",
+      "help": "Match type",
+      "constraint": {
+       "patterns": [
+        "^(?:(blackhole))$"
+       ]
+      }
+     },
+     "match_large_community_large_community_list": {
+      "node": [
+       "match",
+       "large-community",
+       "large-community-list"
+      ],
+      "kind": "string",
+      "help": "BGP large-community-list to match",
+      "constraint": {}
+     },
+     "match_local_preference": {
+      "node": [
+       "match",
+       "local-preference"
+      ],
+      "kind": "int",
+      "help": "Local Preference",
+      "constraint": {
+       "ranges": [
+        [
+         0,
+         4294967295
+        ]
+       ]
+      }
+     },
+     "match_metric": {
+      "node": [
+       "match",
+       "metric"
+      ],
+      "kind": "int",
+      "help": "Metric of route to match",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         65535
+        ]
+       ]
+      }
+     },
+     "match_origin": {
+      "node": [
+       "match",
+       "origin"
+      ],
+      "kind": "string",
+      "help": "BGP origin code to match",
+      "constraint": {
+       "patterns": [
+        "^(?:(egp|igp|incomplete))$"
+       ]
+      }
+     },
+     "match_peer": {
+      "node": [
+       "match",
+       "peer"
+      ],
+      "kind": "string",
+      "help": "Peer address to match",
+      "constraint": {
+       "validators": [
+        {
+         "name": "ip-address"
+        }
+       ]
+      }
+     },
+     "match_protocol": {
+      "node": [
+       "match",
+       "protocol"
+      ],
+      "kind": "string",
+      "help": "Match protocol via which the route was learnt",
+      "constraint": {
+       "patterns": [
+        "^(?:(babel|bgp|connected|isis|kernel|ospf|ospfv3|rip|ripng|static|table|vnc))$"
+       ]
+      }
+     },
+     "match_rpki": {
+      "node": [
+       "match",
+       "rpki"
+      ],
+      "kind": "string",
+      "help": "Match RPKI validation result",
+      "constraint": {
+       "patterns": [
+        "^(?:(invalid|notfound|valid))$"
+       ]
+      }
+     },
+     "match_rpki_extcommunity": {
+      "node": [
+       "match",
+       "rpki-extcommunity"
+      ],
+      "kind": "string",
+      "help": "",
+      "constraint": {}
+     },
+     "match_source_vrf": {
+      "node": [
+       "match",
+       "source-vrf"
+      ],
+      "kind": "string",
+      "help": "",
+      "constraint": {}
+     },
+     "match_tag": {
+      "node": [
+       "match",
+       "tag"
+      ],
+      "kind": "int",
+      "help": "Route tag value",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         65535
+        ]
+       ]
+      }
+     },
+     "on_match_goto": {
+      "node": [
+       "on-match",
+       "goto"
+      ],
+      "kind": "int",
+      "help": "Rule number to goto on match",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         65535
+        ]
+       ]
+      }
+     },
+     "on_match_next": {
+      "node": [
+       "on-match",
+       "next"
+      ],
+      "kind": "flag",
+      "help": "Next sequence number to goto on match",
+      "constraint": {}
+     },
+     "set_aggregator_as": {
+      "node": [
+       "set",
+       "aggregator",
+       "as"
+      ],
+      "kind": "int",
+      "help": "AS number of an aggregation",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         4294967295
+        ]
+       ]
+      }
+     },
+     "set_aggregator_ip": {
+      "node": [
+       "set",
+       "aggregator",
+       "ip"
+      ],
+      "kind": "string",
+      "help": "IP address of an aggregation",
+      "constraint": {
+       "validators": [
+        {
+         "name": "ipv4-address"
+        }
+       ]
+      }
+     },
+     "set_as_path_exclude": {
+      "node": [
+       "set",
+       "as-path",
+       "exclude"
+      ],
+      "kind": "string",
+      "help": "Remove/exclude from the as-path attribute",
+      "constraint": {}
+     },
+     "set_as_path_prepend": {
+      "node": [
+       "set",
+       "as-path",
+       "prepend"
+      ],
+      "kind": "string",
+      "help": "Prepend to the as-path",
+      "constraint": {}
+     },
+     "set_as_path_prepend_last_as": {
+      "node": [
+       "set",
+       "as-path",
+       "prepend-last-as"
+      ],
+      "kind": "int",
+      "help": "Use the last AS-number in the as-path",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         10
+        ]
+       ]
+      }
+     },
+     "set_atomic_aggregate": {
+      "node": [
+       "set",
+       "atomic-aggregate"
+      ],
+      "kind": "flag",
+      "help": "BGP atomic aggregate attribute",
+      "constraint": {}
+     },
+     "set_community_add": {
+      "node": [
+       "set",
+       "community",
+       "add"
+      ],
+      "kind": "set",
+      "help": "Add communities to a prefix",
+      "constraint": {}
+     },
+     "set_community_delete": {
+      "node": [
+       "set",
+       "community",
+       "delete"
+      ],
+      "kind": "string",
+      "help": "Remove communities defined in a list from a prefix",
+      "constraint": {}
+     },
+     "set_community_none": {
+      "node": [
+       "set",
+       "community",
+       "none"
+      ],
+      "kind": "flag",
+      "help": "Completely remove communities attribute from a prefix",
+      "constraint": {}
+     },
+     "set_community_replace": {
+      "node": [
+       "set",
+       "community",
+       "replace"
+      ],
+      "kind": "set",
+      "help": "Set communities for a prefix",
+      "constraint": {}
+     },
+     "set_distance": {
+      "node": [
+       "set",
+       "distance"
+      ],
+      "kind": "int",
+      "help": "Locally significant administrative distance",
+      "constraint": {
+       "ranges": [
+        [
+         0,
+         255
+        ]
+       ]
+      }
+     },
+     "set_evpn_gateway_ipv4": {
+      "node": [
+       "set",
+       "evpn",
+       "gateway",
+       "ipv4"
+      ],
+      "kind": "string",
+      "help": "Set gateway IPv4 address",
+      "constraint": {
+       "validators": [
+        {
+         "name": "ipv4-address"
+        }
+       ]
+      }
+     },
+     "set_evpn_gateway_ipv6": {
+      "node": [
+       "set",
+       "evpn",
+       "gateway",
+       "ipv6"
+      ],
+      "kind": "string",
+      "help": "Set gateway IPv6 address",
+      "constraint": {
+       "validators": [
+        {
+         "name": "ipv6-address"
+        }
+       ]
+      }
+     },
+     "set_extcommunity_bandwidth": {
+      "node": [
+       "set",
+       "extcommunity",
+       "bandwidth"
+      ],
+      "kind": "string",
+      "help": "Bandwidth value in Mbps",
+      "constraint": {
+       "patterns": [
+        "^(?:(cumulative|num-multipaths))$"
+       ],
+       "ranges": [
+        [
+         1,
+         25600
+        ]
+       ]
+      }
+     },
+     "set_extcommunity_bandwidth_non_transitive": {
+      "node": [
+       "set",
+       "extcommunity",
+       "bandwidth-non-transitive"
+      ],
+      "kind": "flag",
+      "help": "The link bandwidth extended community is encoded as non-transitive",
+      "constraint": {}
+     },
+     "set_extcommunity_none": {
+      "node": [
+       "set",
+       "extcommunity",
+       "none"
+      ],
+      "kind": "flag",
+      "help": "Completely remove communities attribute from a prefix",
+      "constraint": {}
+     },
+     "set_extcommunity_rt": {
+      "node": [
+       "set",
+       "extcommunity",
+       "rt"
+      ],
+      "kind": "set",
+      "help": "Set route target value",
+      "constraint": {}
+     },
+     "set_extcommunity_soo": {
+      "node": [
+       "set",
+       "extcommunity",
+       "soo"
+      ],
+      "kind": "set",
+      "help": "Set Site of Origin value",
+      "constraint": {}
+     },
+     "set_ip_next_hop": {
+      "node": [
+       "set",
+       "ip-next-hop"
+      ],
+      "kind": "string",
+      "help": "Nexthop IP address",
+      "constraint": {
+       "patterns": [
+        "^(?:(unchanged|peer-address))$"
+       ],
+       "validators": [
+        {
+         "name": "ipv4-address"
+        }
+       ]
+      }
+     },
+     "set_ipv6_next_hop_global": {
+      "node": [
+       "set",
+       "ipv6-next-hop",
+       "global"
+      ],
+      "kind": "string",
+      "help": "Nexthop IPv6 global address",
+      "constraint": {
+       "validators": [
+        {
+         "name": "ipv6-address"
+        }
+       ]
+      }
+     },
+     "set_ipv6_next_hop_local": {
+      "node": [
+       "set",
+       "ipv6-next-hop",
+       "local"
+      ],
+      "kind": "string",
+      "help": "Nexthop IPv6 local address",
+      "constraint": {
+       "validators": [
+        {
+         "name": "ipv6-address"
+        }
+       ]
+      }
+     },
+     "set_ipv6_next_hop_peer_address": {
+      "node": [
+       "set",
+       "ipv6-next-hop",
+       "peer-address"
+      ],
+      "kind": "flag",
+      "help": "Use peer address (for BGP only)",
+      "constraint": {}
+     },
+     "set_ipv6_next_hop_prefer_global": {
+      "node": [
+       "set",
+       "ipv6-next-hop",
+       "prefer-global"
+      ],
+      "kind": "flag",
+      "help": "Prefer global address as the nexthop",
+      "constraint": {}
+     },
+     "set_l3vpn_nexthop_encapsulation_gre": {
+      "node": [
+       "set",
+       "l3vpn-nexthop",
+       "encapsulation",
+       "gre"
+      ],
+      "kind": "flag",
+      "help": "Accept L3VPN traffic over GRE encapsulation",
+      "constraint": {}
+     },
+     "set_large_community_add": {
+      "node": [
+       "set",
+       "large-community",
+       "add"
+      ],
+      "kind": "set",
+      "help": "Add large communities to a prefix ;",
+      "constraint": {}
+     },
+     "set_large_community_delete": {
+      "node": [
+       "set",
+       "large-community",
+       "delete"
+      ],
+      "kind": "string",
+      "help": "Remove communities defined in a list from a prefix",
+      "constraint": {}
+     },
+     "set_large_community_none": {
+      "node": [
+       "set",
+       "large-community",
+       "none"
+      ],
+      "kind": "flag",
+      "help": "Completely remove communities attribute from a prefix",
+      "constraint": {}
+     },
+     "set_large_community_replace": {
+      "node": [
+       "set",
+       "large-community",
+       "replace"
+      ],
+      "kind": "set",
+      "help": "Set large communities for a prefix",
+      "constraint": {}
+     },
+     "set_local_preference": {
+      "node": [
+       "set",
+       "local-preference"
+      ],
+      "kind": "int",
+      "help": "BGP local preference attribute",
+      "constraint": {
+       "ranges": [
+        [
+         0,
+         4294967295
+        ]
+       ]
+      }
+     },
+     "set_metric": {
+      "node": [
+       "set",
+       "metric"
+      ],
+      "kind": "string",
+      "help": "Destination routing protocol metric",
+      "constraint": {}
+     },
+     "set_metric_type": {
+      "node": [
+       "set",
+       "metric-type"
+      ],
+      "kind": "string",
+      "help": "Open Shortest Path First (OSPF) external metric-type",
+      "constraint": {
+       "patterns": [
+        "^(?:(type-1|type-2))$"
+       ]
+      }
+     },
+     "set_origin": {
+      "node": [
+       "set",
+       "origin"
+      ],
+      "kind": "string",
+      "help": "Border Gateway Protocl (BGP) origin code",
+      "constraint": {
+       "patterns": [
+        "^(?:(igp|egp|incomplete))$"
+       ]
+      }
+     },
+     "set_originator_id": {
+      "node": [
+       "set",
+       "originator-id"
+      ],
+      "kind": "string",
+      "help": "BGP originator ID attribute",
+      "constraint": {
+       "validators": [
+        {
+         "name": "ipv4-address"
+        }
+       ]
+      }
+     },
+     "set_src": {
+      "node": [
+       "set",
+       "src"
+      ],
+      "kind": "string",
+      "help": "Source address for route",
+      "constraint": {
+       "validators": [
+        {
+         "name": "ip-address"
+        }
+       ]
+      }
+     },
+     "set_table": {
+      "node": [
+       "set",
+       "table"
+      ],
+      "kind": "int",
+      "help": "Set prefixes to table",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         4294967295
+        ]
+       ]
+      }
+     },
+     "set_tag": {
+      "node": [
+       "set",
+       "tag"
+      ],
+      "kind": "int",
+      "help": "Route tag value",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         65535
+        ]
+       ]
+      }
+     },
+     "set_weight": {
+      "node": [
+       "set",
+       "weight"
+      ],
+      "kind": "int",
+      "help": "BGP weight attribute",
+      "constraint": {
+       "ranges": [
+        [
+         0,
+         4294967295
+        ]
+       ]
+      }
+     }
+    }
+   }
+  }
+ },
+ {
   "name": "vyos_static_route",
   "path": [
    "protocols",
@@ -6213,5 +11682,427 @@
     }
    }
   }
+ },
+ {
+  "name": "vyos_vrrp_group",
+  "path": [
+   "high-availability",
+   "vrrp",
+   "group",
+   "{name}"
+  ],
+  "help": "VRRP group",
+  "keys": [
+   {
+    "name": "name",
+    "help": "VRRP group",
+    "constraint": {}
+   }
+  ],
+  "attributes": {
+   "addresses": {
+    "node": [
+     "address"
+    ],
+    "kind": "map",
+    "required": true,
+    "help": "Virtual IP address",
+    "constraint": {},
+    "key": {
+     "validators": [
+      {
+       "name": "ip-host"
+      },
+      {
+       "name": "ip-address"
+      }
+     ]
+    },
+    "children": {
+     "interface": {
+      "node": [
+       "interface"
+      ],
+      "kind": "string",
+      "help": "Interface to use",
+      "constraint": {}
+     }
+    }
+   },
+   "advertise_interval": {
+    "node": [
+     "advertise-interval"
+    ],
+    "kind": "int",
+    "help": "Advertise interval",
+    "default": "1",
+    "constraint": {
+     "ranges": [
+      [
+       1,
+       255
+      ]
+     ]
+    }
+   },
+   "authentication_password": {
+    "node": [
+     "authentication",
+     "password"
+    ],
+    "kind": "string",
+    "sensitive": true,
+    "help": "VRRP password",
+    "constraint": {
+     "patterns": [
+      "^(?:.{1,8})$"
+     ],
+     "message": "Password must not be longer than 8 characters"
+    }
+   },
+   "authentication_type": {
+    "node": [
+     "authentication",
+     "type"
+    ],
+    "kind": "string",
+    "help": "Authentication type",
+    "constraint": {
+     "patterns": [
+      "^(?:(plaintext-password|ah))$"
+     ],
+     "message": "Authentication type must be plaintext-password or ah"
+    }
+   },
+   "description": {
+    "node": [
+     "description"
+    ],
+    "kind": "string",
+    "help": "Description",
+    "constraint": {
+     "patterns": [
+      "^(?:.{0,255})$"
+     ],
+     "message": "Description too long (limit 255 characters)"
+    }
+   },
+   "disable": {
+    "node": [
+     "disable"
+    ],
+    "kind": "flag",
+    "help": "Disable instance",
+    "constraint": {}
+   },
+   "excluded_addresses": {
+    "node": [
+     "excluded-address"
+    ],
+    "kind": "map",
+    "help": "Virtual address (If you need additional IPv4 and IPv6 in same group)",
+    "constraint": {},
+    "key": {
+     "validators": [
+      {
+       "name": "ip-host"
+      },
+      {
+       "name": "ip-address"
+      }
+     ]
+    },
+    "children": {
+     "interface": {
+      "node": [
+       "interface"
+      ],
+      "kind": "string",
+      "help": "Interface to use",
+      "constraint": {}
+     }
+    }
+   },
+   "garp_interval": {
+    "node": [
+     "garp",
+     "interval"
+    ],
+    "kind": "string",
+    "help": "Interval between Gratuitous ARP",
+    "default": "0",
+    "constraint": {}
+   },
+   "garp_master_delay": {
+    "node": [
+     "garp",
+     "master-delay"
+    ],
+    "kind": "int",
+    "help": "Delay for second set of gratuitous ARPs after transition to master",
+    "default": "5",
+    "constraint": {
+     "ranges": [
+      [
+       1,
+       1000
+      ]
+     ]
+    }
+   },
+   "garp_master_refresh": {
+    "node": [
+     "garp",
+     "master-refresh"
+    ],
+    "kind": "int",
+    "help": "Minimum time interval for refreshing gratuitous ARPs while beeing master",
+    "default": "5",
+    "constraint": {
+     "ranges": [
+      [
+       1,
+       255
+      ]
+     ]
+    }
+   },
+   "garp_master_refresh_repeat": {
+    "node": [
+     "garp",
+     "master-refresh-repeat"
+    ],
+    "kind": "int",
+    "help": "Number of gratuitous ARP messages to send at a time while beeing master",
+    "default": "1",
+    "constraint": {
+     "ranges": [
+      [
+       1,
+       255
+      ]
+     ]
+    }
+   },
+   "garp_master_repeat": {
+    "node": [
+     "garp",
+     "master-repeat"
+    ],
+    "kind": "int",
+    "help": "Number of gratuitous ARP messages to send at a time after transition to master",
+    "default": "5",
+    "constraint": {
+     "ranges": [
+      [
+       1,
+       255
+      ]
+     ]
+    }
+   },
+   "health_check_failure_count": {
+    "node": [
+     "health-check",
+     "failure-count"
+    ],
+    "kind": "string",
+    "help": "Health check failure count required for transition to fault",
+    "default": "3",
+    "constraint": {}
+   },
+   "health_check_interval": {
+    "node": [
+     "health-check",
+     "interval"
+    ],
+    "kind": "string",
+    "help": "Health check execution interval in seconds",
+    "default": "60",
+    "constraint": {}
+   },
+   "health_check_ping": {
+    "node": [
+     "health-check",
+     "ping"
+    ],
+    "kind": "string",
+    "help": "ICMP ping health check",
+    "constraint": {
+     "validators": [
+      {
+       "name": "ip-address"
+      }
+     ]
+    }
+   },
+   "health_check_script": {
+    "node": [
+     "health-check",
+     "script"
+    ],
+    "kind": "string",
+    "help": "Health check script file",
+    "constraint": {}
+   },
+   "hello_source_address": {
+    "node": [
+     "hello-source-address"
+    ],
+    "kind": "string",
+    "help": "VRRP hello source address",
+    "constraint": {
+     "validators": [
+      {
+       "name": "ip-address"
+      }
+     ]
+    }
+   },
+   "interface": {
+    "node": [
+     "interface"
+    ],
+    "kind": "string",
+    "required": true,
+    "help": "Interface to use",
+    "constraint": {}
+   },
+   "no_preempt": {
+    "node": [
+     "no-preempt"
+    ],
+    "kind": "flag",
+    "help": "Disable master preemption",
+    "constraint": {}
+   },
+   "peer_addresses": {
+    "node": [
+     "peer-address"
+    ],
+    "kind": "set",
+    "help": "Unicast VRRP peer address",
+    "constraint": {
+     "validators": [
+      {
+       "name": "ip-address"
+      }
+     ]
+    }
+   },
+   "preempt_delay": {
+    "node": [
+     "preempt-delay"
+    ],
+    "kind": "int",
+    "help": "Preempt delay (in seconds)",
+    "default": "0",
+    "constraint": {
+     "ranges": [
+      [
+       0,
+       1000
+      ]
+     ]
+    }
+   },
+   "priority": {
+    "node": [
+     "priority"
+    ],
+    "kind": "int",
+    "help": "Router priority",
+    "default": "100",
+    "constraint": {
+     "ranges": [
+      [
+       1,
+       255
+      ]
+     ]
+    }
+   },
+   "rfc3768_compatibility": {
+    "node": [
+     "rfc3768-compatibility"
+    ],
+    "kind": "flag",
+    "help": "Use VRRP virtual MAC address as per RFC3768",
+    "constraint": {}
+   },
+   "track_exclude_vrrp_interface": {
+    "node": [
+     "track",
+     "exclude-vrrp-interface"
+    ],
+    "kind": "flag",
+    "help": "Disable track state of main interface",
+    "constraint": {}
+   },
+   "track_interfaces": {
+    "node": [
+     "track",
+     "interface"
+    ],
+    "kind": "set",
+    "help": "Interface name state check",
+    "constraint": {}
+   },
+   "transition_script_backup": {
+    "node": [
+     "transition-script",
+     "backup"
+    ],
+    "kind": "string",
+    "help": "Script to run on VRRP state transition to backup",
+    "constraint": {}
+   },
+   "transition_script_fault": {
+    "node": [
+     "transition-script",
+     "fault"
+    ],
+    "kind": "string",
+    "help": "Script to run on VRRP state transition to fault",
+    "constraint": {}
+   },
+   "transition_script_master": {
+    "node": [
+     "transition-script",
+     "master"
+    ],
+    "kind": "string",
+    "help": "Script to run on VRRP state transition to master",
+    "constraint": {}
+   },
+   "transition_script_stop": {
+    "node": [
+     "transition-script",
+     "stop"
+    ],
+    "kind": "string",
+    "help": "Script to run on VRRP state transition to stop",
+    "constraint": {}
+   },
+   "vrid": {
+    "node": [
+     "vrid"
+    ],
+    "kind": "int",
+    "required": true,
+    "help": "Virtual router identifier",
+    "constraint": {
+     "ranges": [
+      [
+       1,
+       255
+      ]
+     ]
+    }
+   }
+  },
+  "prune": [
+   "high-availability"
+  ]
  }
 ]

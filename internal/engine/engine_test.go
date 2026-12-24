@@ -219,6 +219,13 @@ func TestDeleteWithExcludedPath(t *testing.T) {
 	_, err := e.Delete(ctx, def, dum)
 	hasError(t, err, "mirror")
 	counts(t, s, 0, 0)
+
+	s.Delete(path("mirror", "ingress")...) // the empty node stays
+	if !s.Exists(path("mirror")...) {
+		t.Fatal("the empty node must exist")
+	}
+	_, err = e.Delete(ctx, def, dum)
+	noError(t, err)
 }
 
 func TestSave(t *testing.T) {

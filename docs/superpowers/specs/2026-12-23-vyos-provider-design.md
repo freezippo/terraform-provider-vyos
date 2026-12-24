@@ -93,6 +93,7 @@ Manual Go code is necessary only for rules between attributes and for special be
 | 3 | `vyos_dns_forwarding` | `service dns forwarding` |
 | 4 | `vyos_vrrp_group` | `high-availability vrrp group <name>` |
 | 5 | `vyos_prefix_list` | `policy prefix-list <name>` |
+| 5 | `vyos_prefix_list6` | `policy prefix-list6 <name>` |
 | 5 | `vyos_route_map` | `policy route-map <name>` |
 | 5 | `vyos_bgp` | `protocols bgp`, without `neighbor` |
 | 5 | `vyos_bgp_neighbor` | `protocols bgp neighbor <address>` |

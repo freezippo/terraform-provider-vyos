@@ -101,7 +101,8 @@ func (e *Engine) Delete(ctx context.Context, def *schema.Definition, base []stri
 		return before, nil
 	}
 	for _, path := range def.Exclude {
-		if before.full.Get(path...) != nil {
+		// VyOS can keep an empty node after it removes the last child.
+		if node := before.full.Get(path...); node != nil && len(node.Children)+len(node.Values) > 0 {
 			return before, fmt.Errorf("%s: the path contains %q, which a different resource type manages. Remove it first",
 				strings.Join(base, " "), strings.Join(path, " "))
 		}

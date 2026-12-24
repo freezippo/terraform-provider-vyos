@@ -38,13 +38,33 @@ func services(t *testing.T) bench {
 	if os.Getenv("VYOS_TEST_SERVICES") != "1" {
 		t.Skip("set VYOS_TEST_SERVICES=1 to add and remove service dhcp-server and service dns forwarding on the test router")
 	}
-	b := acceptance(t)
-	for _, path := range [][]string{{"service", "dhcp-server"}, {"service", "dns", "forwarding"}} {
+	return absent(acceptance(t), []string{"service", "dhcp-server"}, []string{"service", "dns", "forwarding"})
+}
+
+// absent stops the test if one of the paths is on the router, because the test would remove it.
+func absent(b bench, paths ...[]string) bench {
+	b.t.Helper()
+	for _, path := range paths {
 		if b.router.Exists(path...) {
-			t.Fatalf("%v is on the router. This test would remove it", path)
+			b.t.Fatalf("%v is on the router. This test would remove it", path)
 		}
 	}
 	return b
+}
+
+func TestAccVRRP(t *testing.T) {
+	if os.Getenv("VYOS_TEST_VRRP") != "1" {
+		t.Skip("set VYOS_TEST_VRRP=1 to add and remove high-availability on the test router")
+	}
+	absent(acceptance(t), []string{"high-availability"}).vrrp("dum985")
+}
+
+func TestAccBGP(t *testing.T) {
+	if os.Getenv("VYOS_TEST_BGP") != "1" {
+		t.Skip("set VYOS_TEST_BGP=1 to add and remove protocols bgp and the policies with the name tf-test on the test router")
+	}
+	absent(acceptance(t), []string{"protocols", "bgp"}, []string{"policy", "route-map", "tf-test"},
+		[]string{"policy", "prefix-list", "tf-test"}, []string{"policy", "prefix-list6", "tf-test"}).bgp()
 }
 
 func TestAccDHCP(t *testing.T) { services(t).dhcp("dum980") }

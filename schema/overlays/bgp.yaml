@@ -1,0 +1,185 @@
+resource: vyos_bgp
+path: [protocols, bgp]
+exclude: [neighbor]
+attributes:
+  system-as: { required: true }
+  timers/holdtime: {}
+  timers/keepalive: {}
+  listen/limit: {}
+  listen/range: { attributes: { peer-group: { required: true } } }
+  parameters/allow-martian-nexthop: {}
+  parameters/always-compare-med: {}
+  parameters/bestpath/as-path/confed: {}
+  parameters/bestpath/as-path/ignore: {}
+  parameters/bestpath/as-path/multipath-relax: {}
+  parameters/bestpath/bandwidth: {}
+  parameters/bestpath/compare-routerid: {}
+  parameters/bestpath/med: {}
+  parameters/bestpath/peer-type/multipath-relax: {}
+  parameters/cluster-id: {}
+  parameters/conditional-advertisement/timer: {}
+  parameters/confederation/identifier: {}
+  parameters/confederation/peers: {}
+  parameters/dampening/half-life: {}
+  parameters/dampening/max-suppress-time: {}
+  parameters/dampening/re-use: {}
+  parameters/dampening/start-suppress-time: {}
+  parameters/default/local-pref: {}
+  parameters/deterministic-med: {}
+  parameters/disable-ebgp-connected-route-check: {}
+  parameters/distance/global/external: {}
+  parameters/distance/global/internal: {}
+  parameters/distance/global/local: {}
+  parameters/ebgp-requires-policy: {}
+  parameters/fast-convergence: {}
+  parameters/graceful-restart/stalepath-time: {}
+  parameters/graceful-shutdown: {}
+  parameters/labeled-unicast: {}
+  parameters/log-neighbor-changes: {}
+  parameters/minimum-holdtime: {}
+  parameters/network-import-check: {}
+  parameters/no-client-to-client-reflection: {}
+  parameters/no-fast-external-failover: {}
+  parameters/no-hard-administrative-reset: {}
+  parameters/no-ipv6-auto-ra: {}
+  parameters/no-suppress-duplicates: {}
+  parameters/reject-as-sets: {}
+  parameters/route-reflector-allow-outbound-policy: {}
+  parameters/router-id: {}
+  parameters/shutdown: {}
+  parameters/suppress-fib-pending: {}
+  parameters/tcp-keepalive/idle: {}
+  parameters/tcp-keepalive/interval: {}
+  parameters/tcp-keepalive/probes: {}
+  parameters/distance/prefix: { attributes: { distance: { required: true } } }
+  address-family/ipv4-unicast:
+    name: ipv4_unicast
+    attributes:
+      aggregate-address: { attributes: { as-set: {}, route-map: {}, summary-only: {} } }
+      distance/external: {}
+      distance/internal: {}
+      distance/local: {}
+      distance/prefix: { attributes: { distance: { required: true } } }
+      maximum-paths/ebgp: {}
+      maximum-paths/ibgp: {}
+      network: { attributes: { backdoor: {}, route-map: {} } }
+      redistribute/babel: { attributes: { metric: {}, route-map: {} } }
+      redistribute/connected: { attributes: { metric: {}, route-map: {} } }
+      redistribute/isis: { attributes: { metric: {}, route-map: {} } }
+      redistribute/kernel: { attributes: { metric: {}, route-map: {} } }
+      redistribute/nhrp: { attributes: { metric: {}, route-map: {} } }
+      redistribute/ospf: { attributes: { metric: {}, route-map: {} } }
+      redistribute/rip: { attributes: { metric: {}, route-map: {} } }
+      redistribute/static: { attributes: { metric: {}, route-map: {} } }
+      redistribute/table: { attributes: { metric: {}, route-map: {} } }
+  address-family/ipv6-unicast:
+    name: ipv6_unicast
+    attributes:
+      aggregate-address: { attributes: { as-set: {}, route-map: {}, summary-only: {} } }
+      distance/external: {}
+      distance/internal: {}
+      distance/local: {}
+      distance/prefix: { attributes: { distance: { required: true } } }
+      maximum-paths/ebgp: {}
+      maximum-paths/ibgp: {}
+      network: { attributes: { path-limit: {}, route-map: {} } }
+      redistribute/babel: { attributes: { metric: {}, route-map: {} } }
+      redistribute/connected: { attributes: { metric: {}, route-map: {} } }
+      redistribute/isis: { attributes: { metric: {}, route-map: {} } }
+      redistribute/kernel: { attributes: { metric: {}, route-map: {} } }
+      redistribute/nhrp: { attributes: { metric: {}, route-map: {} } }
+      redistribute/ospfv3: { attributes: { metric: {}, route-map: {} } }
+      redistribute/ripng: { attributes: { metric: {}, route-map: {} } }
+      redistribute/static: { attributes: { metric: {}, route-map: {} } }
+  # A listen range needs its peer group in the same commit.
+  peer-group:
+    attributes:
+      bfd: { attributes: { check-control-plane-failure: {}, profile: {} } }
+      local-as: { attributes: { no-prepend: { attributes: { replace-as: {} } } } }
+      local-role: { attributes: { strict: {} } }
+      capability/dynamic: {}
+      capability/extended-nexthop: {}
+      capability/software-version: {}
+      description: {}
+      disable-capability-negotiation: {}
+      disable-connected-check: {}
+      ebgp-multihop: {}
+      graceful-restart: {}
+      override-capability: {}
+      passive: {}
+      password: { sensitive: true }
+      path-attribute/discard: {}
+      path-attribute/treat-as-withdraw: {}
+      port: {}
+      remote-as: {}
+      shutdown: {}
+      solo: {}
+      ttl-security/hops: {}
+      update-source: {}
+      address-family/ipv4-unicast:
+        name: ipv4_unicast
+        attributes:
+          allowas-in: { attributes: { number: {} } }
+          attribute-unchanged: { attributes: { as-path: {}, med: {}, next-hop: {} } }
+          default-originate: { attributes: { route-map: {} } }
+          nexthop-self: { attributes: { force: {} } }
+          remove-private-as: { attributes: { all: {} } }
+          addpath-tx-all: {}
+          addpath-tx-per-as: {}
+          as-override: {}
+          capability/orf/prefix-list/receive: {}
+          capability/orf/prefix-list/send: {}
+          conditionally-advertise/advertise-map: {}
+          conditionally-advertise/exist-map: {}
+          conditionally-advertise/non-exist-map: {}
+          disable-send-community/extended: {}
+          disable-send-community/standard: {}
+          distribute-list/export: {}
+          distribute-list/import: {}
+          filter-list/export: {}
+          filter-list/import: {}
+          maximum-prefix: {}
+          maximum-prefix-out: {}
+          prefix-list/export: {}
+          prefix-list/import: {}
+          route-map/export: {}
+          route-map/import: {}
+          route-reflector-client: {}
+          route-server-client: {}
+          soft-reconfiguration/inbound: {}
+          unsuppress-map: {}
+          weight: {}
+      address-family/ipv6-unicast:
+        name: ipv6_unicast
+        attributes:
+          allowas-in: { attributes: { number: {} } }
+          attribute-unchanged: { attributes: { as-path: {}, med: {}, next-hop: {} } }
+          default-originate: { attributes: { route-map: {} } }
+          nexthop-self: { attributes: { force: {} } }
+          remove-private-as: { attributes: { all: {} } }
+          addpath-tx-all: {}
+          addpath-tx-per-as: {}
+          as-override: {}
+          capability/orf/prefix-list/receive: {}
+          capability/orf/prefix-list/send: {}
+          conditionally-advertise/advertise-map: {}
+          conditionally-advertise/exist-map: {}
+          conditionally-advertise/non-exist-map: {}
+          disable-send-community/extended: {}
+          disable-send-community/standard: {}
+          distribute-list/export: {}
+          distribute-list/import: {}
+          filter-list/export: {}
+          filter-list/import: {}
+          maximum-prefix: {}
+          maximum-prefix-out: {}
+          nexthop-local/unchanged: {}
+          prefix-list/export: {}
+          prefix-list/import: {}
+          route-map/export: {}
+          route-map/import: {}
+          route-reflector-client: {}
+          route-server-client: {}
+          soft-reconfiguration/inbound: {}
+          unsuppress-map: {}
+          weight: {}
