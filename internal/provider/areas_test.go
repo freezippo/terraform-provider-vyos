@@ -427,6 +427,18 @@ func TestAccTrafficAreas(t *testing.T)      { runAreas(t, trafficAreas(), newAre
 func TestAccRemoteAccessAreas(t *testing.T) { runAreas(t, remoteAccessAreas(pkiConfig(t)), newAreas) }
 func TestAccRedundancyAreas(t *testing.T)   { runAreas(t, redundancyAreas(pkiConfig(t)), newAreas) }
 
+func TestSyncOfFullSection(t *testing.T) {
+	_, b := simulated(t)
+	config := func(section string) string {
+		return b.config(block("config_sync", "test", `mode = "load"`, `secondary_address = "192.0.2.2"`, `secondary_key = "tf-secret"`, section))
+	}
+	b.testPaths(nil,
+		resource.TestStep{Config: config("section_service = {}"), ExpectError: matches("The section has no selected part")},
+		resource.TestStep{Config: config("section_system = { login = false }"), ExpectError: matches("The section has no selected part")},
+		resource.TestStep{Config: config("section_service = { dns = true }"), PlanOnly: true, ExpectNonEmptyPlan: true},
+	)
+}
+
 func TestLocatorLength(t *testing.T) {
 	config := func(locator string) string {
 		return block("segment_routing", "test", "srv6_locators = { a = { "+locator+" } }")
@@ -436,6 +448,9 @@ func TestLocatorLength(t *testing.T) {
 	b.testPaths(nil,
 		resource.TestStep{Config: b.config(config(`prefix = "2001:db8:a::/48"`)), ExpectError: incorrect},
 		resource.TestStep{Config: b.config(config(`prefix = "2001:db8:a::/64", node_len = 16`)), ExpectError: incorrect},
+		resource.TestStep{Config: b.config(config(`prefix = "2001:db8:a::/64", format = "usid-f3216"`)), ExpectError: matches("Incorrect locator format")},
+		resource.TestStep{Config: b.config(config(`prefix = "2001:db8:a::/128", block_len = 64, node_len = 64`)), ExpectError: matches("Incorrect function length")},
+		resource.TestStep{Config: b.config(config(`prefix = "2001:db8:a::/48", block_len = 32, node_len = 16, format = "usid-f3216"`)), PlanOnly: true, ExpectNonEmptyPlan: true},
 		resource.TestStep{Config: b.config(config(`prefix = "2001:db8:a::/56", node_len = 16`)), PlanOnly: true, ExpectNonEmptyPlan: true},
 	)
 }

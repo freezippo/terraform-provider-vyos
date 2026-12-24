@@ -26,6 +26,7 @@ type hook struct {
 
 // hooks contains the manual code. The key is the resource name, for example "vyos_bgp".
 var hooks = map[string]hook{
+	"vyos_config_sync":                  {validate: syncsAll},
 	"vyos_firewall_ipv4_ruleset":        {validate: acceptsAll},
 	"vyos_firewall_ipv4_forward":        {validate: acceptsAll},
 	"vyos_firewall_ipv4_input":          {validate: acceptsAll},
@@ -82,7 +83,7 @@ func ignoresAll(_ context.Context, config tfsdk.Config) diag.Diagnostics {
 	return append(diags, withoutCondition(config, "ignore_ipv6_rules", "The rule stops the tracking of all IPv6 connections", all)...)
 }
 
-// locatorLength examines the prefix length of the SRv6 locators. VyOS accepts an incorrect length, but FRR ignores the prefix and then
+// locatorLength examines the lengths of the SRv6 locators. VyOS accepts an incorrect length, but FRR ignores the prefix and then
 // cannot read its own configuration. After this, VyOS rejects each commit that changes the routing.
 func locatorLength(_ context.Context, config tfsdk.Config) diag.Diagnostics {
 	var diags diag.Diagnostics
@@ -99,9 +100,50 @@ func locatorLength(_ context.Context, config tfsdk.Config) diag.Diagnostics {
 		prefix, err := netip.ParsePrefix(text)
 		block, known := number(locator["block_len"], 40)
 		node, known2 := number(locator["node_len"], 24)
-		if err == nil && known && known2 && int64(prefix.Bits()) != block+node {
-			diags.AddAttributeError(path.Root("srv6_locators").AtMapKey(name).AtName("prefix"), "Incorrect prefix length",
+		function, known3 := number(locator["func_bits"], 16)
+		if err != nil || !known || !known2 {
+			continue
+		}
+		at := path.Root("srv6_locators").AtMapKey(name)
+		if int64(prefix.Bits()) != block+node {
+			diags.AddAttributeError(at.AtName("prefix"), "Incorrect prefix length",
 				fmt.Sprintf("The prefix length must be the sum of block_len (%d) and node_len (%d): /%d.", block, node, block+node))
+		}
+		if known3 && block+node+function > 128 {
+			diags.AddAttributeError(at.AtName("func_bits"), "Incorrect function length",
+				fmt.Sprintf("The sum of block_len (%d), node_len (%d) and func_bits (%d) must not be more than 128.", block, node, function))
+		}
+		for format, want := range map[string][2]int64{"usid-f3216": {32, 16}, "uncompressed-f4024": {40, 24}} {
+			if isText(locator["format"], format) && want != [2]int64{block, node} {
+				diags.AddAttributeError(at.AtName("format"), "Incorrect locator format",
+					fmt.Sprintf("The format %s needs block_len = %d and node_len = %d.", format, want[0], want[1]))
+			}
+		}
+	}
+	return diags
+}
+
+// syncsAll gives an error for a section that also contains the API keys, the users or the host name. VyOS replaces them on the secondary router.
+func syncsAll(_ context.Context, config tfsdk.Config) diag.Diagnostics {
+	var diags diag.Diagnostics
+	var values map[string]tftypes.Value
+	if err := config.Raw.As(&values); err != nil {
+		return diags // the framework examines the types
+	}
+	for _, name := range []string{"section_service", "section_system"} {
+		var parts map[string]tftypes.Value
+		if section := values[name]; section.IsNull() || !section.IsKnown() || section.As(&parts) != nil {
+			continue
+		}
+		selected := false
+		for _, part := range parts {
+			var flag bool
+			selected = selected || !part.IsKnown() || part.As(&flag) == nil && flag
+		}
+		if !selected {
+			diags.AddAttributeError(path.Root(name), "The section has no selected part",
+				"VyOS then synchronizes the full section, with the API keys, the SSH settings, the host name and the users. "+
+					"This can stop the access to the secondary router. Set one or more parts to true.")
 		}
 	}
 	return diags

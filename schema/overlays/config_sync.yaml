@@ -1,5 +1,5 @@
 resource: vyos_config_sync
-# An empty section, for example "section interfaces", synchronizes all of its content.
+# An empty section, for example "section interfaces", synchronizes all of its content. A hook rejects this for service and system.
 path: [service, config-sync]
 attributes:
   mode: { required: true }

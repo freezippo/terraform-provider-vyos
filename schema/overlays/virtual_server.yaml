@@ -1,6 +1,6 @@
 resource: vyos_virtual_server
 path: [high-availability, virtual-server, "{name}"]
-# This also stops keepalived if no other content is there.
+# This also stops keepalived if the resource is the only content.
 prune: high-availability
 attributes:
   address: {}

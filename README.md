@@ -251,9 +251,22 @@ Each document contains the attributes and the import ID.
 - Use a different name for each QoS policy, also if the types are different. VyOS finds a conflict only when `vyos_qos_interface` exists.
 - `vyos_virtual_ethernets` contains all virtual Ethernet interfaces, because the two ends of a pair refer to each other. Write `peer_name` as text. The import ID is `interfaces`.
 - For a policy route with `set_table`, put the routes in `vyos_static_table`.
-- In `vyos_segment_routing`, the prefix length of a locator must be `block_len` + `node_len`. The default is 40 + 24, thus `/64`. The provider gives an error for a different length: VyOS accepts it, but then rejects each subsequent commit that changes the routing.
-- In `vyos_config_sync`, an empty section, for example `section_interfaces = {}`, synchronizes all of that section. **Caution:** VyOS sends the sections to the secondary router after each commit. With `mode = "load"`, it replaces them there. Do not manage the same sections of the secondary router with OpenTofu, and do not synchronize `interfaces` if the two routers have different addresses. A failed synchronization gives no error in OpenTofu: examine the log of the router.
-- `vyos_vrrp_global` with `disable = true` stops all VRRP groups and virtual servers.
+- In `vyos_segment_routing`, the prefix length of a locator must be `block_len` + `node_len`. The default is 40 + 24, thus `/64`. The format `usid-f3216` needs 32 + 16. The provider gives an error for an incorrect length: VyOS accepts it, but then rejects each subsequent commit that changes the routing.
+- `vyos_config_sync` makes VyOS send the selected sections to a secondary router. Before you use it, read these rules:
+  - VyOS sends the sections only after a commit that changes one of them. The creation of the resource does not send the existing configuration.
+  - `mode = "load"` replaces the sections on the secondary router. `mode = "set"` only adds: a firewall rule that you remove on the primary router stays on the secondary router.
+  - An empty section, for example `section_interfaces = {}`, synchronizes all of that section. The provider rejects this for `section_service` and `section_system`, because they contain the API keys and the users. Do not synchronize `interfaces` if the two routers have different addresses.
+  - VyOS does not save the configuration on the secondary router. After a reboot, that router has its old configuration.
+  - OpenTofu shows no error if the synchronization fails, and the log of the primary router does not show a rejected commit. Examine the configuration of the secondary router.
+  - Do not manage the same sections of the secondary router with OpenTofu.
+  - If the secondary router does not reply, each commit that changes a section can wait for `secondary_timeout` (60 seconds by default). Keep the value below 100, because the provider waits 120 seconds for a reply.
+
+  **Warning:** VyOS does not examine the certificate of the secondary router. The request contains the API key and the sections, also the private keys in `section_pki` and `section_vpn`. Use a dedicated link or a VPN between the routers, and a different API key for this function.
+- `vyos_vrrp_global` with `disable = true` stops all VRRP groups and virtual servers. The destroy operation starts them again, and the router can then take the virtual addresses.
+- `vyos_failover_route` has the metric 1 by default. A route to `0.0.0.0/0` thus has priority over other default routes, and can change the path of the management traffic.
+- VyOS does not change the pairs of existing virtual Ethernet interfaces. To connect them differently, use new names, or remove the pairs, apply, and add them again. If a virtual Ethernet interface is a bridge member, remove it from the bridge and apply before you remove the pair. Use names with the same number of digits: VyOS rejects the removal of `veth1` if `veth10` exists.
+- VyOS 2026.03 does not remove the last static ARP entries from the kernel when you destroy `vyos_static_arp`. They stay until a reboot, or until you remove them with `ip neigh del`.
+- VyOS does not move an existing pseudo-Ethernet interface if you change `source_interface`. Use a new name.
 - `vyos_haproxy` contains all backends and services, and `vyos_wan_load_balancing` contains all health checks and rules, because VyOS examines them together. Write the names of the backends as text.
 - `vyos_snmp` accepts only encrypted SNMPv3 passwords, because VyOS changes a plain password during the commit. **Caution:** The names in `communities` are secrets, but they are map keys. OpenTofu shows them in the plan. For a secret access, use SNMPv3.
 - For VPN users, `authentication_local_users` contains the passwords. They are sensitive in the plan, but the state contains them.
@@ -304,7 +317,7 @@ Each document contains the attributes and the import ID.
 - `default_action = "drop"` in a `vyos_firewall_bridge_*` resource, if the management traffic uses a bridge. It also drops ARP.
 - A rule with `notrack` for the management traffic. The replies then do not match the rules for `established` connections.
 - `vyos_policy_route` or `vyos_policy_route6` on the management interface, if a rule drops the traffic or uses a different table.
-- A service on TCP port 443. OpenConnect and SSTP use this port by default, and HAProxy frequently uses it. The HTTPS API of VyOS has the same port. Set a different port or `listen_address`.
+- A service on TCP port 443. OpenConnect and SSTP use this port by default, and HAProxy frequently uses it. A `vyos_virtual_server` with port 443 on the management address also takes the API traffic. The HTTPS API of VyOS has the same port. Set a different port or `listen_address`.
 
 **Warning:** VyOS starts `vyos_l2tp` without IPsec, and gives no error, if `vpn ipsec` does not exist. The user traffic then has no encryption. Always use `vyos_ipsec` together with `ipsec_settings_*`.
 
