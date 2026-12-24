@@ -28,7 +28,7 @@ func (r testRouter) Set(path ...string) {
 
 func (r testRouter) Exists(path ...string) bool {
 	// The exists request of the router does not find a value that contains a space. Thus read the configuration.
-	data, err := r.client.ShowConfig(context.Background(), path[:1])
+	data, err := r.client.ShowConfig(context.Background(), []string{})
 	if err != nil {
 		r.t.Fatal(err)
 	}
@@ -36,11 +36,11 @@ func (r testRouter) Exists(path ...string) bool {
 	if err != nil {
 		r.t.Fatal(err)
 	}
-	if tree.Get(path[1:]...) != nil {
+	if tree.Get(path...) != nil {
 		return true
 	}
 	last := len(path) - 1
-	leaf := tree.Get(path[1:last]...)
+	leaf := tree.Get(path[:last]...)
 	return leaf != nil && slices.Contains(leaf.Values, path[last])
 }
 
