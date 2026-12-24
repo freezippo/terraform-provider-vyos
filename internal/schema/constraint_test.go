@@ -7,6 +7,9 @@ func TestCheck(t *testing.T) {
 	host := Constraint{Validators: []Validator{{Name: "ip-host"}}}
 	eui := Constraint{Validators: []Validator{{Name: "ipv6-eui64-prefix"}}}
 	vrf := Constraint{Validators: []Validator{{Name: "vrf-name"}}}
+	prefix4 := Constraint{Validators: []Validator{{Name: "ipv4-prefix"}}}
+	ipv6 := Constraint{Validators: []Validator{{Name: "ipv6-address"}}}
+	prefix6 := Constraint{Validators: []Validator{{Name: "ipv6-prefix"}}}
 	ipv4 := Constraint{Validators: []Validator{{Name: "ipv4-address"}}}
 	mac := Constraint{Validators: []Validator{{Name: "mac-address"}}}
 	for _, tt := range []struct {
@@ -47,6 +50,13 @@ func TestCheck(t *testing.T) {
 		{ipv4, "192.0.2.1", true},
 		{ipv4, "192.0.2.1/32", false},
 		{ipv4, "2001:db8::1", false},
+		{prefix4, "192.0.2.0/24", true},
+		{prefix4, "192.0.2.0", false},
+		{prefix4, "2001:db8::/32", false},
+		{ipv6, "2001:db8::1", true},
+		{ipv6, "192.0.2.1", false},
+		{prefix6, "2001:db8::/32", true},
+		{prefix6, "192.0.2.0/24", false},
 		{mac, "02:00:00:aa:BB:01", true},
 		{mac, "02:00:00:aa:BB", false},
 		{mac, "02-00-00-aa-BB-01", false},

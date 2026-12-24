@@ -3036,5 +3036,535 @@
    }
   },
   "preset": true
+ },
+ {
+  "name": "vyos_static_route",
+  "path": [
+   "protocols",
+   "static",
+   "route",
+   "{prefix}"
+  ],
+  "help": "Static IPv4 route",
+  "keys": [
+   {
+    "name": "prefix",
+    "help": "Static IPv4 route",
+    "constraint": {
+     "validators": [
+      {
+       "name": "ipv4-prefix"
+      }
+     ]
+    }
+   }
+  ],
+  "attributes": {
+   "blackhole": {
+    "node": [
+     "blackhole"
+    ],
+    "kind": "object",
+    "help": "Silently discard pkts when matched",
+    "constraint": {},
+    "children": {
+     "distance": {
+      "node": [
+       "distance"
+      ],
+      "kind": "int",
+      "help": "Distance for this route",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         255
+        ]
+       ]
+      }
+     },
+     "tag": {
+      "node": [
+       "tag"
+      ],
+      "kind": "int",
+      "help": "Tag value for this route",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         4294967295
+        ]
+       ]
+      }
+     }
+    }
+   },
+   "description": {
+    "node": [
+     "description"
+    ],
+    "kind": "string",
+    "help": "Description",
+    "constraint": {
+     "patterns": [
+      "^(?:.{0,255})$"
+     ],
+     "message": "Description too long (limit 255 characters)"
+    }
+   },
+   "dhcp_interfaces": {
+    "node": [
+     "dhcp-interface"
+    ],
+    "kind": "set",
+    "help": "DHCP interface supplying next-hop IP address",
+    "constraint": {}
+   },
+   "interface": {
+    "node": [
+     "interface"
+    ],
+    "kind": "map",
+    "help": "Next-hop IPv4 router interface",
+    "constraint": {},
+    "key": {},
+    "children": {
+     "disable": {
+      "node": [
+       "disable"
+      ],
+      "kind": "flag",
+      "help": "Disable instance",
+      "constraint": {}
+     },
+     "distance": {
+      "node": [
+       "distance"
+      ],
+      "kind": "int",
+      "help": "Distance for this route",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         255
+        ]
+       ]
+      }
+     },
+     "vrf": {
+      "node": [
+       "vrf"
+      ],
+      "kind": "string",
+      "help": "VRF to leak route",
+      "constraint": {
+       "patterns": [
+        "^(?:(default))$"
+       ],
+       "validators": [
+        {
+         "name": "vrf-name"
+        }
+       ]
+      }
+     }
+    }
+   },
+   "next_hop": {
+    "node": [
+     "next-hop"
+    ],
+    "kind": "map",
+    "help": "Next-hop IPv4 router address",
+    "constraint": {},
+    "key": {
+     "validators": [
+      {
+       "name": "ipv4-address"
+      }
+     ]
+    },
+    "children": {
+     "bfd": {
+      "node": [
+       "bfd"
+      ],
+      "kind": "object",
+      "help": "BFD monitoring",
+      "constraint": {},
+      "children": {
+       "multi_hop_source_address": {
+        "node": [
+         "multi-hop",
+         "source-address"
+        ],
+        "kind": "string",
+        "help": "",
+        "constraint": {}
+       },
+       "profile": {
+        "node": [
+         "profile"
+        ],
+        "kind": "string",
+        "help": "Use settings from BFD profile",
+        "constraint": {}
+       }
+      }
+     },
+     "disable": {
+      "node": [
+       "disable"
+      ],
+      "kind": "flag",
+      "help": "Disable instance",
+      "constraint": {}
+     },
+     "distance": {
+      "node": [
+       "distance"
+      ],
+      "kind": "int",
+      "help": "Distance for this route",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         255
+        ]
+       ]
+      }
+     },
+     "interface": {
+      "node": [
+       "interface"
+      ],
+      "kind": "string",
+      "help": "Gateway interface name",
+      "constraint": {}
+     },
+     "vrf": {
+      "node": [
+       "vrf"
+      ],
+      "kind": "string",
+      "help": "VRF to leak route",
+      "constraint": {
+       "patterns": [
+        "^(?:(default))$"
+       ],
+       "validators": [
+        {
+         "name": "vrf-name"
+        }
+       ]
+      }
+     }
+    }
+   },
+   "reject": {
+    "node": [
+     "reject"
+    ],
+    "kind": "object",
+    "help": "Emit an ICMP unreachable when matched",
+    "constraint": {},
+    "children": {
+     "distance": {
+      "node": [
+       "distance"
+      ],
+      "kind": "int",
+      "help": "Distance for this route",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         255
+        ]
+       ]
+      }
+     },
+     "tag": {
+      "node": [
+       "tag"
+      ],
+      "kind": "int",
+      "help": "Tag value for this route",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         4294967295
+        ]
+       ]
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "vyos_static_route6",
+  "path": [
+   "protocols",
+   "static",
+   "route6",
+   "{prefix}"
+  ],
+  "help": "Static IPv6 route",
+  "keys": [
+   {
+    "name": "prefix",
+    "help": "Static IPv6 route",
+    "constraint": {
+     "validators": [
+      {
+       "name": "ipv6-prefix"
+      }
+     ]
+    }
+   }
+  ],
+  "attributes": {
+   "blackhole": {
+    "node": [
+     "blackhole"
+    ],
+    "kind": "object",
+    "help": "Silently discard pkts when matched",
+    "constraint": {},
+    "children": {
+     "distance": {
+      "node": [
+       "distance"
+      ],
+      "kind": "int",
+      "help": "Distance for this route",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         255
+        ]
+       ]
+      }
+     },
+     "tag": {
+      "node": [
+       "tag"
+      ],
+      "kind": "int",
+      "help": "Tag value for this route",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         4294967295
+        ]
+       ]
+      }
+     }
+    }
+   },
+   "description": {
+    "node": [
+     "description"
+    ],
+    "kind": "string",
+    "help": "Description",
+    "constraint": {
+     "patterns": [
+      "^(?:.{0,255})$"
+     ],
+     "message": "Description too long (limit 255 characters)"
+    }
+   },
+   "interface": {
+    "node": [
+     "interface"
+    ],
+    "kind": "map",
+    "help": "IPv6 gateway interface name",
+    "constraint": {},
+    "key": {},
+    "children": {
+     "disable": {
+      "node": [
+       "disable"
+      ],
+      "kind": "flag",
+      "help": "Disable instance",
+      "constraint": {}
+     },
+     "distance": {
+      "node": [
+       "distance"
+      ],
+      "kind": "int",
+      "help": "Distance for this route",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         255
+        ]
+       ]
+      }
+     },
+     "vrf": {
+      "node": [
+       "vrf"
+      ],
+      "kind": "string",
+      "help": "VRF to leak route",
+      "constraint": {
+       "patterns": [
+        "^(?:(default))$"
+       ],
+       "validators": [
+        {
+         "name": "vrf-name"
+        }
+       ]
+      }
+     }
+    }
+   },
+   "next_hop": {
+    "node": [
+     "next-hop"
+    ],
+    "kind": "map",
+    "help": "IPv6 gateway address",
+    "constraint": {},
+    "key": {
+     "validators": [
+      {
+       "name": "ipv6-address"
+      }
+     ]
+    },
+    "children": {
+     "bfd": {
+      "node": [
+       "bfd"
+      ],
+      "kind": "object",
+      "help": "BFD monitoring",
+      "constraint": {},
+      "children": {
+       "multi_hop_source_address": {
+        "node": [
+         "multi-hop",
+         "source-address"
+        ],
+        "kind": "string",
+        "help": "",
+        "constraint": {}
+       },
+       "profile": {
+        "node": [
+         "profile"
+        ],
+        "kind": "string",
+        "help": "Use settings from BFD profile",
+        "constraint": {}
+       }
+      }
+     },
+     "disable": {
+      "node": [
+       "disable"
+      ],
+      "kind": "flag",
+      "help": "Disable instance",
+      "constraint": {}
+     },
+     "distance": {
+      "node": [
+       "distance"
+      ],
+      "kind": "int",
+      "help": "Distance for this route",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         255
+        ]
+       ]
+      }
+     },
+     "interface": {
+      "node": [
+       "interface"
+      ],
+      "kind": "string",
+      "help": "Gateway interface name",
+      "constraint": {}
+     },
+     "vrf": {
+      "node": [
+       "vrf"
+      ],
+      "kind": "string",
+      "help": "VRF to leak route",
+      "constraint": {
+       "patterns": [
+        "^(?:(default))$"
+       ],
+       "validators": [
+        {
+         "name": "vrf-name"
+        }
+       ]
+      }
+     }
+    }
+   },
+   "reject": {
+    "node": [
+     "reject"
+    ],
+    "kind": "object",
+    "help": "Emit an ICMP unreachable when matched",
+    "constraint": {},
+    "children": {
+     "distance": {
+      "node": [
+       "distance"
+      ],
+      "kind": "int",
+      "help": "Distance for this route",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         255
+        ]
+       ]
+      }
+     },
+     "tag": {
+      "node": [
+       "tag"
+      ],
+      "kind": "int",
+      "help": "Tag value for this route",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         4294967295
+        ]
+       ]
+      }
+     }
+    }
+   }
+  }
  }
 ]

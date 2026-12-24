@@ -71,6 +71,7 @@ The generator obeys these rules:
 | Leaf with many values | `Set` of `String` |
 | Leaf without a value | `Bool`, with the default value `false` |
 | Tag node | `Map` of nested objects. The key is the tag value. |
+| Other node that has a function without content, for example `blackhole` | Nested object. The overlay selects this type. |
 | Other node | No attribute. The names of its leaves contain the name of the node: `ip adjust-mss` becomes `ip_adjust_mss`. |
 
 VyOS regular expressions use the PCRE syntax. Go uses RE2. A manual table connects the VyOS validator names to Go functions. VyOS accepts a value if one item of a constraint accepts it (logical OR). If the provider cannot use one item, the generator removes the full constraint and writes it in the report.

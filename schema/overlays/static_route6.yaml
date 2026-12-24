@@ -1,0 +1,19 @@
+resource: vyos_static_route6
+path: [protocols, static, route6, "{prefix}"]
+attributes:
+  description: {}
+  # These nodes have a function without content.
+  blackhole: { attributes: { distance: {}, tag: {} } }
+  reject: { attributes: { distance: {}, tag: {} } }
+  interface:
+    attributes:
+      disable: {}
+      distance: {}
+      vrf: {}
+  next-hop:
+    attributes:
+      disable: {}
+      distance: {}
+      vrf: {}
+      interface: {}
+      bfd: { attributes: { profile: {}, multi-hop/source-address: {} } }

@@ -181,6 +181,31 @@ attributes:
 	}
 }
 
+func TestObjectOverlay(t *testing.T) {
+	g := newGenerator(t)
+	def, err := g.definition([]byte(route + `attributes:
+  blackhole: { attributes: { distance: {} } }
+  next-hop: { attributes: { bfd: { attributes: { multi-hop/source-address: {} } } } }`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	blackhole, bfd := def.Attributes["blackhole"], def.Attributes["next_hop"].Children["bfd"]
+	if blackhole.Kind != schema.Object || blackhole.Key != nil || !reflect.DeepEqual(blackhole.Children["distance"].Node, []string{"distance"}) {
+		t.Errorf("got %+v", blackhole)
+	}
+	if bfd.Kind != schema.Object || !reflect.DeepEqual(bfd.Children["multi_hop_source_address"].Node, []string{"multi-hop", "source-address"}) {
+		t.Errorf("got %+v", bfd)
+	}
+	text := strings.Join(g.report, "\n")
+	for _, item := range []string{"blackhole/tag", "next-hop/bfd/profile", "reject"} {
+		if !strings.Contains(text, "r "+item+": not in the overlay") {
+			t.Errorf("the report does not contain %s", item)
+		}
+	}
+}
+
+const route = "resource: r\npath: [protocols, static, route, \"{prefix}\"]\n"
+
 func TestIncorrectOverlays(t *testing.T) {
 	g := newGenerator(t)
 	const dummy = "resource: r\npath: [interfaces, dummy, \"{name}\"]\n"
@@ -191,13 +216,16 @@ func TestIncorrectOverlays(t *testing.T) {
 		"same name":         {dummy + "attributes: { mtu: {}, mac: { name: mtu } }", `"mtu"`},
 		"name of a key":     {dummy + "attributes: { mtu: { name: name } }", `"name"`},
 		"node, not a leaf":  {dummy + "attributes: { mirror: {} }", "mirror"},
-		"tag, no entry":     {ethernet + "attributes: { vif: {} }", "vif is a tag node"},
+		"tag, no entry":     {ethernet + "attributes: { vif: {} }", "vif: write the nodes"},
 		"through a tag":     {ethernet + "attributes: { vif/address: {} }", "goes through a tag node"},
-		"entry of a leaf":   {ethernet + "attributes: { mtu: { attributes: { a: {} } } }", "only for a tag node"},
+		"entry of a leaf":   {ethernet + "attributes: { mtu: { attributes: { a: {} } } }", "not possible for a leaf"},
 		"same entry name":   {ethernet + "attributes: { vif: { attributes: { mtu: {}, mac: { name: mtu } } } }", "vif/mtu and vif/mac"},
 		"absent in entry":   {ethernet + "attributes: { vif: { attributes: { absent: {} } } }", "vif/absent"},
-		"sensitive map":     {ethernet + "attributes: { vif: { sensitive: true, attributes: { mtu: {} } } }", "not possible for a tag node"},
+		"sensitive map":     {ethernet + "attributes: { vif: { sensitive: true, attributes: { mtu: {} } } }", "not possible for a node that is not a leaf"},
 		"secret in entry":   {"resource: r\npath: [vpn, ipsec, authentication]\nattributes: { psk: { attributes: { secret: {} } } }", "psk/secret can be a secret"},
+		"flat and object":   {route + "attributes: { blackhole/tag: {}, blackhole: { attributes: { distance: {} } } }", "in the attributes of blackhole"},
+		"empty object":      {route + "attributes: { blackhole: { attributes: {} } }", "blackhole: write the nodes"},
+		"sensitive object":  {route + "attributes: { blackhole: { sensitive: true, attributes: { tag: {} } } }", "not possible for a node"},
 		"preset, no key":    {"resource: r\npath: [interfaces]\npreset: true", "preset"},
 		"reserved kind":     {dummy + "attributes: { mtu: { kind: map } }", "map"},
 		"secret":            {"resource: r\npath: [vpn, ipsec, authentication, psk, \"{name}\"]\nattributes: { secret: {} }", "sensitive"},

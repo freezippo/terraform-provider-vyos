@@ -94,6 +94,9 @@ func addValues(tree *engine.Tree, path []string, attributes map[string]*schema.A
 			if len(items) > 0 {
 				tree.Set(node, items...)
 			}
+		case types.Object:
+			tree.Set(node) // an object can have no attributes
+			addValues(tree, node, a.Children, v.Attributes(), diags)
 		case types.Map:
 			for key, entry := range v.Elements() {
 				tree.Set(slices.Concat(node, []string{key})) // an entry can have no attributes
@@ -133,12 +136,14 @@ func attributeType(a *schema.Attribute) attr.Type {
 		return types.SetType{ElemType: types.StringType}
 	case schema.Map:
 		return types.MapType{ElemType: entryType(a)}
+	case schema.Object:
+		return entryType(a)
 	default:
 		return types.StringType
 	}
 }
 
-// entryType is the type of one entry of a map.
+// entryType is the type of an object, or of one entry of a map.
 func entryType(a *schema.Attribute) types.ObjectType {
 	result := map[string]attr.Type{}
 	for name, child := range a.Children {
@@ -167,24 +172,23 @@ func toValue(p path.Path, a *schema.Attribute, node *engine.Tree) (attr.Value, d
 			items = append(items, types.StringValue(v))
 		}
 		return types.SetValue(types.StringType, items)
+	case schema.Object:
+		if node == nil {
+			return types.ObjectNull(entryType(a).AttrTypes), nil
+		}
+		return toObject(p, a, node)
 	case schema.Map:
 		if node == nil {
 			return types.MapNull(entryType(a)), nil
 		}
 		entries := map[string]attr.Value{}
 		for key, entry := range node.Children {
-			values := map[string]attr.Value{}
-			for name, child := range a.Children {
-				value, d := toValue(p.AtMapKey(key).AtName(name), child, entry.Get(child.Node...))
-				diags.Append(d...)
-				values[name] = value
-			}
-			if diags.HasError() {
-				return nil, diags
-			}
-			object, d := types.ObjectValue(entryType(a).AttrTypes, values)
+			object, d := toObject(p.AtMapKey(key), a, entry)
 			diags.Append(d...)
 			entries[key] = object
+		}
+		if diags.HasError() {
+			return nil, diags
 		}
 		result, d := types.MapValue(entryType(a), entries)
 		diags.Append(d...)
@@ -207,4 +211,21 @@ func toValue(p path.Path, a *schema.Attribute, node *engine.Tree) (attr.Value, d
 		return unknown("an integer")
 	}
 	return types.Int64Value(n), nil
+}
+
+// toObject changes the content of an object, or of one entry of a map.
+func toObject(p path.Path, a *schema.Attribute, node *engine.Tree) (attr.Value, diag.Diagnostics) {
+	var diags diag.Diagnostics
+	values := map[string]attr.Value{}
+	for name, child := range a.Children {
+		value, d := toValue(p.AtName(name), child, node.Get(child.Node...))
+		diags.Append(d...)
+		values[name] = value
+	}
+	if diags.HasError() {
+		return nil, diags
+	}
+	object, d := types.ObjectValue(entryType(a).AttrTypes, values)
+	diags.Append(d...)
+	return object, diags
 }

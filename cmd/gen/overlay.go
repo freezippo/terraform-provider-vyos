@@ -31,7 +31,7 @@ type overlayAttribute struct {
 	Kind       schema.Kind                 `yaml:"kind"`
 	Required   bool                        `yaml:"required"`
 	Sensitive  *bool                       `yaml:"sensitive"`
-	Attributes map[string]overlayAttribute `yaml:"attributes"` // the nodes of one entry of a tag node
+	Attributes map[string]overlayAttribute `yaml:"attributes"` // the nodes below an object, or in one entry of a tag node
 }
 
 type generator struct {
@@ -125,6 +125,11 @@ func (g *generator) attributes(resource, where string, base []string, root *cata
 			return nil, fmt.Errorf("%s and %s have the same attribute name %q", where+path, other, name)
 		}
 		names[name] = where + path
+		for other, d := range decisions {
+			if d.Attributes != nil && strings.HasPrefix(path, other+"/") {
+				return nil, fmt.Errorf("%s: write this node in the attributes of %s", where+path, where+other)
+			}
+		}
 		a, err := g.attribute(resource, where, base, root, path, decision)
 		if err != nil {
 			return nil, err
@@ -148,13 +153,16 @@ func (g *generator) attribute(resource, where string, base []string, root *catal
 	full := slices.Concat(base, parts)
 	path = where + path
 	if node.Type == catalog.Tag {
-		return g.mapAttribute(resource, path, full, parts, node, decision)
+		return g.nestedAttribute(resource, path, full, parts, node, decision)
+	}
+	if node.Type == catalog.Other && decision.Attributes != nil {
+		return g.nestedAttribute(resource, path, full, parts, node, decision)
 	}
 	if node.Type != catalog.Leaf {
-		return nil, fmt.Errorf("%s is not a leaf or a tag node. Write the paths of its leaves", path)
+		return nil, fmt.Errorf("%s is not a leaf or a tag node. Write the paths of its leaves, or use attributes", path)
 	}
 	if decision.Attributes != nil {
-		return nil, fmt.Errorf("%s: attributes is possible only for a tag node", path)
+		return nil, fmt.Errorf("%s: attributes is not possible for a leaf", path)
 	}
 	if secretName.MatchString(parts[len(parts)-1]) && decision.Sensitive == nil {
 		return nil, fmt.Errorf("%s can be a secret. Set sensitive to true or false in the overlay", path)
@@ -198,22 +206,25 @@ func (g *generator) attribute(resource, where string, base []string, root *catal
 	return a, nil
 }
 
-func (g *generator) mapAttribute(resource, path string, full, parts []string, node *catalog.Node, decision overlayAttribute) (*schema.Attribute, error) {
+// nestedAttribute makes a map for a tag node, or an object for a different node.
+func (g *generator) nestedAttribute(resource, path string, full, parts []string, node *catalog.Node, decision overlayAttribute) (*schema.Attribute, error) {
 	if len(decision.Attributes) == 0 {
-		return nil, fmt.Errorf("%s is a tag node. Write the nodes of one entry in attributes", path)
+		return nil, fmt.Errorf("%s: write the nodes of the object, or of one entry of the tag node, in attributes", path)
 	}
 	if decision.Kind != "" || decision.Sensitive != nil {
-		return nil, fmt.Errorf("%s: kind and sensitive are not possible for a tag node", path)
+		return nil, fmt.Errorf("%s: kind and sensitive are not possible for a node that is not a leaf", path)
 	}
 	info := g.info[strings.Join(full, "/")]
-	key, _ := g.constraint(resource+" "+path, info)
 	children, err := g.attributes(resource, path+"/", full, node, decision.Attributes, map[string]string{})
 	if err != nil {
 		return nil, err
 	}
-	return &schema.Attribute{
-		Node: parts, Kind: schema.Map, Required: decision.Required, Help: info.Help, Key: &key, Children: children,
-	}, nil
+	a := &schema.Attribute{Node: parts, Kind: schema.Object, Required: decision.Required, Help: info.Help, Children: children}
+	if node.Type == catalog.Tag {
+		key, _ := g.constraint(resource+" "+path, info)
+		a.Kind, a.Key = schema.Map, &key
+	}
+	return a, nil
 }
 
 // constraint changes the XML information to a constraint of the provider. If one item is not
@@ -266,7 +277,7 @@ func (g *generator) reportUnmanaged(resource, where, prefix string, node *catalo
 		inside := func(p string) bool { return strings.HasPrefix(p, path+"/") }
 		child := node.Children[name]
 		if decision, ok := decisions[path]; ok {
-			if child.Type == catalog.Tag {
+			if decision.Attributes != nil {
 				g.reportUnmanaged(resource, where+path+"/", "", child, decision.Attributes, nil)
 			}
 			continue

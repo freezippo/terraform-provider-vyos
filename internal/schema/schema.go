@@ -18,7 +18,8 @@ const (
 	Int    Kind = "int"
 	Flag   Kind = "flag"
 	Set    Kind = "set"
-	Map    Kind = "map" // a tag node. Children contains the attributes of one entry.
+	Map    Kind = "map"    // a tag node. Children contains the attributes of one entry.
+	Object Kind = "object" // a node that has a function without content, for example "blackhole"
 )
 
 // Definition describes one resource type.
@@ -51,7 +52,7 @@ type Attribute struct {
 	Default    *string               `json:"default,omitempty"`
 	Constraint Constraint            `json:"constraint"`
 	Key        *Constraint           `json:"key,omitempty"`      // map: the constraint of the tag value
-	Children   map[string]*Attribute `json:"children,omitempty"` // map: the nodes are relative to the entry
+	Children   map[string]*Attribute `json:"children,omitempty"` // object and map: the nodes are relative to the node or the entry
 }
 
 // KeyName gives the name of the key attribute if the path item is a key, for example "{name}".

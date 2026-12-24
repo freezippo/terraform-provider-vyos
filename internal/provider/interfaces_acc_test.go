@@ -32,6 +32,23 @@ func ports(t *testing.T) bench {
 	return acceptance(t)
 }
 
+// routes gives access to the static routes of the tests. The tests remove these routes.
+func routes(t *testing.T) bench {
+	t.Helper()
+	if os.Getenv("VYOS_TEST_ROUTES") != "1" {
+		t.Skip("set VYOS_TEST_ROUTES=1 to add and remove the routes 198.51.100.0/24 and 2001:db8:100::/48 on the test router")
+	}
+	return acceptance(t)
+}
+
+func TestAccStaticRoute(t *testing.T) {
+	routes(t).staticRoute("", "198.51.100.0/24", "10.99.77.201", "10.99.77.202")
+}
+
+func TestAccStaticRoute6(t *testing.T) {
+	routes(t).staticRoute("6", "2001:db8:100::/48", "2001:db8::1", "2001:db8::2")
+}
+
 func TestAccLoopback(t *testing.T) { ports(t).loopback() }
 
 func TestAccEthernet(t *testing.T) {

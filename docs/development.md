@@ -58,7 +58,7 @@ This document tells you how to build, install and test the provider.
 
 ## Run the acceptance tests
 
-**Warning:** Use a test router only. The tests add and remove the interfaces from `dum900` to `dum999`. If `VYOS_TEST_PORTS=1` is set, they also change and remove the configuration of `lo`, `eth1`, `eth2`, `eth3` and `bond900`.
+**Warning:** Use a test router only. The tests add and remove the interfaces from `dum900` to `dum999`. If `VYOS_TEST_PORTS=1` is set, they also change and remove the configuration of `lo`, `eth1`, `eth2`, `eth3` and `bond900`. If `VYOS_TEST_ROUTES=1` is set, they add and remove the static routes `198.51.100.0/24` and `2001:db8:100::/48`.
 
 1. Open an SSH tunnel to the API of the test router. Replace the values in angle brackets:
 
@@ -92,6 +92,7 @@ This document tells you how to build, install and test the provider.
 | Item | Function |
 |---|---|
 | `attributes` in a tag node | The nodes of one entry. The attribute becomes a map. See `vif` in `interface_ethernet.yaml`. |
+| `attributes` in a different node | The attribute becomes an object. Use this only for a node that has a function without content, for example `blackhole`. |
 | `common` | A place for a YAML anchor. The generator ignores it. Use `<<: *common` to use the same attributes two times. |
 | `preset: true` | VyOS makes the entry itself, for example `eth1`. The destroy operation removes only the content. |
 | `keep` | Paths that the provider never removes, for example `hw-id`. |

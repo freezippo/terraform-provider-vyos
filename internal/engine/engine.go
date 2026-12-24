@@ -266,7 +266,10 @@ func sensitive(attributes map[string]*schema.Attribute, t *Tree) []string {
 			for _, name := range node.names() {
 				result = append(result, sensitive(a.Children, node.Children[name])...)
 			}
-		} else if a.Sensitive && node != nil {
+			continue
+		}
+		result = append(result, sensitive(a.Children, node)...)
+		if a.Sensitive && node != nil {
 			result = append(result, node.Values...)
 		}
 	}

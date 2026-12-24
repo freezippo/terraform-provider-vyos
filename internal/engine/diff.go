@@ -38,7 +38,9 @@ func sets(attributes map[string]*schema.Attribute, base []string, current, desir
 			}
 			continue
 		}
-		if len(want.Values) == 0 && have == nil {
+		inside := sets(a.Children, with(base, a.Node...), have, want) // only an object has children
+		cmds = append(cmds, inside...)
+		if len(want.Values)+len(inside) == 0 && have == nil {
 			cmds = append(cmds, set(base, a.Node))
 		}
 		for _, value := range sorted(want.Values) {
@@ -75,6 +77,8 @@ func deletes(l layout, base, path []string, current, desired *Tree) []client.Com
 				}
 				cmds = append(cmds, deletes(newLayout(a.Children), with(with(base, p...), entry), nil, have.Children[entry], want.Children[entry])...)
 			}
+		case a.Kind == schema.Object:
+			cmds = append(cmds, deletes(newLayout(a.Children), with(base, p...), nil, have, want)...)
 		case a.Kind == schema.Set:
 			for _, value := range sorted(have.Values) {
 				if !slices.Contains(want.Values, value) {
@@ -185,6 +189,8 @@ func compare(attributes map[string]*schema.Attribute, prefix string, a, b *Tree)
 		if attribute.Kind != schema.Map {
 			if (x == nil) != (y == nil) || x != nil && !slices.Equal(sorted(x.Values), sorted(y.Values)) {
 				result = append(result, path)
+			} else {
+				result = append(result, compare(attribute.Children, path+" ", x, y)...)
 			}
 			continue
 		}

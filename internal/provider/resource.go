@@ -83,14 +83,14 @@ func attributeSchema(a *schema.Attribute) resourceschema.Attribute {
 				setvalidator.ValueStringsAre(plainText{}, constraint{a.Constraint}),
 			},
 		}
-	case schema.Map:
-		children := map[string]resourceschema.Attribute{}
-		for name, child := range a.Children {
-			children[name] = attributeSchema(child)
+	case schema.Object:
+		return resourceschema.SingleNestedAttribute{
+			Required: a.Required, Optional: !a.Required, Description: description, Attributes: childSchemas(a),
 		}
+	case schema.Map:
 		return resourceschema.MapNestedAttribute{
 			Required: a.Required, Optional: !a.Required, Description: description,
-			NestedObject: resourceschema.NestedAttributeObject{Attributes: children},
+			NestedObject: resourceschema.NestedAttributeObject{Attributes: childSchemas(a)},
 			Validators: []validator.Map{
 				mapvalidator.SizeAtLeast(1),
 				mapvalidator.KeysAre(plainText{}, constraint{*a.Key}),
@@ -102,6 +102,14 @@ func attributeSchema(a *schema.Attribute) resourceschema.Attribute {
 			Validators: []validator.String{plainText{}, constraint{a.Constraint}},
 		}
 	}
+}
+
+func childSchemas(a *schema.Attribute) map[string]resourceschema.Attribute {
+	result := map[string]resourceschema.Attribute{}
+	for name, child := range a.Children {
+		result[name] = attributeSchema(child)
+	}
+	return result
 }
 
 func sentence(text string) string {

@@ -46,6 +46,14 @@ var validators = map[string]func(string) bool{
 		p, err := netip.ParsePrefix(s)
 		return err == nil && p.Addr().Is4()
 	},
+	"ipv6-address": func(s string) bool {
+		a, err := netip.ParseAddr(s)
+		return err == nil && a.Is6()
+	},
+	"ipv6-prefix": func(s string) bool {
+		p, err := netip.ParsePrefix(s)
+		return err == nil && p.Addr().Is6()
+	},
 	"mac-address": regexp.MustCompile(`^([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$`).MatchString,
 	"vrf-name": func(s string) bool {
 		return len(s) >= 1 && len(s) <= 15 && s != "lo" && !interfacePrefix.MatchString(s)

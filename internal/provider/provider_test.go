@@ -118,10 +118,13 @@ func TestConvertMaps(t *testing.T) {
 		"vif": {Node: []string{"vif"}, Kind: schema.Map, Key: &schema.Constraint{}, Children: map[string]*schema.Attribute{
 			"disable": flag,
 			"mtu":     {Node: []string{"ip", "mtu"}, Kind: schema.Int},
-			"vif_c":   {Node: []string{"vif-c"}, Kind: schema.Map, Key: &schema.Constraint{}, Children: map[string]*schema.Attribute{"disable": flag}},
+			"bfd": {Node: []string{"x", "bfd"}, Kind: schema.Object, Children: map[string]*schema.Attribute{
+				"disable": flag, "profile": {Node: []string{"profile"}, Kind: schema.String},
+			}},
+			"vif_c": {Node: []string{"vif-c"}, Kind: schema.Map, Key: &schema.Constraint{}, Children: map[string]*schema.Attribute{"disable": flag}},
 		}},
 	}}
-	const text = `{"vif": {"10": {}, "20": {"disable": {}, "ip": {"mtu": "1400"}, "vif-c": {"7": {"disable": {}}, "8": {}}}}}`
+	const text = `{"vif": {"10": {}, "20": {"disable": {}, "ip": {"mtu": "1400"}, "vif-c": {"7": {"disable": {}}, "8": {}}}, "30": {"x": {"bfd": {}}}, "40": {"x": {"bfd": {"profile": "a"}}}}}`
 	for _, text := range []string{`{}`, text} {
 		state := emptyState(t, def)
 		if d := fromTree(ctx, def, parse(t, text), state); d.HasError() {

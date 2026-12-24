@@ -107,7 +107,7 @@ func (t *Tree) Paths() []string {
 	return result
 }
 
-// layout tells which nodes one level of a definition contains. A map node is a leaf of the layout.
+// layout tells which nodes one level of a definition contains. A map or object node is a leaf of the layout.
 type layout struct {
 	leaves  map[string]*schema.Attribute
 	parents map[string]bool
@@ -132,7 +132,7 @@ func with(path []string, items ...string) []string {
 
 // Split separates the nodes in the definition from the other nodes. It ignores the paths in Exclude
 // and Keep. It also ignores an empty parent node and an empty map node: VyOS can keep these nodes
-// after it removes the last child.
+// after it removes the last child. An empty object node is not ignored, because it has a function.
 func Split(def *schema.Definition, t *Tree) (managed, unmanaged *Tree) {
 	ignore := map[string]bool{}
 	for _, path := range slices.Concat(def.Exclude, def.Keep) {
@@ -159,6 +159,12 @@ func split(attributes map[string]*schema.Attribute, ignore map[string]bool, t *T
 					if len(u.Children) > 0 {
 						unmanaged.put(with(p, entry), u)
 					}
+				}
+			case a != nil && a.Kind == schema.Object:
+				m, u := split(a.Children, nil, child)
+				managed.put(p, m)
+				if len(u.Children) > 0 {
+					unmanaged.put(p, u)
 				}
 			case a != nil:
 				managed.put(p, child)
