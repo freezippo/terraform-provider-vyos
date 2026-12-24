@@ -129,15 +129,70 @@ func TestRules(t *testing.T) {
 	})
 }
 
+func TestMapOverlay(t *testing.T) {
+	g := newGenerator(t)
+	def, err := g.definition([]byte(`
+resource: r
+path: [interfaces, ethernet, "{name}"]
+preset: true
+keep: [hw-id]
+common: &common
+  address: { name: addresses }
+  ip/adjust-mss: {}
+attributes:
+  <<: *common
+  dhcpv6-options/pd:
+    attributes:
+      length: {}
+      interface: { attributes: { sla-id: {} } }
+  vif: { attributes: { <<: *common, egress-qos: {} } }
+`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !def.Preset || len(def.Attributes) != 4 {
+		t.Errorf("got %+v", def)
+	}
+	vif := def.Attributes["vif"]
+	if vif.Kind != schema.Map || !vif.Key.Check("4094") || vif.Key.Check("4095") || len(vif.Children) != 3 {
+		t.Errorf("vif: %+v", vif)
+	}
+	if mss := vif.Children["ip_adjust_mss"]; mss == nil || !reflect.DeepEqual(mss.Node, []string{"ip", "adjust-mss"}) || mss.Help == "" {
+		t.Errorf("mss: %+v", mss)
+	}
+	pd := def.Attributes["dhcpv6_options_pd"]
+	if !reflect.DeepEqual(pd.Node, []string{"dhcpv6-options", "pd"}) || pd.Children["interface"].Children["sla_id"] == nil {
+		t.Errorf("pd: %+v", pd)
+	}
+	text := strings.Join(g.report, "\n") + "\n"
+	for item, want := range map[string]bool{
+		"vif/mirror": true, "vif/ip/arp-cache-timeout": true, "dhcpv6-options/pd/interface/address": true, "vif-s": true,
+		"vif": false, "vif/address": false, "hw-id": false,
+	} {
+		if strings.Contains(text, "r "+item+": not in the overlay\n") != want {
+			t.Errorf("report of %s: want %v", item, want)
+		}
+	}
+}
+
 func TestIncorrectOverlays(t *testing.T) {
 	g := newGenerator(t)
 	const dummy = "resource: r\npath: [interfaces, dummy, \"{name}\"]\n"
+	const ethernet = "resource: r\npath: [interfaces, ethernet, \"{name}\"]\n"
 	for name, tt := range map[string]struct{ text, message string }{
 		"unknown attribute": {dummy + "attributes: { ip/absent: {} }", "ip/absent"},
 		"unknown path":      {"resource: r\npath: [interfaces, absent]", "interfaces absent"},
 		"same name":         {dummy + "attributes: { mtu: {}, mac: { name: mtu } }", `"mtu"`},
 		"name of a key":     {dummy + "attributes: { mtu: { name: name } }", `"name"`},
 		"node, not a leaf":  {dummy + "attributes: { mirror: {} }", "mirror"},
+		"tag, no entry":     {ethernet + "attributes: { vif: {} }", "vif is a tag node"},
+		"through a tag":     {ethernet + "attributes: { vif/address: {} }", "goes through a tag node"},
+		"entry of a leaf":   {ethernet + "attributes: { mtu: { attributes: { a: {} } } }", "only for a tag node"},
+		"same entry name":   {ethernet + "attributes: { vif: { attributes: { mtu: {}, mac: { name: mtu } } } }", "vif/mtu and vif/mac"},
+		"absent in entry":   {ethernet + "attributes: { vif: { attributes: { absent: {} } } }", "vif/absent"},
+		"sensitive map":     {ethernet + "attributes: { vif: { sensitive: true, attributes: { mtu: {} } } }", "not possible for a tag node"},
+		"secret in entry":   {"resource: r\npath: [vpn, ipsec, authentication]\nattributes: { psk: { attributes: { secret: {} } } }", "psk/secret can be a secret"},
+		"preset, no key":    {"resource: r\npath: [interfaces]\npreset: true", "preset"},
 		"reserved kind":     {dummy + "attributes: { mtu: { kind: map } }", "map"},
 		"secret":            {"resource: r\npath: [vpn, ipsec, authentication, psk, \"{name}\"]\nattributes: { secret: {} }", "sensitive"},
 		"unknown field":     {dummy + "attributes: { mtu: { requird: true } }", "requird"},

@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"fmt"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -20,13 +21,16 @@ type overlay struct {
 	Attributes map[string]overlayAttribute `yaml:"attributes"`
 	Exclude    []string                    `yaml:"exclude"`
 	Keep       []string                    `yaml:"keep"`
+	Preset     bool                        `yaml:"preset"`
+	Common     map[string]overlayAttribute `yaml:"common"` // only for a YAML anchor
 }
 
 type overlayAttribute struct {
-	Name      string      `yaml:"name"`
-	Kind      schema.Kind `yaml:"kind"`
-	Required  bool        `yaml:"required"`
-	Sensitive *bool       `yaml:"sensitive"`
+	Name       string                      `yaml:"name"`
+	Kind       schema.Kind                 `yaml:"kind"`
+	Required   bool                        `yaml:"required"`
+	Sensitive  *bool                       `yaml:"sensitive"`
+	Attributes map[string]overlayAttribute `yaml:"attributes"` // the nodes of one entry of a tag node
 }
 
 type generator struct {
@@ -56,7 +60,7 @@ func (g *generator) definition(text []byte) (*schema.Definition, error) {
 	fail := func(format string, args ...any) error {
 		return fmt.Errorf("%s: %w", o.Resource, fmt.Errorf(format, args...))
 	}
-	def := &schema.Definition{Name: o.Resource, Path: o.Path, Keys: []schema.Key{}, Attributes: map[string]*schema.Attribute{}}
+	def := &schema.Definition{Name: o.Resource, Path: o.Path, Preset: o.Preset, Keys: []schema.Key{}}
 
 	names := map[string]string{} // attribute name to its source
 	var base []string            // the path without the keys
@@ -83,57 +87,79 @@ func (g *generator) definition(text []byte) (*schema.Definition, error) {
 		return nil, fail("the path %s is not in the catalog", strings.Join(base, " "))
 	}
 	def.Help = g.info[strings.Join(base, "/")].Help
-
-	for _, path := range sortedKeys(o.Attributes) {
-		decision := o.Attributes[path]
-		name := decision.Name
-		if name == "" {
-			name = strings.NewReplacer("/", "_", "-", "_").Replace(path)
-		}
-		if !attributeName.MatchString(name) {
-			return nil, fail("incorrect attribute name %q", name)
-		}
-		if other := names[name]; other != "" {
-			return nil, fail("%s and %s have the same attribute name %q", path, other, name)
-		}
-		names[name] = path
-		a, err := g.attribute(o.Resource, base, root, path, decision)
-		if err != nil {
-			return nil, fail("%w", err)
-		}
-		def.Attributes[name] = a
+	if _, ok := schema.KeyName(o.Path[len(o.Path)-1]); o.Preset && !ok {
+		return nil, fail("preset is possible only if the path ends with a key")
 	}
 
 	var err error
+	if def.Attributes, err = g.attributes(o.Resource, "", base, root, o.Attributes, names); err != nil {
+		return nil, fail("%w", err)
+	}
 	if def.Exclude, err = paths(root, o.Exclude); err != nil {
 		return nil, fail("exclude: %w", err)
 	}
 	if def.Keep, err = paths(root, o.Keep); err != nil {
 		return nil, fail("keep: %w", err)
 	}
-	g.reportUnmanaged(o, "", root)
+	g.reportUnmanaged(o.Resource, "", "", root, o.Attributes, append(o.Exclude, o.Keep...))
 	return def, nil
 }
 
-func (g *generator) attribute(resource string, base []string, root *catalog.Node, path string, decision overlayAttribute) (*schema.Attribute, error) {
+// attributes joins the decisions for one level with the catalog. The where text is the path of the
+// level for messages. The base is the path of the level without tag values. The names are in use.
+func (g *generator) attributes(resource, where string, base []string, root *catalog.Node,
+	decisions map[string]overlayAttribute, names map[string]string,
+) (map[string]*schema.Attribute, error) {
+	result := map[string]*schema.Attribute{}
+	for _, path := range sortedKeys(decisions) {
+		decision := decisions[path]
+		name := decision.Name
+		if name == "" {
+			name = strings.NewReplacer("/", "_", "-", "_").Replace(path)
+		}
+		if !attributeName.MatchString(name) {
+			return nil, fmt.Errorf("incorrect attribute name %q", name)
+		}
+		if other := names[name]; other != "" {
+			return nil, fmt.Errorf("%s and %s have the same attribute name %q", where+path, other, name)
+		}
+		names[name] = where + path
+		a, err := g.attribute(resource, where, base, root, path, decision)
+		if err != nil {
+			return nil, err
+		}
+		result[name] = a
+	}
+	return result, nil
+}
+
+func (g *generator) attribute(resource, where string, base []string, root *catalog.Node, path string, decision overlayAttribute) (*schema.Attribute, error) {
 	parts := strings.Split(path, "/")
 	node := root
 	for i, part := range parts {
 		if i > 0 && node.Type != catalog.Other {
-			return nil, fmt.Errorf("%s: nodes below a tag node are not possible at this time", path)
+			return nil, fmt.Errorf("%s goes through a tag node or a leaf. For a tag node, use attributes", where+path)
 		}
 		if node = node.Children[part]; node == nil {
-			return nil, fmt.Errorf("%s is not in the catalog", path)
+			return nil, fmt.Errorf("%s is not in the catalog", where+path)
 		}
 	}
+	full := slices.Concat(base, parts)
+	path = where + path
+	if node.Type == catalog.Tag {
+		return g.mapAttribute(resource, path, full, parts, node, decision)
+	}
 	if node.Type != catalog.Leaf {
-		return nil, fmt.Errorf("%s is not a leaf. The kinds object and map are not possible at this time", path)
+		return nil, fmt.Errorf("%s is not a leaf or a tag node. Write the paths of its leaves", path)
+	}
+	if decision.Attributes != nil {
+		return nil, fmt.Errorf("%s: attributes is possible only for a tag node", path)
 	}
 	if secretName.MatchString(parts[len(parts)-1]) && decision.Sensitive == nil {
 		return nil, fmt.Errorf("%s can be a secret. Set sensitive to true or false in the overlay", path)
 	}
 
-	info, ok := g.info[strings.Join(append(append([]string{}, base...), parts...), "/")]
+	info, ok := g.info[strings.Join(full, "/")]
 	if !ok {
 		g.note("%s %s: the node is not in the XML, thus it has no help text", resource, path)
 	}
@@ -169,6 +195,24 @@ func (g *generator) attribute(resource string, base []string, root *catalog.Node
 		return nil, fmt.Errorf("%s: a flag cannot be required", path)
 	}
 	return a, nil
+}
+
+func (g *generator) mapAttribute(resource, path string, full, parts []string, node *catalog.Node, decision overlayAttribute) (*schema.Attribute, error) {
+	if len(decision.Attributes) == 0 {
+		return nil, fmt.Errorf("%s is a tag node. Write the nodes of one entry in attributes", path)
+	}
+	if decision.Kind != "" || decision.Sensitive != nil {
+		return nil, fmt.Errorf("%s: kind and sensitive are not possible for a tag node", path)
+	}
+	info := g.info[strings.Join(full, "/")]
+	key, _ := g.constraint(resource+" "+path, info)
+	children, err := g.attributes(resource, path+"/", full, node, decision.Attributes, map[string]string{})
+	if err != nil {
+		return nil, err
+	}
+	return &schema.Attribute{
+		Node: parts, Kind: schema.Map, Required: decision.Required, Help: info.Help, Key: &key, Children: children,
+	}, nil
 }
 
 // constraint changes the XML information to a constraint of the provider. If one item is not
@@ -211,25 +255,25 @@ func (g *generator) constraint(where string, info Info) (c schema.Constraint, on
 	return c, len(c.Ranges) > 0 && len(c.Patterns)+len(c.Validators) == 0
 }
 
-// reportUnmanaged writes the highest nodes that contain no managed node.
-func (g *generator) reportUnmanaged(o overlay, prefix string, node *catalog.Node) {
+// reportUnmanaged writes the highest nodes that contain no managed node. The prefix is the path
+// from the level, and where is the path of the level.
+func (g *generator) reportUnmanaged(resource, where, prefix string, node *catalog.Node, decisions map[string]overlayAttribute, other []string) {
 	for _, name := range sortedKeys(node.Children) {
 		path := prefix + name
-		used, inside := false, false
-		for managed := range o.Attributes {
-			used = used || managed == path
-			inside = inside || strings.HasPrefix(managed, path+"/")
-		}
-		for _, excluded := range o.Exclude {
-			used = used || excluded == path
-			inside = inside || strings.HasPrefix(excluded, path+"/")
+		inside := func(p string) bool { return strings.HasPrefix(p, path+"/") }
+		child := node.Children[name]
+		if decision, ok := decisions[path]; ok {
+			if child.Type == catalog.Tag {
+				g.reportUnmanaged(resource, where+path+"/", "", child, decision.Attributes, nil)
+			}
+			continue
 		}
 		switch {
-		case used:
-		case inside:
-			g.reportUnmanaged(o, path+"/", node.Children[name])
+		case slices.Contains(other, path):
+		case slices.ContainsFunc(sortedKeys(decisions), inside) || slices.ContainsFunc(other, inside):
+			g.reportUnmanaged(resource, where, path+"/", child, decisions, other)
 		default:
-			g.note("%s %s: not in the overlay", o.Resource, path)
+			g.note("%s %s: not in the overlay", resource, where+path)
 		}
 	}
 }

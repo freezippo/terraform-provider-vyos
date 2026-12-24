@@ -13,12 +13,12 @@ var definitions []byte
 // Kind selects the OpenTofu type of an attribute.
 type Kind string
 
-// The kinds "object" and "map" are reserved for nested nodes.
 const (
 	String Kind = "string"
 	Int    Kind = "int"
 	Flag   Kind = "flag"
 	Set    Kind = "set"
+	Map    Kind = "map" // a tag node. Children contains the attributes of one entry.
 )
 
 // Definition describes one resource type.
@@ -30,6 +30,8 @@ type Definition struct {
 	Attributes map[string]*Attribute `json:"attributes"`
 	Exclude    [][]string            `json:"exclude,omitempty"` // paths of other resource types
 	Keep       [][]string            `json:"keep,omitempty"`    // paths that a destroy operation keeps
+	Preset     bool                  `json:"preset,omitempty"`  // VyOS makes the entry itself, for example "eth1"
+	Raw        bool                  `json:"-"`                 // the resource owns the full path (vyos_config)
 }
 
 // Key is an attribute that is a part of the VyOS path.
@@ -48,7 +50,8 @@ type Attribute struct {
 	Help       string                `json:"help"`
 	Default    *string               `json:"default,omitempty"`
 	Constraint Constraint            `json:"constraint"`
-	Children   map[string]*Attribute `json:"children,omitempty"` // object and map
+	Key        *Constraint           `json:"key,omitempty"`      // map: the constraint of the tag value
+	Children   map[string]*Attribute `json:"children,omitempty"` // map: the nodes are relative to the entry
 }
 
 // KeyName gives the name of the key attribute if the path item is a key, for example "{name}".
