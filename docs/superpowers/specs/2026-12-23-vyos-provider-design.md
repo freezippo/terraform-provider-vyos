@@ -71,7 +71,7 @@ The generator obeys these rules:
 | Leaf with many values | `Set` of `String` |
 | Leaf without a value | `Bool`, with the default value `false` |
 | Tag node | `Map` of nested objects. The key is the tag value. |
-| Other node | Nested object |
+| Other node | No attribute. The names of its leaves contain the name of the node: `ip adjust-mss` becomes `ip_adjust_mss`. |
 
 VyOS regular expressions use the PCRE syntax. Go uses RE2. A manual table connects the VyOS validator names to Go functions. VyOS accepts a value if one item of a constraint accepts it (logical OR). If the provider cannot use one item, the generator removes the full constraint and writes it in the report.
 
@@ -100,7 +100,9 @@ Manual Go code is necessary only for rules between attributes and for special be
 | 6 | `vyos_ipsec_psk` | `vpn ipsec authentication psk <name>` |
 | 6 | `vyos_ipsec_site_to_site_peer` | `vpn ipsec site-to-site peer <name>` |
 
-VLANs (`vif`) are a map in the ethernet and bonding resources.
+VLANs (`vif`) are a map in the ethernet and bonding resources. The provider owns the full map: it removes a VLAN that is not in the configuration.
+
+`vyos_config` has a `path` and a JSON text `config`. It owns all nodes below the path. It cannot manage `service https`.
 
 Phase 1 starts with `vyos_interface_dummy`. This resource is small and safe. It proves the full sequence from the schema to the plan.
 
@@ -128,7 +130,10 @@ resource "vyos_interface_ethernet" "lan" {
 6. There are two exceptions to rule 5:
    - `vyos_interface_ethernet` always keeps `hw-id`. VyOS 1.5 uses this value to identify the physical port. This node is not in the rolling version of the test router.
    - `vyos_bgp` gives an error if neighbors stay on the router.
-7. A create operation gives an error if the path exists. The error tells the user to import the path. `vyos_interface_ethernet` permits a path that contains only `hw-id`.
+7. A create operation gives an error if the path exists. The error tells the user to import the path. `vyos_interface_ethernet` and `vyos_interface_loopback` permit an entry that contains only `hw-id` or empty nodes, because VyOS makes these entries itself.
+8. When you destroy an ethernet or loopback resource, the provider removes the content of the entry. The entry stays on the router.
+
+A bond member must not have addresses or a VRF. If a `vyos_interface_ethernet` resource manages the member, the bonding resource must refer to it (or use `depends_on`), so that OpenTofu changes the member first.
 
 Do not manage one path with `vyos_config` and a typed resource at the same time. The provider cannot find this conflict.
 
@@ -235,6 +240,9 @@ These items were verified on the test router on 2026-12-23 and 2026-12-24.
 | Value with a double quote | HTTP 400. The provider rejects this value during the plan. |
 | Empty value | VyOS accepts and keeps an empty description. The provider rejects empty values. |
 | VRF that does not exist | HTTP 400. |
+| `delete` of the old value and `set` of the new value in one request | Correct, also for a leaf with one value. |
+| `set` for a node that can have children, without a child | The empty node stays, for example `"ip": {}`. |
+| `showConfig` for a node with one child that has the same name | Ambiguous, because a leaf and a tag node give the same format. `vyos_config` then reads the first item of the path. |
 
 These items are not verified:
 

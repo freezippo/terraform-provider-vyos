@@ -58,7 +58,7 @@ This document tells you how to build, install and test the provider.
 
 ## Run the acceptance tests
 
-**Warning:** Use a test router only. The tests add and remove the interfaces from `dum900` to `dum999`.
+**Warning:** Use a test router only. The tests add and remove the interfaces from `dum900` to `dum999`. If `VYOS_TEST_PORTS=1` is set, they also change and remove the configuration of `lo`, `eth1`, `eth2`, `eth3` and `bond900`.
 
 1. Open an SSH tunnel to the API of the test router. Replace the values in angle brackets:
 
@@ -87,7 +87,38 @@ This document tells you how to build, install and test the provider.
 4. Write the provider tests and the acceptance tests.
 5. If the resource needs a rule between two attributes, add a function in `internal/provider/hooks.go`.
 
-At this time, the generator accepts only leaf nodes. It does not accept tag nodes, for example `vif`.
+### Overlay items
+
+| Item | Function |
+|---|---|
+| `attributes` in a tag node | The nodes of one entry. The attribute becomes a map. See `vif` in `interface_ethernet.yaml`. |
+| `common` | A place for a YAML anchor. The generator ignores it. Use `<<: *common` to use the same attributes two times. |
+| `preset: true` | VyOS makes the entry itself, for example `eth1`. The destroy operation removes only the content. |
+| `keep` | Paths that the provider never removes, for example `hw-id`. |
+| `exclude` | Paths that a different resource type manages. |
+
+## Use vyos_config
+
+Use `vyos_config` for a path that has no typed resource:
+
+```hcl
+resource "vyos_config" "ntp" {
+  path = ["service", "ntp"]
+  config = jsonencode({
+    server         = { "time1.vyos.net" = {}, "192.0.2.5" = { pool = {} } }
+    "allow-client" = { address = ["192.0.2.0/24"] }
+  })
+}
+```
+
+- Write `{}` for a node without a value. Do not write `true`.
+- Import ID: the path with spaces, for example `tofu import vyos_config.ntp 'service ntp'`. If an item contains a space, use a JSON list.
+
+**Caution:** This resource removes each node below the path that is not in `config`. Use the longest possible path.
+
+**Caution:** If VyOS changes a value during the commit, OpenTofu shows an error. For example, write `encrypted-password` and not `plaintext-password`.
+
+**Warning:** `config` is not sensitive. If it contains a secret, write `sensitive(jsonencode({ ... }))`. The secret is always in the state.
 
 ## Update the upstream schema
 
