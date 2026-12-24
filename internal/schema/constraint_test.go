@@ -64,6 +64,7 @@ func TestCheck(t *testing.T) {
 		{prefix, "192.0.2.0", false},
 		{fqdn, "r1.example.com", true},
 		{fqdn, "-r1", false},
+		{fqdn, "my_domain.local", true},
 		{ipv6, "2001:db8::1", true},
 		{ipv6, "192.0.2.1", false},
 		{prefix6, "2001:db8::/32", true},

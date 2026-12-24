@@ -62,7 +62,8 @@ var validators = map[string]func(string) bool{
 		_, err := netip.ParsePrefix(s)
 		return err == nil
 	},
-	"fqdn":        regexp.MustCompile(`^[A-Za-z0-9][-.A-Za-z0-9]*$`).MatchString,
+	// The VyOS messages permit an underscore, but the validator in the public source does not.
+	"fqdn":        regexp.MustCompile(`^[A-Za-z0-9_][-.A-Za-z0-9_]*$`).MatchString,
 	"mac-address": regexp.MustCompile(`^([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$`).MatchString,
 	"vrf-name": func(s string) bool {
 		return len(s) >= 1 && len(s) <= 15 && s != "lo" && !interfacePrefix.MatchString(s)
