@@ -3,8 +3,11 @@ package provider
 import (
 	"context"
 	"fmt"
+	"slices"
 	"strconv"
+	"strings"
 
+	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/types"
@@ -15,6 +18,7 @@ import (
 
 // getter is a plan or a state.
 type getter interface {
+	Get(ctx context.Context, target any) diag.Diagnostics
 	GetAttribute(ctx context.Context, p path.Path, target any) diag.Diagnostics
 }
 
@@ -43,80 +47,154 @@ func basePath(ctx context.Context, def *schema.Definition, from getter) ([]strin
 
 // toTree changes the OpenTofu values to a configuration tree.
 func toTree(ctx context.Context, def *schema.Definition, from getter) (*engine.Tree, diag.Diagnostics) {
-	var diags diag.Diagnostics
+	var values types.Object
 	tree := &engine.Tree{}
-	for name, a := range def.Attributes {
-		p := path.Root(name)
-		switch a.Kind {
-		case schema.Flag:
-			var v types.Bool
-			diags.Append(from.GetAttribute(ctx, p, &v)...)
-			if v.ValueBool() {
-				tree.Set(a.Node)
-			}
-		case schema.Int:
-			var v types.Int64
-			diags.Append(from.GetAttribute(ctx, p, &v)...)
-			if !v.IsNull() {
-				tree.Set(a.Node, strconv.FormatInt(v.ValueInt64(), 10))
-			}
-		case schema.Set:
-			var v types.Set
-			diags.Append(from.GetAttribute(ctx, p, &v)...)
-			var items []string
-			if !v.IsNull() {
-				diags.Append(v.ElementsAs(ctx, &items, false)...)
-			}
-			if len(items) > 0 {
-				tree.Set(a.Node, items...)
-			}
-		case schema.String:
-			var v types.String
-			diags.Append(from.GetAttribute(ctx, p, &v)...)
-			if !v.IsNull() {
-				tree.Set(a.Node, v.ValueString())
-			}
-		default:
-			diags.AddAttributeError(p, "Unknown kind", fmt.Sprintf("The provider does not know the kind %q.", a.Kind))
-		}
+	diags := from.Get(ctx, &values)
+	if !diags.HasError() {
+		addValues(tree, nil, def.Attributes, values.Attributes(), &diags)
 	}
 	return tree, diags
 }
 
-// fromTree writes the configuration tree in the state. An absent flag becomes false.
-// All other absent values become null.
+// addValues writes the values of one level in the tree. The path is the path of the level.
+func addValues(tree *engine.Tree, path []string, attributes map[string]*schema.Attribute, values map[string]attr.Value, diags *diag.Diagnostics) {
+	for name, a := range attributes {
+		node := slices.Concat(path, a.Node)
+		value := values[name]
+		if value == nil || value.IsNull() {
+			continue
+		}
+		if value.IsUnknown() {
+			diags.AddError("Unknown value", "The value of "+strings.Join(node, " ")+" is not known.")
+			continue
+		}
+		switch v := value.(type) {
+		case types.Bool:
+			if v.ValueBool() {
+				tree.Set(node)
+			}
+		case types.Int64:
+			tree.Set(node, strconv.FormatInt(v.ValueInt64(), 10))
+		case types.String:
+			tree.Set(node, v.ValueString())
+		case types.Set:
+			var items []string
+			for _, item := range v.Elements() {
+				if s, ok := item.(types.String); ok {
+					items = append(items, s.ValueString())
+				}
+			}
+			if len(items) > 0 {
+				tree.Set(node, items...)
+			}
+		case types.Map:
+			for key, entry := range v.Elements() {
+				tree.Set(slices.Concat(node, []string{key})) // an entry can have no attributes
+				if object, ok := entry.(types.Object); ok {
+					addValues(tree, slices.Concat(node, []string{key}), a.Children, object.Attributes(), diags)
+				}
+			}
+		default:
+			diags.AddError("Internal error", fmt.Sprintf("The provider does not know the type %T of %s.", value, name))
+		}
+	}
+}
+
+// fromTree writes the configuration tree in the state.
 func fromTree(ctx context.Context, def *schema.Definition, tree *engine.Tree, to setter) diag.Diagnostics {
 	var diags diag.Diagnostics
 	for name, a := range def.Attributes {
-		p, node := path.Root(name), tree.Get(a.Node...)
-		var value any
-		switch {
-		case a.Kind == schema.Flag:
-			value = types.BoolValue(node != nil)
-		case a.Kind == schema.Set && node == nil:
-			value = types.SetNull(types.StringType)
-		case a.Kind == schema.Set:
-			set, d := types.SetValueFrom(ctx, types.StringType, node.Values)
-			diags.Append(d...)
-			value = set
-		case a.Kind == schema.Int && node == nil:
-			value = types.Int64Null()
-		case node == nil:
-			value = types.StringNull()
-		case len(node.Values) != 1:
-			diags.AddAttributeError(p, "Unknown data from the router", "The router did not return one value for this attribute.")
-			continue
-		case a.Kind == schema.Int:
-			n, err := strconv.ParseInt(node.Values[0], 10, 64)
-			if err != nil {
-				diags.AddAttributeError(p, "Unknown data from the router", "The router did not return an integer for this attribute.")
-				continue
-			}
-			value = types.Int64Value(n)
-		default:
-			value = types.StringValue(node.Values[0])
+		value, d := toValue(path.Root(name), a, tree.Get(a.Node...))
+		diags.Append(d...)
+		if !d.HasError() {
+			diags.Append(to.SetAttribute(ctx, path.Root(name), value)...)
 		}
-		diags.Append(to.SetAttribute(ctx, p, value)...)
 	}
 	return diags
+}
+
+func attributeType(a *schema.Attribute) attr.Type {
+	switch a.Kind {
+	case schema.Flag:
+		return types.BoolType
+	case schema.Int:
+		return types.Int64Type
+	case schema.Set:
+		return types.SetType{ElemType: types.StringType}
+	case schema.Map:
+		return types.MapType{ElemType: entryType(a)}
+	default:
+		return types.StringType
+	}
+}
+
+// entryType is the type of one entry of a map.
+func entryType(a *schema.Attribute) types.ObjectType {
+	result := map[string]attr.Type{}
+	for name, child := range a.Children {
+		result[name] = attributeType(child)
+	}
+	return types.ObjectType{AttrTypes: result}
+}
+
+// toValue changes a node to an OpenTofu value. An absent flag becomes false.
+// All other absent values become null.
+func toValue(p path.Path, a *schema.Attribute, node *engine.Tree) (attr.Value, diag.Diagnostics) {
+	var diags diag.Diagnostics
+	unknown := func(detail string) (attr.Value, diag.Diagnostics) {
+		diags.AddAttributeError(p, "Unknown data from the router", "The router did not return "+detail+" for this attribute.")
+		return nil, diags
+	}
+	switch a.Kind {
+	case schema.Flag:
+		return types.BoolValue(node != nil), nil
+	case schema.Set:
+		if node == nil {
+			return types.SetNull(types.StringType), nil
+		}
+		items := make([]attr.Value, 0, len(node.Values))
+		for _, v := range node.Values {
+			items = append(items, types.StringValue(v))
+		}
+		return types.SetValue(types.StringType, items)
+	case schema.Map:
+		if node == nil {
+			return types.MapNull(entryType(a)), nil
+		}
+		entries := map[string]attr.Value{}
+		for key, entry := range node.Children {
+			values := map[string]attr.Value{}
+			for name, child := range a.Children {
+				value, d := toValue(p.AtMapKey(key).AtName(name), child, entry.Get(child.Node...))
+				diags.Append(d...)
+				values[name] = value
+			}
+			if diags.HasError() {
+				return nil, diags
+			}
+			object, d := types.ObjectValue(entryType(a).AttrTypes, values)
+			diags.Append(d...)
+			entries[key] = object
+		}
+		result, d := types.MapValue(entryType(a), entries)
+		diags.Append(d...)
+		return result, diags
+	}
+	if node != nil && len(node.Values) != 1 {
+		return unknown("one value")
+	}
+	if a.Kind != schema.Int {
+		if node == nil {
+			return types.StringNull(), nil
+		}
+		return types.StringValue(node.Values[0]), nil
+	}
+	if node == nil {
+		return types.Int64Null(), nil
+	}
+	n, err := strconv.ParseInt(node.Values[0], 10, 64)
+	if err != nil {
+		return unknown("an integer")
+	}
+	return types.Int64Value(n), nil
 }

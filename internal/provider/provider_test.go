@@ -112,6 +112,41 @@ func TestConvert(t *testing.T) {
 	}
 }
 
+func TestConvertMaps(t *testing.T) {
+	flag := &schema.Attribute{Node: []string{"disable"}, Kind: schema.Flag}
+	def := &schema.Definition{Name: "vyos_test", Attributes: map[string]*schema.Attribute{
+		"vif": {Node: []string{"vif"}, Kind: schema.Map, Key: &schema.Constraint{}, Children: map[string]*schema.Attribute{
+			"disable": flag,
+			"mtu":     {Node: []string{"ip", "mtu"}, Kind: schema.Int},
+			"vif_c":   {Node: []string{"vif-c"}, Kind: schema.Map, Key: &schema.Constraint{}, Children: map[string]*schema.Attribute{"disable": flag}},
+		}},
+	}}
+	const text = `{"vif": {"10": {}, "20": {"disable": {}, "ip": {"mtu": "1400"}, "vif-c": {"7": {"disable": {}}, "8": {}}}}}`
+	for _, text := range []string{`{}`, text} {
+		state := emptyState(t, def)
+		if d := fromTree(ctx, def, parse(t, text), state); d.HasError() {
+			t.Fatal(d)
+		}
+		if back, d := toTree(ctx, def, state); d.HasError() || !reflect.DeepEqual(back, parse(t, text)) {
+			t.Errorf("%s: got %v, %v", text, back.Paths(), d)
+		}
+	}
+	state := emptyState(t, def)
+	fromTree(ctx, def, parse(t, text), state)
+	var disable types.Bool
+	var mtu types.Int64
+	entry := path.Root("vif").AtMapKey("10")
+	state.GetAttribute(ctx, entry.AtName("disable"), &disable)
+	state.GetAttribute(ctx, entry.AtName("mtu"), &mtu)
+	if disable.IsNull() || disable.ValueBool() || !mtu.IsNull() {
+		t.Errorf("got %v, %v", disable, mtu)
+	}
+	d := fromTree(ctx, def, parse(t, `{"vif": {"10": {"ip": {"mtu": "auto"}}}}`), emptyState(t, def))
+	if !d.HasError() || !strings.Contains(d.Errors()[0].(interface{ Path() path.Path }).Path().String(), "10") {
+		t.Errorf("got %v", d)
+	}
+}
+
 func TestProviderConfigure(t *testing.T) {
 	configure := func(values map[string]tftypes.Value) provider.ConfigureResponse {
 		p := New()

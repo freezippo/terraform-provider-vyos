@@ -5,6 +5,7 @@ import (
 	"errors"
 	"strings"
 
+	"github.com/hashicorp/terraform-plugin-framework-validators/mapvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/setvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/path"
@@ -80,6 +81,19 @@ func attributeSchema(a *schema.Attribute) resourceschema.Attribute {
 			Validators: []validator.Set{
 				setvalidator.SizeAtLeast(1),
 				setvalidator.ValueStringsAre(plainText{}, constraint{a.Constraint}),
+			},
+		}
+	case schema.Map:
+		children := map[string]resourceschema.Attribute{}
+		for name, child := range a.Children {
+			children[name] = attributeSchema(child)
+		}
+		return resourceschema.MapNestedAttribute{
+			Required: a.Required, Optional: !a.Required, Description: description,
+			NestedObject: resourceschema.NestedAttributeObject{Attributes: children},
+			Validators: []validator.Map{
+				mapvalidator.SizeAtLeast(1),
+				mapvalidator.KeysAre(plainText{}, constraint{*a.Key}),
 			},
 		}
 	default:
