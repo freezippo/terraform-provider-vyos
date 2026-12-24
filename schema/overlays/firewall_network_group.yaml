@@ -1,0 +1,6 @@
+resource: vyos_firewall_network_group
+path: [firewall, group, network-group, "{name}"]
+attributes:
+  description: {}
+  network: { name: networks }
+  include: { name: includes }

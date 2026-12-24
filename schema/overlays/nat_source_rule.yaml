@@ -1,0 +1,33 @@
+resource: vyos_nat_source_rule
+path: [nat, source, rule, "{rule}"]
+attributes:
+  description: {}
+  disable: {}
+  exclude: {}
+  log: {}
+  packet-type: {}
+  protocol: {}
+  outbound-interface/name: {}
+  outbound-interface/group: {}
+  source/address: {}
+  source/fqdn: {}
+  source/port: {}
+  source/group/address-group: {}
+  source/group/domain-group: {}
+  source/group/mac-group: {}
+  source/group/network-group: {}
+  source/group/port-group: {}
+  destination/address: {}
+  destination/fqdn: {}
+  destination/port: {}
+  destination/group/address-group: {}
+  destination/group/domain-group: {}
+  destination/group/mac-group: {}
+  destination/group/network-group: {}
+  destination/group/port-group: {}
+  load-balance/backend: { attributes: { weight: { required: true } } }
+  load-balance/hash: {}
+  translation/address: {}
+  translation/port: {}
+  translation/options/address-mapping: {}
+  translation/options/port-mapping: {}

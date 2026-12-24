@@ -1,5 +1,296 @@
 [
  {
+  "name": "vyos_access_list",
+  "path": [
+   "policy",
+   "access-list",
+   "{number}"
+  ],
+  "help": "IP access-list filter",
+  "keys": [
+   {
+    "name": "number",
+    "help": "IP access-list filter",
+    "constraint": {}
+   }
+  ],
+  "attributes": {
+   "description": {
+    "node": [
+     "description"
+    ],
+    "kind": "string",
+    "help": "Description",
+    "constraint": {
+     "patterns": [
+      "^(?:.{0,255})$"
+     ],
+     "message": "Description too long (limit 255 characters)"
+    }
+   },
+   "rule": {
+    "node": [
+     "rule"
+    ],
+    "kind": "map",
+    "help": "Rule for this access-list",
+    "constraint": {},
+    "key": {
+     "ranges": [
+      [
+       1,
+       65535
+      ]
+     ]
+    },
+    "children": {
+     "action": {
+      "node": [
+       "action"
+      ],
+      "kind": "string",
+      "required": true,
+      "help": "Action to take on entries matching this rule",
+      "constraint": {
+       "patterns": [
+        "^(?:(permit|deny))$"
+       ]
+      }
+     },
+     "description": {
+      "node": [
+       "description"
+      ],
+      "kind": "string",
+      "help": "Description",
+      "constraint": {
+       "patterns": [
+        "^(?:.{0,255})$"
+       ],
+       "message": "Description too long (limit 255 characters)"
+      }
+     },
+     "destination_any": {
+      "node": [
+       "destination",
+       "any"
+      ],
+      "kind": "flag",
+      "help": "Any IP address to match",
+      "constraint": {}
+     },
+     "destination_host": {
+      "node": [
+       "destination",
+       "host"
+      ],
+      "kind": "string",
+      "help": "Single host IP address to match",
+      "constraint": {
+       "validators": [
+        {
+         "name": "ipv4-address"
+        }
+       ]
+      }
+     },
+     "destination_inverse_mask": {
+      "node": [
+       "destination",
+       "inverse-mask"
+      ],
+      "kind": "string",
+      "help": "Network/netmask to match (requires network be defined)",
+      "constraint": {
+       "validators": [
+        {
+         "name": "ipv4-address"
+        }
+       ]
+      }
+     },
+     "destination_network": {
+      "node": [
+       "destination",
+       "network"
+      ],
+      "kind": "string",
+      "help": "Network/netmask to match (requires inverse-mask be defined)",
+      "constraint": {
+       "validators": [
+        {
+         "name": "ipv4-address"
+        }
+       ]
+      }
+     },
+     "source_any": {
+      "node": [
+       "source",
+       "any"
+      ],
+      "kind": "flag",
+      "help": "Any IP address to match",
+      "constraint": {}
+     },
+     "source_host": {
+      "node": [
+       "source",
+       "host"
+      ],
+      "kind": "string",
+      "help": "Single host IP address to match",
+      "constraint": {
+       "validators": [
+        {
+         "name": "ipv4-address"
+        }
+       ]
+      }
+     },
+     "source_inverse_mask": {
+      "node": [
+       "source",
+       "inverse-mask"
+      ],
+      "kind": "string",
+      "help": "Network/netmask to match (requires network be defined)",
+      "constraint": {
+       "validators": [
+        {
+         "name": "ipv4-address"
+        }
+       ]
+      }
+     },
+     "source_network": {
+      "node": [
+       "source",
+       "network"
+      ],
+      "kind": "string",
+      "help": "Network/netmask to match (requires inverse-mask be defined)",
+      "constraint": {
+       "validators": [
+        {
+         "name": "ipv4-address"
+        }
+       ]
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "vyos_access_list6",
+  "path": [
+   "policy",
+   "access-list6",
+   "{name}"
+  ],
+  "help": "IPv6 access-list filter",
+  "keys": [
+   {
+    "name": "name",
+    "help": "IPv6 access-list filter",
+    "constraint": {}
+   }
+  ],
+  "attributes": {
+   "description": {
+    "node": [
+     "description"
+    ],
+    "kind": "string",
+    "help": "Description",
+    "constraint": {
+     "patterns": [
+      "^(?:.{0,255})$"
+     ],
+     "message": "Description too long (limit 255 characters)"
+    }
+   },
+   "rule": {
+    "node": [
+     "rule"
+    ],
+    "kind": "map",
+    "help": "Rule for this access-list6",
+    "constraint": {},
+    "key": {
+     "ranges": [
+      [
+       1,
+       65535
+      ]
+     ]
+    },
+    "children": {
+     "action": {
+      "node": [
+       "action"
+      ],
+      "kind": "string",
+      "required": true,
+      "help": "Action to take on entries matching this rule",
+      "constraint": {
+       "patterns": [
+        "^(?:(permit|deny))$"
+       ]
+      }
+     },
+     "description": {
+      "node": [
+       "description"
+      ],
+      "kind": "string",
+      "help": "Description",
+      "constraint": {
+       "patterns": [
+        "^(?:.{0,255})$"
+       ],
+       "message": "Description too long (limit 255 characters)"
+      }
+     },
+     "source_any": {
+      "node": [
+       "source",
+       "any"
+      ],
+      "kind": "flag",
+      "help": "Any IP address to match",
+      "constraint": {}
+     },
+     "source_exact_match": {
+      "node": [
+       "source",
+       "exact-match"
+      ],
+      "kind": "flag",
+      "help": "Exact match of the network prefixes",
+      "constraint": {}
+     },
+     "source_network": {
+      "node": [
+       "source",
+       "network"
+      ],
+      "kind": "string",
+      "help": "Network/netmask to match",
+      "constraint": {
+       "validators": [
+        {
+         "name": "ipv6-prefix"
+        }
+       ]
+      }
+     }
+    }
+   }
+  }
+ },
+ {
   "name": "vyos_bgp",
   "path": [
    "protocols",
@@ -6810,6 +7101,334 @@
   }
  },
  {
+  "name": "vyos_firewall_address_group",
+  "path": [
+   "firewall",
+   "group",
+   "address-group",
+   "{name}"
+  ],
+  "help": "Firewall address-group",
+  "keys": [
+   {
+    "name": "name",
+    "help": "Firewall address-group",
+    "constraint": {
+     "patterns": [
+      "^(?:[-_a-zA-Z0-9][\\w\\-\\.\\+]*)$"
+     ],
+     "message": "Name of firewall group can only contain alphanumeric letters, hyphen, underscores and dot"
+    }
+   }
+  ],
+  "attributes": {
+   "addresses": {
+    "node": [
+     "address"
+    ],
+    "kind": "set",
+    "help": "Address-group member",
+    "constraint": {}
+   },
+   "description": {
+    "node": [
+     "description"
+    ],
+    "kind": "string",
+    "help": "Description",
+    "constraint": {
+     "patterns": [
+      "^(?:.{0,255})$"
+     ],
+     "message": "Description too long (limit 255 characters)"
+    }
+   },
+   "includes": {
+    "node": [
+     "include"
+    ],
+    "kind": "set",
+    "help": "Include another address-group",
+    "constraint": {}
+   }
+  }
+ },
+ {
+  "name": "vyos_firewall_domain_group",
+  "path": [
+   "firewall",
+   "group",
+   "domain-group",
+   "{name}"
+  ],
+  "help": "Firewall domain-group",
+  "keys": [
+   {
+    "name": "name",
+    "help": "Firewall domain-group",
+    "constraint": {
+     "patterns": [
+      "^(?:[a-zA-Z_][a-zA-Z0-9]?[\\w\\-\\.]*)$"
+     ],
+     "message": "Name of domain-group can only contain alphanumeric letters, hyphen, underscores and not start with numeric"
+    }
+   }
+  ],
+  "attributes": {
+   "addresses": {
+    "node": [
+     "address"
+    ],
+    "kind": "set",
+    "help": "Domain-group member",
+    "constraint": {
+     "validators": [
+      {
+       "name": "fqdn"
+      }
+     ]
+    }
+   },
+   "description": {
+    "node": [
+     "description"
+    ],
+    "kind": "string",
+    "help": "Description",
+    "constraint": {
+     "patterns": [
+      "^(?:.{0,255})$"
+     ],
+     "message": "Description too long (limit 255 characters)"
+    }
+   }
+  }
+ },
+ {
+  "name": "vyos_firewall_interface_group",
+  "path": [
+   "firewall",
+   "group",
+   "interface-group",
+   "{name}"
+  ],
+  "help": "Firewall interface-group",
+  "keys": [
+   {
+    "name": "name",
+    "help": "Firewall interface-group",
+    "constraint": {
+     "patterns": [
+      "^(?:[-_a-zA-Z0-9][\\w\\-\\.\\+]*)$"
+     ],
+     "message": "Name of firewall group can only contain alphanumeric letters, hyphen, underscores and dot"
+    }
+   }
+  ],
+  "attributes": {
+   "description": {
+    "node": [
+     "description"
+    ],
+    "kind": "string",
+    "help": "Description",
+    "constraint": {
+     "patterns": [
+      "^(?:.{0,255})$"
+     ],
+     "message": "Description too long (limit 255 characters)"
+    }
+   },
+   "includes": {
+    "node": [
+     "include"
+    ],
+    "kind": "set",
+    "help": "Include another interface-group",
+    "constraint": {}
+   },
+   "interfaces": {
+    "node": [
+     "interface"
+    ],
+    "kind": "set",
+    "help": "Interface-group member",
+    "constraint": {}
+   }
+  }
+ },
+ {
+  "name": "vyos_firewall_mac_group",
+  "path": [
+   "firewall",
+   "group",
+   "mac-group",
+   "{name}"
+  ],
+  "help": "Firewall mac-group",
+  "keys": [
+   {
+    "name": "name",
+    "help": "Firewall mac-group",
+    "constraint": {
+     "patterns": [
+      "^(?:[-_a-zA-Z0-9][\\w\\-\\.\\+]*)$"
+     ],
+     "message": "Name of firewall group can only contain alphanumeric letters, hyphen, underscores and dot"
+    }
+   }
+  ],
+  "attributes": {
+   "description": {
+    "node": [
+     "description"
+    ],
+    "kind": "string",
+    "help": "Description",
+    "constraint": {
+     "patterns": [
+      "^(?:.{0,255})$"
+     ],
+     "message": "Description too long (limit 255 characters)"
+    }
+   },
+   "includes": {
+    "node": [
+     "include"
+    ],
+    "kind": "set",
+    "help": "Include another mac-group",
+    "constraint": {}
+   },
+   "mac_addresses": {
+    "node": [
+     "mac-address"
+    ],
+    "kind": "set",
+    "help": "Mac-group member",
+    "constraint": {
+     "validators": [
+      {
+       "name": "mac-address"
+      }
+     ]
+    }
+   }
+  }
+ },
+ {
+  "name": "vyos_firewall_network_group",
+  "path": [
+   "firewall",
+   "group",
+   "network-group",
+   "{name}"
+  ],
+  "help": "Firewall network-group",
+  "keys": [
+   {
+    "name": "name",
+    "help": "Firewall network-group",
+    "constraint": {
+     "patterns": [
+      "^(?:[-_a-zA-Z0-9][\\w\\-\\.\\+]*)$"
+     ],
+     "message": "Name of firewall group can only contain alphanumeric letters, hyphen, underscores and dot"
+    }
+   }
+  ],
+  "attributes": {
+   "description": {
+    "node": [
+     "description"
+    ],
+    "kind": "string",
+    "help": "Description",
+    "constraint": {
+     "patterns": [
+      "^(?:.{0,255})$"
+     ],
+     "message": "Description too long (limit 255 characters)"
+    }
+   },
+   "includes": {
+    "node": [
+     "include"
+    ],
+    "kind": "set",
+    "help": "Include another network-group",
+    "constraint": {}
+   },
+   "networks": {
+    "node": [
+     "network"
+    ],
+    "kind": "set",
+    "help": "Network-group member",
+    "constraint": {
+     "validators": [
+      {
+       "name": "ipv4-prefix"
+      }
+     ]
+    }
+   }
+  }
+ },
+ {
+  "name": "vyos_firewall_port_group",
+  "path": [
+   "firewall",
+   "group",
+   "port-group",
+   "{name}"
+  ],
+  "help": "Firewall port-group",
+  "keys": [
+   {
+    "name": "name",
+    "help": "Firewall port-group",
+    "constraint": {
+     "patterns": [
+      "^(?:[-_a-zA-Z0-9][\\w\\-\\.\\+]*)$"
+     ],
+     "message": "Name of firewall group can only contain alphanumeric letters, hyphen, underscores and dot"
+    }
+   }
+  ],
+  "attributes": {
+   "description": {
+    "node": [
+     "description"
+    ],
+    "kind": "string",
+    "help": "Description",
+    "constraint": {
+     "patterns": [
+      "^(?:.{0,255})$"
+     ],
+     "message": "Description too long (limit 255 characters)"
+    }
+   },
+   "includes": {
+    "node": [
+     "include"
+    ],
+    "kind": "set",
+    "help": "Include another port-group",
+    "constraint": {}
+   },
+   "ports": {
+    "node": [
+     "port"
+    ],
+    "kind": "set",
+    "help": "Port-group member",
+    "constraint": {}
+   }
+  }
+ },
+ {
   "name": "vyos_interface_bonding",
   "path": [
    "interfaces",
@@ -10708,6 +11327,1265 @@
     "kind": "set",
     "help": "",
     "constraint": {}
+   }
+  }
+ },
+ {
+  "name": "vyos_monitoring_blackbox_exporter",
+  "path": [
+   "service",
+   "monitoring",
+   "prometheus",
+   "blackbox-exporter"
+  ],
+  "help": "",
+  "keys": [],
+  "attributes": {
+   "dns_modules": {
+    "node": [
+     "modules",
+     "dns",
+     "name"
+    ],
+    "kind": "map",
+    "help": "",
+    "constraint": {},
+    "key": {},
+    "children": {
+     "ip_protocol_fallback": {
+      "node": [
+       "ip-protocol-fallback"
+      ],
+      "kind": "flag",
+      "help": "Permit the other IP protocol",
+      "constraint": {}
+     },
+     "preferred_ip_protocol": {
+      "node": [
+       "preferred-ip-protocol"
+      ],
+      "kind": "string",
+      "help": "Preferred IP protocol, ip4 or ip6",
+      "default": "ip6",
+      "constraint": {}
+     },
+     "query_name": {
+      "node": [
+       "query-name"
+      ],
+      "kind": "string",
+      "required": true,
+      "help": "Name to resolve",
+      "constraint": {}
+     },
+     "query_type": {
+      "node": [
+       "query-type"
+      ],
+      "kind": "string",
+      "help": "DNS record type",
+      "default": "ANY",
+      "constraint": {}
+     },
+     "timeout": {
+      "node": [
+       "timeout"
+      ],
+      "kind": "int",
+      "help": "Timeout in seconds",
+      "default": "5",
+      "constraint": {}
+     }
+    }
+   },
+   "icmp_modules": {
+    "node": [
+     "modules",
+     "icmp",
+     "name"
+    ],
+    "kind": "map",
+    "help": "",
+    "constraint": {},
+    "key": {},
+    "children": {
+     "ip_protocol_fallback": {
+      "node": [
+       "ip-protocol-fallback"
+      ],
+      "kind": "flag",
+      "help": "Permit the other IP protocol",
+      "constraint": {}
+     },
+     "preferred_ip_protocol": {
+      "node": [
+       "preferred-ip-protocol"
+      ],
+      "kind": "string",
+      "help": "Preferred IP protocol, ip4 or ip6",
+      "default": "ip6",
+      "constraint": {}
+     },
+     "timeout": {
+      "node": [
+       "timeout"
+      ],
+      "kind": "int",
+      "help": "Timeout in seconds",
+      "default": "5",
+      "constraint": {}
+     }
+    }
+   },
+   "listen_addresses": {
+    "node": [
+     "listen-address"
+    ],
+    "kind": "set",
+    "help": "Local IP addresses to listen on",
+    "constraint": {}
+   },
+   "port": {
+    "node": [
+     "port"
+    ],
+    "kind": "int",
+    "help": "Port of the exporter",
+    "default": "9115",
+    "constraint": {}
+   },
+   "vrf": {
+    "node": [
+     "vrf"
+    ],
+    "kind": "string",
+    "help": "VRF instance name",
+    "constraint": {}
+   }
+  }
+ },
+ {
+  "name": "vyos_monitoring_frr_exporter",
+  "path": [
+   "service",
+   "monitoring",
+   "prometheus",
+   "frr-exporter"
+  ],
+  "help": "",
+  "keys": [],
+  "attributes": {
+   "listen_addresses": {
+    "node": [
+     "listen-address"
+    ],
+    "kind": "set",
+    "help": "Local IP addresses to listen on",
+    "constraint": {}
+   },
+   "port": {
+    "node": [
+     "port"
+    ],
+    "kind": "int",
+    "help": "Port of the exporter",
+    "default": "9342",
+    "constraint": {}
+   },
+   "vrf": {
+    "node": [
+     "vrf"
+    ],
+    "kind": "string",
+    "help": "VRF instance name",
+    "constraint": {}
+   }
+  }
+ },
+ {
+  "name": "vyos_monitoring_node_exporter",
+  "path": [
+   "service",
+   "monitoring",
+   "prometheus",
+   "node-exporter"
+  ],
+  "help": "",
+  "keys": [],
+  "attributes": {
+   "collectors_textfile": {
+    "node": [
+     "collectors",
+     "textfile"
+    ],
+    "kind": "flag",
+    "help": "Enable the textfile collector",
+    "constraint": {}
+   },
+   "listen_addresses": {
+    "node": [
+     "listen-address"
+    ],
+    "kind": "set",
+    "help": "Local IP addresses to listen on",
+    "constraint": {}
+   },
+   "port": {
+    "node": [
+     "port"
+    ],
+    "kind": "int",
+    "help": "Port of the exporter",
+    "default": "9100",
+    "constraint": {}
+   },
+   "vrf": {
+    "node": [
+     "vrf"
+    ],
+    "kind": "string",
+    "help": "VRF instance name",
+    "constraint": {}
+   }
+  }
+ },
+ {
+  "name": "vyos_monitoring_telegraf",
+  "path": [
+   "service",
+   "monitoring",
+   "telegraf"
+  ],
+  "help": "Telegraf metric collector",
+  "keys": [],
+  "attributes": {
+   "influxdb": {
+    "node": [
+     "influxdb"
+    ],
+    "kind": "object",
+    "help": "Output plugin InfluxDB",
+    "constraint": {},
+    "children": {
+     "authentication_organization": {
+      "node": [
+       "authentication",
+       "organization"
+      ],
+      "kind": "string",
+      "required": true,
+      "help": "Authentication organization for InfluxDB v2",
+      "constraint": {
+       "patterns": [
+        "^(?:[a-zA-Z][1-9a-zA-Z@_\\-.]{2,50})$"
+       ],
+       "message": "Organization name must be alphanumeric and can contain hyphens, underscores and at symbol."
+      }
+     },
+     "authentication_token": {
+      "node": [
+       "authentication",
+       "token"
+      ],
+      "kind": "string",
+      "required": true,
+      "sensitive": true,
+      "help": "Authentication token for InfluxDB v2",
+      "constraint": {
+       "patterns": [
+        "^(?:[a-zA-Z0-9-_]{86}==)$"
+       ],
+       "message": "Token must be 88 characters long and must contain only [a-zA-Z0-9-_] and '==' characters."
+      }
+     },
+     "bucket": {
+      "node": [
+       "bucket"
+      ],
+      "kind": "string",
+      "help": "Remote bucket",
+      "default": "main",
+      "constraint": {}
+     },
+     "port": {
+      "node": [
+       "port"
+      ],
+      "kind": "int",
+      "help": "Port number used by connection",
+      "default": "8086",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         65535
+        ]
+       ],
+       "message": "Port number must be in range 1 to 65535"
+      }
+     },
+     "url": {
+      "node": [
+       "url"
+      ],
+      "kind": "string",
+      "required": true,
+      "help": "Remote URL",
+      "constraint": {}
+     }
+    }
+   },
+   "prometheus_client": {
+    "node": [
+     "prometheus-client"
+    ],
+    "kind": "object",
+    "help": "Output plugin Prometheus client",
+    "constraint": {},
+    "children": {
+     "allow_from": {
+      "node": [
+       "allow-from"
+      ],
+      "kind": "set",
+      "help": "Networks allowed to query this server",
+      "constraint": {
+       "validators": [
+        {
+         "name": "ip-prefix"
+        }
+       ]
+      }
+     },
+     "authentication_password": {
+      "node": [
+       "authentication",
+       "password"
+      ],
+      "kind": "string",
+      "sensitive": true,
+      "help": "Authentication password",
+      "constraint": {}
+     },
+     "authentication_username": {
+      "node": [
+       "authentication",
+       "username"
+      ],
+      "kind": "string",
+      "help": "Authentication username",
+      "constraint": {}
+     },
+     "listen_address": {
+      "node": [
+       "listen-address"
+      ],
+      "kind": "string",
+      "help": "Local IP addresses to listen on",
+      "constraint": {}
+     },
+     "metric_version": {
+      "node": [
+       "metric-version"
+      ],
+      "kind": "int",
+      "help": "Metric version control mapping from Telegraf to Prometheus format",
+      "default": "2",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         2
+        ]
+       ]
+      }
+     },
+     "port": {
+      "node": [
+       "port"
+      ],
+      "kind": "int",
+      "help": "Port number used by connection",
+      "default": "9273",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         65535
+        ]
+       ],
+       "message": "Port number must be in range 1 to 65535"
+      }
+     }
+    }
+   },
+   "sources": {
+    "node": [
+     "source"
+    ],
+    "kind": "set",
+    "help": "Source parameters for monitoring",
+    "default": "all",
+    "constraint": {
+     "patterns": [
+      "^(?:(all|hardware-utilization|logs|network|system|telegraf))$"
+     ]
+    }
+   },
+   "vrf": {
+    "node": [
+     "vrf"
+    ],
+    "kind": "string",
+    "help": "VRF instance name",
+    "constraint": {
+     "validators": [
+      {
+       "name": "vrf-name"
+      }
+     ],
+     "message": "VRF instance name must be 15 characters or less and can not be named as regular network interfaces. A name must starts from a letter."
+    }
+   }
+  }
+ },
+ {
+  "name": "vyos_nat_destination_rule",
+  "path": [
+   "nat",
+   "destination",
+   "rule",
+   "{rule}"
+  ],
+  "help": "Rule number for NAT",
+  "keys": [
+   {
+    "name": "rule",
+    "help": "Rule number for NAT",
+    "constraint": {
+     "ranges": [
+      [
+       1,
+       999999
+      ]
+     ],
+     "message": "NAT rule number must be between 1 and 999999"
+    }
+   }
+  ],
+  "attributes": {
+   "description": {
+    "node": [
+     "description"
+    ],
+    "kind": "string",
+    "help": "Description",
+    "constraint": {
+     "patterns": [
+      "^(?:.{0,255})$"
+     ],
+     "message": "Description too long (limit 255 characters)"
+    }
+   },
+   "destination_address": {
+    "node": [
+     "destination",
+     "address"
+    ],
+    "kind": "string",
+    "help": "IP address, subnet, or range",
+    "constraint": {}
+   },
+   "destination_fqdn": {
+    "node": [
+     "destination",
+     "fqdn"
+    ],
+    "kind": "string",
+    "help": "Fully qualified domain name",
+    "constraint": {
+     "validators": [
+      {
+       "name": "fqdn"
+      }
+     ]
+    }
+   },
+   "destination_group_address_group": {
+    "node": [
+     "destination",
+     "group",
+     "address-group"
+    ],
+    "kind": "string",
+    "help": "Group of addresses",
+    "constraint": {}
+   },
+   "destination_group_domain_group": {
+    "node": [
+     "destination",
+     "group",
+     "domain-group"
+    ],
+    "kind": "string",
+    "help": "Group of domains",
+    "constraint": {}
+   },
+   "destination_group_mac_group": {
+    "node": [
+     "destination",
+     "group",
+     "mac-group"
+    ],
+    "kind": "string",
+    "help": "Group of MAC addresses",
+    "constraint": {}
+   },
+   "destination_group_network_group": {
+    "node": [
+     "destination",
+     "group",
+     "network-group"
+    ],
+    "kind": "string",
+    "help": "Group of networks",
+    "constraint": {}
+   },
+   "destination_group_port_group": {
+    "node": [
+     "destination",
+     "group",
+     "port-group"
+    ],
+    "kind": "string",
+    "help": "Group of ports",
+    "constraint": {}
+   },
+   "destination_port": {
+    "node": [
+     "destination",
+     "port"
+    ],
+    "kind": "string",
+    "help": "Port number",
+    "constraint": {}
+   },
+   "disable": {
+    "node": [
+     "disable"
+    ],
+    "kind": "flag",
+    "help": "Disable instance",
+    "constraint": {}
+   },
+   "exclude": {
+    "node": [
+     "exclude"
+    ],
+    "kind": "flag",
+    "help": "Exclude packets matching this rule from NAT",
+    "constraint": {}
+   },
+   "inbound_interface_group": {
+    "node": [
+     "inbound-interface",
+     "group"
+    ],
+    "kind": "string",
+    "help": "Match interface-group",
+    "constraint": {}
+   },
+   "inbound_interface_name": {
+    "node": [
+     "inbound-interface",
+     "name"
+    ],
+    "kind": "string",
+    "help": "Match interface",
+    "constraint": {
+     "patterns": [
+      "^(?:(\\!?)(bond|br|dum|en|ersp|eth|gnv|ifb|ipoe|lan|l2tp|l2tpeth|macsec|peth|ppp|pppoe|pptp|sstp|tun|veth|vti|vtun|vxlan|wg|wlan|wwan)([0-9]?)(\\*?)(.+)?|(\\!?)lo)$"
+     ],
+     "validators": [
+      {
+       "name": "vrf-name"
+      }
+     ]
+    }
+   },
+   "load_balance_backend": {
+    "node": [
+     "load-balance",
+     "backend"
+    ],
+    "kind": "map",
+    "help": "Translated IP address",
+    "constraint": {},
+    "key": {
+     "validators": [
+      {
+       "name": "ipv4-address"
+      }
+     ]
+    },
+    "children": {
+     "weight": {
+      "node": [
+       "weight"
+      ],
+      "kind": "string",
+      "required": true,
+      "help": "Set probability for this output value",
+      "constraint": {}
+     }
+    }
+   },
+   "load_balance_hash": {
+    "node": [
+     "load-balance",
+     "hash"
+    ],
+    "kind": "set",
+    "help": "Define the parameters of the packet header to apply the hashing",
+    "default": "random",
+    "constraint": {
+     "patterns": [
+      "^(?:(source-address|destination-address|source-port|destination-port|random))$"
+     ]
+    }
+   },
+   "log": {
+    "node": [
+     "log"
+    ],
+    "kind": "flag",
+    "help": "Log packets hitting this rule",
+    "constraint": {}
+   },
+   "packet_type": {
+    "node": [
+     "packet-type"
+    ],
+    "kind": "string",
+    "help": "Packet type",
+    "constraint": {
+     "patterns": [
+      "^(?:(broadcast|host|multicast|other))$"
+     ]
+    }
+   },
+   "protocol": {
+    "node": [
+     "protocol"
+    ],
+    "kind": "string",
+    "help": "Protocol to NAT",
+    "default": "all",
+    "constraint": {}
+   },
+   "source_address": {
+    "node": [
+     "source",
+     "address"
+    ],
+    "kind": "string",
+    "help": "IP address, subnet, or range",
+    "constraint": {}
+   },
+   "source_fqdn": {
+    "node": [
+     "source",
+     "fqdn"
+    ],
+    "kind": "string",
+    "help": "Fully qualified domain name",
+    "constraint": {
+     "validators": [
+      {
+       "name": "fqdn"
+      }
+     ]
+    }
+   },
+   "source_group_address_group": {
+    "node": [
+     "source",
+     "group",
+     "address-group"
+    ],
+    "kind": "string",
+    "help": "Group of addresses",
+    "constraint": {}
+   },
+   "source_group_domain_group": {
+    "node": [
+     "source",
+     "group",
+     "domain-group"
+    ],
+    "kind": "string",
+    "help": "Group of domains",
+    "constraint": {}
+   },
+   "source_group_mac_group": {
+    "node": [
+     "source",
+     "group",
+     "mac-group"
+    ],
+    "kind": "string",
+    "help": "Group of MAC addresses",
+    "constraint": {}
+   },
+   "source_group_network_group": {
+    "node": [
+     "source",
+     "group",
+     "network-group"
+    ],
+    "kind": "string",
+    "help": "Group of networks",
+    "constraint": {}
+   },
+   "source_group_port_group": {
+    "node": [
+     "source",
+     "group",
+     "port-group"
+    ],
+    "kind": "string",
+    "help": "Group of ports",
+    "constraint": {}
+   },
+   "source_port": {
+    "node": [
+     "source",
+     "port"
+    ],
+    "kind": "string",
+    "help": "Port number",
+    "constraint": {}
+   },
+   "translation_address": {
+    "node": [
+     "translation",
+     "address"
+    ],
+    "kind": "string",
+    "help": "IP address, subnet, or range",
+    "constraint": {}
+   },
+   "translation_options_address_mapping": {
+    "node": [
+     "translation",
+     "options",
+     "address-mapping"
+    ],
+    "kind": "string",
+    "help": "Address mapping options",
+    "default": "random",
+    "constraint": {
+     "patterns": [
+      "^(?:(persistent|random))$"
+     ]
+    }
+   },
+   "translation_options_port_mapping": {
+    "node": [
+     "translation",
+     "options",
+     "port-mapping"
+    ],
+    "kind": "string",
+    "help": "Port mapping options",
+    "default": "none",
+    "constraint": {
+     "patterns": [
+      "^(?:(random|none))$"
+     ]
+    }
+   },
+   "translation_port": {
+    "node": [
+     "translation",
+     "port"
+    ],
+    "kind": "string",
+    "help": "Port number",
+    "constraint": {}
+   },
+   "translation_redirect": {
+    "node": [
+     "translation",
+     "redirect"
+    ],
+    "kind": "object",
+    "help": "Redirect to local host",
+    "constraint": {},
+    "children": {
+     "port": {
+      "node": [
+       "port"
+      ],
+      "kind": "string",
+      "help": "Port number",
+      "constraint": {}
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "vyos_nat_source_rule",
+  "path": [
+   "nat",
+   "source",
+   "rule",
+   "{rule}"
+  ],
+  "help": "Rule number for NAT",
+  "keys": [
+   {
+    "name": "rule",
+    "help": "Rule number for NAT",
+    "constraint": {
+     "ranges": [
+      [
+       1,
+       999999
+      ]
+     ],
+     "message": "NAT rule number must be between 1 and 999999"
+    }
+   }
+  ],
+  "attributes": {
+   "description": {
+    "node": [
+     "description"
+    ],
+    "kind": "string",
+    "help": "Description",
+    "constraint": {
+     "patterns": [
+      "^(?:.{0,255})$"
+     ],
+     "message": "Description too long (limit 255 characters)"
+    }
+   },
+   "destination_address": {
+    "node": [
+     "destination",
+     "address"
+    ],
+    "kind": "string",
+    "help": "IP address, subnet, or range",
+    "constraint": {}
+   },
+   "destination_fqdn": {
+    "node": [
+     "destination",
+     "fqdn"
+    ],
+    "kind": "string",
+    "help": "Fully qualified domain name",
+    "constraint": {
+     "validators": [
+      {
+       "name": "fqdn"
+      }
+     ]
+    }
+   },
+   "destination_group_address_group": {
+    "node": [
+     "destination",
+     "group",
+     "address-group"
+    ],
+    "kind": "string",
+    "help": "Group of addresses",
+    "constraint": {}
+   },
+   "destination_group_domain_group": {
+    "node": [
+     "destination",
+     "group",
+     "domain-group"
+    ],
+    "kind": "string",
+    "help": "Group of domains",
+    "constraint": {}
+   },
+   "destination_group_mac_group": {
+    "node": [
+     "destination",
+     "group",
+     "mac-group"
+    ],
+    "kind": "string",
+    "help": "Group of MAC addresses",
+    "constraint": {}
+   },
+   "destination_group_network_group": {
+    "node": [
+     "destination",
+     "group",
+     "network-group"
+    ],
+    "kind": "string",
+    "help": "Group of networks",
+    "constraint": {}
+   },
+   "destination_group_port_group": {
+    "node": [
+     "destination",
+     "group",
+     "port-group"
+    ],
+    "kind": "string",
+    "help": "Group of ports",
+    "constraint": {}
+   },
+   "destination_port": {
+    "node": [
+     "destination",
+     "port"
+    ],
+    "kind": "string",
+    "help": "Port number",
+    "constraint": {}
+   },
+   "disable": {
+    "node": [
+     "disable"
+    ],
+    "kind": "flag",
+    "help": "Disable instance",
+    "constraint": {}
+   },
+   "exclude": {
+    "node": [
+     "exclude"
+    ],
+    "kind": "flag",
+    "help": "Exclude packets matching this rule from NAT",
+    "constraint": {}
+   },
+   "load_balance_backend": {
+    "node": [
+     "load-balance",
+     "backend"
+    ],
+    "kind": "map",
+    "help": "Translated IP address",
+    "constraint": {},
+    "key": {
+     "validators": [
+      {
+       "name": "ipv4-address"
+      }
+     ]
+    },
+    "children": {
+     "weight": {
+      "node": [
+       "weight"
+      ],
+      "kind": "string",
+      "required": true,
+      "help": "Set probability for this output value",
+      "constraint": {}
+     }
+    }
+   },
+   "load_balance_hash": {
+    "node": [
+     "load-balance",
+     "hash"
+    ],
+    "kind": "set",
+    "help": "Define the parameters of the packet header to apply the hashing",
+    "default": "random",
+    "constraint": {
+     "patterns": [
+      "^(?:(source-address|destination-address|source-port|destination-port|random))$"
+     ]
+    }
+   },
+   "log": {
+    "node": [
+     "log"
+    ],
+    "kind": "flag",
+    "help": "Log packets hitting this rule",
+    "constraint": {}
+   },
+   "outbound_interface_group": {
+    "node": [
+     "outbound-interface",
+     "group"
+    ],
+    "kind": "string",
+    "help": "Match interface-group",
+    "constraint": {}
+   },
+   "outbound_interface_name": {
+    "node": [
+     "outbound-interface",
+     "name"
+    ],
+    "kind": "string",
+    "help": "Match interface",
+    "constraint": {
+     "patterns": [
+      "^(?:(\\!?)(bond|br|dum|en|ersp|eth|gnv|ifb|ipoe|lan|l2tp|l2tpeth|macsec|peth|ppp|pppoe|pptp|sstp|tun|veth|vti|vtun|vxlan|wg|wlan|wwan)([0-9]?)(\\*?)(.+)?|(\\!?)lo)$"
+     ],
+     "validators": [
+      {
+       "name": "vrf-name"
+      }
+     ]
+    }
+   },
+   "packet_type": {
+    "node": [
+     "packet-type"
+    ],
+    "kind": "string",
+    "help": "Packet type",
+    "constraint": {
+     "patterns": [
+      "^(?:(broadcast|host|multicast|other))$"
+     ]
+    }
+   },
+   "protocol": {
+    "node": [
+     "protocol"
+    ],
+    "kind": "string",
+    "help": "Protocol to NAT",
+    "default": "all",
+    "constraint": {}
+   },
+   "source_address": {
+    "node": [
+     "source",
+     "address"
+    ],
+    "kind": "string",
+    "help": "IP address, subnet, or range",
+    "constraint": {}
+   },
+   "source_fqdn": {
+    "node": [
+     "source",
+     "fqdn"
+    ],
+    "kind": "string",
+    "help": "Fully qualified domain name",
+    "constraint": {
+     "validators": [
+      {
+       "name": "fqdn"
+      }
+     ]
+    }
+   },
+   "source_group_address_group": {
+    "node": [
+     "source",
+     "group",
+     "address-group"
+    ],
+    "kind": "string",
+    "help": "Group of addresses",
+    "constraint": {}
+   },
+   "source_group_domain_group": {
+    "node": [
+     "source",
+     "group",
+     "domain-group"
+    ],
+    "kind": "string",
+    "help": "Group of domains",
+    "constraint": {}
+   },
+   "source_group_mac_group": {
+    "node": [
+     "source",
+     "group",
+     "mac-group"
+    ],
+    "kind": "string",
+    "help": "Group of MAC addresses",
+    "constraint": {}
+   },
+   "source_group_network_group": {
+    "node": [
+     "source",
+     "group",
+     "network-group"
+    ],
+    "kind": "string",
+    "help": "Group of networks",
+    "constraint": {}
+   },
+   "source_group_port_group": {
+    "node": [
+     "source",
+     "group",
+     "port-group"
+    ],
+    "kind": "string",
+    "help": "Group of ports",
+    "constraint": {}
+   },
+   "source_port": {
+    "node": [
+     "source",
+     "port"
+    ],
+    "kind": "string",
+    "help": "Port number",
+    "constraint": {}
+   },
+   "translation_address": {
+    "node": [
+     "translation",
+     "address"
+    ],
+    "kind": "string",
+    "help": "IP address, subnet, or range",
+    "constraint": {}
+   },
+   "translation_options_address_mapping": {
+    "node": [
+     "translation",
+     "options",
+     "address-mapping"
+    ],
+    "kind": "string",
+    "help": "Address mapping options",
+    "default": "random",
+    "constraint": {
+     "patterns": [
+      "^(?:(persistent|random))$"
+     ]
+    }
+   },
+   "translation_options_port_mapping": {
+    "node": [
+     "translation",
+     "options",
+     "port-mapping"
+    ],
+    "kind": "string",
+    "help": "Port mapping options",
+    "default": "none",
+    "constraint": {
+     "patterns": [
+      "^(?:(random|none))$"
+     ]
+    }
+   },
+   "translation_port": {
+    "node": [
+     "translation",
+     "port"
+    ],
+    "kind": "string",
+    "help": "Port number",
+    "constraint": {}
+   }
+  }
+ },
+ {
+  "name": "vyos_nat_static_rule",
+  "path": [
+   "nat",
+   "static",
+   "rule",
+   "{rule}"
+  ],
+  "help": "Rule number for NAT",
+  "keys": [
+   {
+    "name": "rule",
+    "help": "Rule number for NAT",
+    "constraint": {}
+   }
+  ],
+  "attributes": {
+   "description": {
+    "node": [
+     "description"
+    ],
+    "kind": "string",
+    "help": "Description",
+    "constraint": {
+     "patterns": [
+      "^(?:.{0,255})$"
+     ],
+     "message": "Description too long (limit 255 characters)"
+    }
+   },
+   "destination_address": {
+    "node": [
+     "destination",
+     "address"
+    ],
+    "kind": "string",
+    "required": true,
+    "help": "IP address, prefix",
+    "constraint": {
+     "validators": [
+      {
+       "name": "ipv4-address"
+      },
+      {
+       "name": "ipv4-prefix"
+      }
+     ]
+    }
+   },
+   "inbound_interface": {
+    "node": [
+     "inbound-interface"
+    ],
+    "kind": "string",
+    "required": true,
+    "help": "Inbound interface of NAT traffic",
+    "constraint": {}
+   },
+   "log": {
+    "node": [
+     "log"
+    ],
+    "kind": "flag",
+    "help": "Log packets hitting this rule",
+    "constraint": {}
+   },
+   "translation_address": {
+    "node": [
+     "translation",
+     "address"
+    ],
+    "kind": "string",
+    "required": true,
+    "help": "IP address, prefix",
+    "constraint": {
+     "validators": [
+      {
+       "name": "ipv4-address"
+      },
+      {
+       "name": "ipv4-prefix"
+      }
+     ]
+    }
    }
   }
  },

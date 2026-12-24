@@ -235,8 +235,13 @@ func (r *commonResource) ImportState(ctx context.Context, req resource.ImportSta
 		}
 		// The state must not be empty. The subsequent read operation writes the correct values.
 		for name, a := range r.def.Attributes {
-			if a.Kind == schema.Flag {
+			switch a.Kind {
+			case schema.Flag:
 				resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root(name), false)...)
+			case schema.Int:
+				resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root(name), int64(0))...)
+			case schema.String:
+				resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root(name), "")...)
 			}
 		}
 		return

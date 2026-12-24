@@ -1,0 +1,6 @@
+resource: vyos_firewall_mac_group
+path: [firewall, group, mac-group, "{name}"]
+attributes:
+  description: {}
+  mac-address: { name: mac_addresses }
+  include: { name: includes }

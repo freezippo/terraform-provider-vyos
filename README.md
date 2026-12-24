@@ -88,6 +88,21 @@ Each document contains the attributes and the import ID.
 - [`vyos_ipsec_esp_group`](docs/resources/vyos_ipsec_esp_group.md)
 - [`vyos_ipsec_psk`](docs/resources/vyos_ipsec_psk.md)
 - [`vyos_ipsec_site_to_site_peer`](docs/resources/vyos_ipsec_site_to_site_peer.md)
+- [`vyos_access_list`](docs/resources/vyos_access_list.md)
+- [`vyos_access_list6`](docs/resources/vyos_access_list6.md)
+- [`vyos_firewall_address_group`](docs/resources/vyos_firewall_address_group.md)
+- [`vyos_firewall_network_group`](docs/resources/vyos_firewall_network_group.md)
+- [`vyos_firewall_port_group`](docs/resources/vyos_firewall_port_group.md)
+- [`vyos_firewall_domain_group`](docs/resources/vyos_firewall_domain_group.md)
+- [`vyos_firewall_mac_group`](docs/resources/vyos_firewall_mac_group.md)
+- [`vyos_firewall_interface_group`](docs/resources/vyos_firewall_interface_group.md)
+- [`vyos_nat_source_rule`](docs/resources/vyos_nat_source_rule.md)
+- [`vyos_nat_destination_rule`](docs/resources/vyos_nat_destination_rule.md)
+- [`vyos_nat_static_rule`](docs/resources/vyos_nat_static_rule.md)
+- [`vyos_monitoring_telegraf`](docs/resources/vyos_monitoring_telegraf.md)
+- [`vyos_monitoring_node_exporter`](docs/resources/vyos_monitoring_node_exporter.md)
+- [`vyos_monitoring_frr_exporter`](docs/resources/vyos_monitoring_frr_exporter.md)
+- [`vyos_monitoring_blackbox_exporter`](docs/resources/vyos_monitoring_blackbox_exporter.md)
 - [`vyos_config`](docs/development.md#use-vyos_config): all other paths
 
 ## Rules
@@ -95,6 +110,8 @@ Each document contains the attributes and the import ID.
 - A resource does not change nodes that it does not know. It shows a warning. But the destroy operation removes the full path.
 - If a path exists on the router, import it. A create operation does not change it.
 - A new VyOS installation writes `offload` settings for each ethernet port. Thus import `vyos_interface_ethernet` first. Write the offload attributes in the configuration to keep them.
+- Each NAT rule is one resource. The provider cannot see a rule that a person adds on the router. Leave space between the rule numbers, for example 100, 110, 120.
+- Refer to a firewall group with `vyos_firewall_port_group.web.name`. VyOS rejects a rule if the group is absent, and rejects the removal of a group that is in use.
 - Write a reference or `depends_on` if VyOS needs a different resource first:
 
   | Resource | Needs |

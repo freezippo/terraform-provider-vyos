@@ -1,0 +1,12 @@
+resource: vyos_monitoring_blackbox_exporter
+path: [service, monitoring, prometheus, blackbox-exporter]
+attributes:
+  listen-address: { name: listen_addresses, help: Local IP addresses to listen on }
+  port: { kind: int, help: Port of the exporter }
+  vrf: { help: VRF instance name }
+  modules/dns/name:
+    name: dns_modules
+    attributes: { query-name: { required: true, help: Name to resolve }, query-type: { help: DNS record type }, preferred-ip-protocol: { help: "Preferred IP protocol, ip4 or ip6" }, ip-protocol-fallback: { help: Permit the other IP protocol }, timeout: { kind: int, help: Timeout in seconds } }
+  modules/icmp/name:
+    name: icmp_modules
+    attributes: { preferred-ip-protocol: { help: "Preferred IP protocol, ip4 or ip6" }, ip-protocol-fallback: { help: Permit the other IP protocol }, timeout: { kind: int, help: Timeout in seconds } }

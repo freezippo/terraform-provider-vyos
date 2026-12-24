@@ -1,0 +1,5 @@
+resource: vyos_firewall_domain_group
+path: [firewall, group, domain-group, "{name}"]
+attributes:
+  description: {}
+  address: { name: addresses }

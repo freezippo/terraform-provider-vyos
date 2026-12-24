@@ -1,0 +1,8 @@
+resource: vyos_nat_static_rule
+path: [nat, static, rule, "{rule}"]
+attributes:
+  description: {}
+  log: {}
+  inbound-interface: { required: true }
+  destination/address: { required: true }
+  translation/address: { required: true }

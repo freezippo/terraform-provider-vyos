@@ -58,7 +58,7 @@ This document tells you how to build, install and test the provider.
 
 ## Run the acceptance tests
 
-**Warning:** Use a test router only. The tests add and remove the interfaces from `dum900` to `dum999`. If `VYOS_TEST_PORTS=1` is set, they also change and remove the configuration of `lo`, `eth1`, `eth2`, `eth3` and `bond900`. If `VYOS_TEST_VRRP=1` is set, they add and remove `high-availability`. If `VYOS_TEST_IPSEC=1` is set, they add and remove the names `tf-test` below `vpn ipsec`. If `VYOS_TEST_BGP=1` is set, they add and remove `protocols bgp` and the policies with the name `tf-test`. If `VYOS_TEST_SERVICES=1` is set, they add and remove `service dhcp-server` and `service dns forwarding`. If `VYOS_TEST_ROUTES=1` is set, they add and remove the static routes `198.51.100.0/24` and `2001:db8:100::/48`.
+**Warning:** Use a test router only. The tests add and remove the interfaces from `dum900` to `dum999`. If `VYOS_TEST_PORTS=1` is set, they also change and remove the configuration of `lo`, `eth1`, `eth2`, `eth3` and `bond900`. If `VYOS_TEST_NAT=1` is set, they add and remove NAT rules, the firewall groups `tf-test`, `policy access-list 150` and `policy access-list6 tf-test`. If `VYOS_TEST_MONITORING=1` is set, they add and remove telegraf and the exporters below `service monitoring`. If `VYOS_TEST_VRRP=1` is set, they add and remove `high-availability`. If `VYOS_TEST_IPSEC=1` is set, they add and remove the names `tf-test` below `vpn ipsec`. If `VYOS_TEST_BGP=1` is set, they add and remove `protocols bgp` and the policies with the name `tf-test`. If `VYOS_TEST_SERVICES=1` is set, they add and remove `service dhcp-server` and `service dns forwarding`. If `VYOS_TEST_ROUTES=1` is set, they add and remove the static routes `198.51.100.0/24` and `2001:db8:100::/48`.
 
 1. Open an SSH tunnel to the API of the test router. Replace the values in angle brackets:
 
@@ -97,6 +97,8 @@ This document tells you how to build, install and test the provider.
 | `preset: true` | VyOS makes the entry itself, for example `eth1`. The destroy operation removes only the content. |
 | `prune` | A path that the destroy operation removes if the resource is its only content. Use it if VyOS rejects a service without content. |
 | `kind: list` | Many values with a sequence, for example DNS servers. The default for many values is a set. |
+| `kind: int` | A number that has no constraint in the XML. |
+| `help` | The help text of a node that is not in the XML. |
 | `keep` | Paths that the provider never removes, for example `hw-id`. |
 | `exclude` | Paths that a different resource type manages. |
 

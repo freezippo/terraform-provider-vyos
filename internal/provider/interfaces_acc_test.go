@@ -66,6 +66,27 @@ func TestAccIPsec(t *testing.T) {
 	absent(acceptance(t), []string{"vpn", "ipsec"}).ipsec("dum986")
 }
 
+func TestAccAccessLists(t *testing.T) {
+	if os.Getenv("VYOS_TEST_NAT") != "1" {
+		t.Skip("set VYOS_TEST_NAT=1 to add and remove access-list 150 and access-list6 tf-test on the test router")
+	}
+	absent(acceptance(t), []string{"policy", "access-list", "150"}, []string{"policy", "access-list6", "tf-test"}).accessLists()
+}
+
+func TestAccNAT(t *testing.T) {
+	if os.Getenv("VYOS_TEST_NAT") != "1" {
+		t.Skip("set VYOS_TEST_NAT=1 to add and remove NAT rules and firewall groups on the test router")
+	}
+	absent(acceptance(t), []string{"nat"}, []string{"firewall"}).nat("dum987")
+}
+
+func TestAccMonitoring(t *testing.T) {
+	if os.Getenv("VYOS_TEST_MONITORING") != "1" {
+		t.Skip("set VYOS_TEST_MONITORING=1 to add and remove telegraf and the exporters on the test router")
+	}
+	absent(acceptance(t), []string{"service", "monitoring"}).monitoring("dum988")
+}
+
 func TestAccBGP(t *testing.T) {
 	if os.Getenv("VYOS_TEST_BGP") != "1" {
 		t.Skip("set VYOS_TEST_BGP=1 to add and remove protocols bgp and the policies with the name tf-test on the test router")

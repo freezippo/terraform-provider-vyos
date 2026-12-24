@@ -1,0 +1,6 @@
+resource: vyos_firewall_interface_group
+path: [firewall, group, interface-group, "{name}"]
+attributes:
+  description: {}
+  interface: { name: interfaces }
+  include: { name: includes }

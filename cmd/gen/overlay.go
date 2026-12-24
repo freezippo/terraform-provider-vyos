@@ -33,6 +33,7 @@ type overlayAttribute struct {
 	Required   bool                        `yaml:"required"`
 	Sensitive  *bool                       `yaml:"sensitive"`
 	Attributes map[string]overlayAttribute `yaml:"attributes"` // the nodes below an object, or in one entry of a tag node
+	Help       string                      `yaml:"help"`
 }
 
 type generator struct {
@@ -43,7 +44,7 @@ type generator struct {
 
 var (
 	attributeName = regexp.MustCompile(`^[a-z_][a-z0-9_]*$`)
-	secretName    = regexp.MustCompile(`password|passphrase|secret|key|psk`)
+	secretName    = regexp.MustCompile(`password|passphrase|secret|token|key|psk`)
 	rangesOnly    = regexp.MustCompile(`^--range\s+-?\d+--?\d+(?:\s+--range\s+-?\d+--?\d+)*$`)
 	oneRange      = regexp.MustCompile(`--range\s+(-?\d+)-(-?\d+)`)
 )
@@ -180,7 +181,12 @@ func (g *generator) attribute(resource, where string, base []string, root *catal
 	}
 
 	info, ok := g.info[strings.Join(full, "/")]
-	if !ok {
+	if decision.Help != "" {
+		if info.Help != "" {
+			return nil, fmt.Errorf("%s: the XML has a help text. Remove help from the overlay", path)
+		}
+		info.Help = decision.Help
+	} else if !ok {
 		g.note("%s %s: the node is not in the XML, thus it has no help text", resource, path)
 	}
 	c, onlyRanges := g.constraint(resource+" "+path, info)
@@ -208,6 +214,12 @@ func (g *generator) attribute(resource, where string, base []string, root *catal
 			return nil, fmt.Errorf("%s: the kind %s cannot become list", path, a.Kind)
 		}
 		a.Kind = schema.List
+	case schema.Int:
+		// Only for a node that has no constraint in the XML.
+		if a.Kind != schema.String || !c.Empty() {
+			return nil, fmt.Errorf("%s: the kind %s cannot become int", path, a.Kind)
+		}
+		a.Kind = schema.Int
 	case schema.String:
 		if a.Kind != schema.Int {
 			return nil, fmt.Errorf("%s: the kind %s cannot become %s", path, a.Kind, decision.Kind)

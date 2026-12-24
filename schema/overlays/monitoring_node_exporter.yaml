@@ -1,0 +1,7 @@
+resource: vyos_monitoring_node_exporter
+path: [service, monitoring, prometheus, node-exporter]
+attributes:
+  listen-address: { name: listen_addresses, help: Local IP addresses to listen on }
+  port: { kind: int, help: Port of the exporter }
+  vrf: { help: VRF instance name }
+  collectors/textfile: { help: Enable the textfile collector }

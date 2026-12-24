@@ -1,0 +1,16 @@
+resource: vyos_access_list
+path: [policy, access-list, "{number}"]
+attributes:
+  description: {}
+  rule:
+    attributes:
+      action: { required: true }
+      description: {}
+      source/any: {}
+      source/network: {}
+      source/host: {}
+      source/inverse-mask: {}
+      destination/any: {}
+      destination/host: {}
+      destination/inverse-mask: {}
+      destination/network: {}

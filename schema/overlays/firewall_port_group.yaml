@@ -1,0 +1,6 @@
+resource: vyos_firewall_port_group
+path: [firewall, group, port-group, "{name}"]
+attributes:
+  description: {}
+  port: { name: ports }
+  include: { name: includes }

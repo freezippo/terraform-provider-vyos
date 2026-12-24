@@ -1,0 +1,20 @@
+resource: vyos_monitoring_telegraf
+path: [service, monitoring, telegraf]
+attributes:
+  source: { name: sources }
+  vrf: {}
+  influxdb:
+    attributes:
+      url: { required: true }
+      authentication/organization: { required: true }
+      authentication/token: { required: true, sensitive: true }
+      bucket: {}
+      port: {}
+  prometheus-client:
+    attributes:
+      allow-from: {}
+      authentication/username: {}
+      authentication/password: { sensitive: true }
+      listen-address: {}
+      metric-version: {}
+      port: {}

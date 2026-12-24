@@ -1,0 +1,6 @@
+resource: vyos_monitoring_frr_exporter
+path: [service, monitoring, prometheus, frr-exporter]
+attributes:
+  listen-address: { name: listen_addresses, help: Local IP addresses to listen on }
+  port: { kind: int, help: Port of the exporter }
+  vrf: { help: VRF instance name }

@@ -78,7 +78,7 @@ func rawDifferences(path string, a, b *Tree) []string {
 	return result
 }
 
-var secretName = regexp.MustCompile(`password|passphrase|secret|key|psk`)
+var secretName = regexp.MustCompile(`password|passphrase|secret|token|key|psk`)
 
 // rawSecrets gives the values that can be secrets. The names of the nodes are the only information.
 // Short values, for example the number in "key-exchange 1", would make the VyOS message incorrect.

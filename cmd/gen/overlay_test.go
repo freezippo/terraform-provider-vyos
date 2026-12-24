@@ -249,6 +249,8 @@ func TestIncorrectOverlays(t *testing.T) {
 		"flat and object":    {route + "attributes: { blackhole/tag: {}, blackhole: { attributes: { distance: {} } } }", "in the attributes of blackhole"},
 		"empty object":       {route + "attributes: { blackhole: { attributes: {} } }", "blackhole: write the nodes"},
 		"sensitive object":   {route + "attributes: { blackhole: { sensitive: true, attributes: { tag: {} } } }", "not possible for a node"},
+		"int with a rule":    {dummy + "attributes: { description: { kind: int } }", "cannot become int"},
+		"help in the XML":    {dummy + "attributes: { description: { help: text } }", "Remove help"},
 		"list of one value":  {dummy + "attributes: { mtu: { kind: list } }", "cannot become list"},
 		"prune, not a start": {route + "prune: protocols/bgp", "the start of the path"},
 		"prune, full path":   {"resource: r\npath: [service, dns, forwarding]\nprune: service/dns/forwarding", "the start of the path"},

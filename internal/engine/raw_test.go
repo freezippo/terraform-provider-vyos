@@ -151,8 +151,8 @@ func TestRawEngine(t *testing.T) {
 }
 
 func TestRawSecrets(t *testing.T) {
-	got := rawSecrets("psk", tree(t, `{"id": "name", "secret": "long-1", "key-exchange": "1", "user": {"encrypted-password": "long-2"}, "x509": {"passphrase": "long-3"}}`))
-	if !reflect.DeepEqual(got, []string{"long-1", "long-2", "long-3"}) {
+	got := rawSecrets("psk", tree(t, `{"id": "name", "secret": "long-1", "key-exchange": "1", "user": {"encrypted-password": "long-2"}, "x509": {"passphrase": "long-3"}, "influxdb": {"token": "long-4"}}`))
+	if !reflect.DeepEqual(got, []string{"long-4", "long-1", "long-2", "long-3"}) {
 		t.Errorf("got %v", got)
 	}
 	if got := rawSecrets("secret", tree(t, `"long-1"`)); !reflect.DeepEqual(got, []string{"long-1"}) {

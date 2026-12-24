@@ -1,0 +1,11 @@
+resource: vyos_access_list6
+path: [policy, access-list6, "{name}"]
+attributes:
+  description: {}
+  rule:
+    attributes:
+      action: { required: true }
+      description: {}
+      source/any: {}
+      source/network: {}
+      source/exact-match: {}
