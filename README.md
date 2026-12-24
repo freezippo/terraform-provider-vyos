@@ -94,6 +94,7 @@ Each document contains the attributes and the import ID.
 
 - A resource does not change nodes that it does not know. It shows a warning. But the destroy operation removes the full path.
 - If a path exists on the router, import it. A create operation does not change it.
+- A new VyOS installation writes `offload` settings for each ethernet port. Thus import `vyos_interface_ethernet` first. Write the offload attributes in the configuration to keep them.
 - Write a reference or `depends_on` if VyOS needs a different resource first:
 
   | Resource | Needs |
@@ -108,4 +109,6 @@ Each document contains the attributes and the import ID.
 
 **Warning:** The state contains secrets. Use [state encryption](https://opentofu.org/docs/language/state/encryption/).
 
-**Warning:** The tests used a rolling version of VyOS, and not VyOS 1.5. Test each resource on a 1.5 router before you use it in production.
+**Warning:** The attributes agree with VyOS Stream 2026.03 (branch 1.5). An older 1.5 version does not know some of them, and rejects the commit. For example, Stream 1.5-2025-Q2 does not know `mac` of a dummy interface and `multi_hop_source_address` of a static route.
+
+**Warning:** The tests used a rolling version and Stream 1.5-2025-Q2. Test each resource on your VyOS version before you use it in production.

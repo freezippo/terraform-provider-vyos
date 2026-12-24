@@ -42,7 +42,14 @@ func (b bench) vlans(kind, name string, absent [][]string, extra ...string) {
 	address := "vyos_interface_" + kind + ".test"
 	config := func(lines ...string) string { return b.config(interfaceConfig(kind, name, append(lines, extra...)...)) }
 	last := config(`description = "one two"`, `vif = { "900" = { addresses = ["198.51.100.1/25"], description = "first vlan" } }`)
-	b.testPaths(absent,
+	var steps []resource.TestStep
+	if b.router.Exists(append(base, "offload")...) {
+		// VyOS writes the offload settings of a new port. Thus the port must be imported.
+		steps = append(steps,
+			resource.TestStep{Config: config(), ExpectError: matches("import it with this ID: " + name)},
+			resource.TestStep{Config: config(), ResourceName: address, ImportState: true, ImportStateId: name, ImportStatePersist: true})
+	}
+	b.testPaths(absent, append(steps,
 		resource.TestStep{
 			Config: config(`description = "one two"`, `vif = {
 				"900" = { addresses = ["198.51.100.1/25"], mtu = 1400, ip_adjust_mss = "clamp-mss-to-pmtu" }
@@ -68,7 +75,7 @@ func (b bench) vlans(kind, name string, absent [][]string, extra ...string) {
 		},
 		resource.TestStep{Config: last, Check: b.on(base, "vif 900", "!vif 905")},
 		resource.TestStep{Config: config(`description = "one two"`), Check: b.on(base, "description", "!vif 900")},
-	)
+	)...)
 }
 
 func (b bench) loopback() {
@@ -102,6 +109,17 @@ func TestEthernet(t *testing.T) {
 	s.Set(append(base, "hw-id", "02:00:00:00:00:01")...)
 	b.vlans("ethernet", "eth1", [][]string{append(base, "vif"), append(base, "description"), append(base, "mtu")}, "mtu = 1500")
 	if !s.Exists(append(base, "hw-id", "02:00:00:00:00:01")...) {
+		t.Error("hw-id must stay on the router")
+	}
+}
+
+func TestEthernetWithOffload(t *testing.T) {
+	s, b := simulated(t)
+	base := []string{"interfaces", "ethernet", "eth1"}
+	s.Set(append(base, "hw-id", "02:00:00:00:00:01")...)
+	s.Set(append(base, "offload", "gro")...)
+	b.vlans("ethernet", "eth1", [][]string{append(base, "vif"), append(base, "offload", "gro")}, "mtu = 1500")
+	if !s.Exists(append(base, "hw-id")...) {
 		t.Error("hw-id must stay on the router")
 	}
 }
