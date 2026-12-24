@@ -6,6 +6,7 @@ func TestCheck(t *testing.T) {
 	either := Constraint{Patterns: []string{"^(?:none)$"}, Ranges: [][2]int64{{0, 255}}}
 	host := Constraint{Validators: []Validator{{Name: "ip-host"}}}
 	eui := Constraint{Validators: []Validator{{Name: "ipv6-eui64-prefix"}}}
+	vrf := Constraint{Validators: []Validator{{Name: "vrf-name"}}}
 	ipv4 := Constraint{Validators: []Validator{{Name: "ipv4-address"}}}
 	mac := Constraint{Validators: []Validator{{Name: "mac-address"}}}
 	for _, tt := range []struct {
@@ -24,6 +25,23 @@ func TestCheck(t *testing.T) {
 		{host, "2001:db8::1/64", true},
 		{host, "192.0.2.300/24", false},
 		{host, "dhcp", false},
+		{host, "192.0.2.0/24", false},
+		{host, "192.0.2.255/24", false},
+		{host, "192.0.2.255/23", true},
+		{host, "192.0.2.0/30", false},
+		{host, "192.0.2.0/31", true},
+		{host, "192.0.2.0/32", true},
+		{host, "0.0.0.0/0", false},
+		{host, "2001:db8::/64", true},
+		{vrf, "blue", true},
+		{vrf, "local-vrf", true},
+		{vrf, "Eth0", true},
+		{vrf, "vtun1", true},
+		{vrf, "lo", false},
+		{vrf, "branch", false},
+		{vrf, "eth0", false},
+		{vrf, "1abc", false},
+		{vrf, "sixteen-letters-", false},
 		{eui, "2001:db8::/64", true},
 		{eui, "2001:db8::/48", false},
 		{ipv4, "192.0.2.1", true},

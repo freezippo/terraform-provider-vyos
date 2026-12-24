@@ -116,6 +116,8 @@ resource "vyos_config" "ntp" {
 
 **Caution:** This resource removes each node below the path that is not in `config`. Use the longest possible path.
 
+**Caution:** Do not manage one path with two resources. For an ethernet or loopback entry without content, the provider cannot find this mistake.
+
 **Caution:** If VyOS changes a value during the commit, OpenTofu shows an error. For example, write `encrypted-password` and not `plaintext-password`.
 
 **Warning:** `config` is not sensitive. If it contains a secret, write `sensitive(jsonencode({ ... }))`. The secret is always in the state.

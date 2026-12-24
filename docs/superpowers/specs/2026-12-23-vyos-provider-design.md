@@ -240,6 +240,8 @@ These items were verified on the test router on 2026-12-23 and 2026-12-24.
 | Value with a double quote | HTTP 400. The provider rejects this value during the plan. |
 | Empty value | VyOS accepts and keeps an empty description. The provider rejects empty values. |
 | VRF that does not exist | HTTP 400. |
+| VRF name that starts with an interface type or a digit, for example `branch` | HTTP 400. The provider rejects this value during the plan. |
+| IPv4 network address or broadcast address | HTTP 400. The provider rejects this value during the plan. The prefix lengths 31 and 32 are permitted, and all IPv6 addresses with a prefix length. |
 | `delete` of the old value and `set` of the new value in one request | Correct, also for a leaf with one value. |
 | `set` for a node that can have children, without a child | The empty node stays, for example `"ip": {}`. |
 | `showConfig` for a node with one child that has the same name | Ambiguous, because a leaf and a tag node give the same format. `vyos_config` then reads the first item of the path. |

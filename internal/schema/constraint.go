@@ -1,6 +1,8 @@
 package schema
 
 import (
+	"encoding/binary"
+	"math"
 	"net/netip"
 	"regexp"
 	"strconv"
@@ -26,8 +28,11 @@ type Validator struct {
 // that VyOS accepts. If it accepts too much, VyOS rejects the value during the commit.
 var validators = map[string]func(string) bool{
 	"ip-host": func(s string) bool {
-		_, err := netip.ParseAddr(s)
-		return err == nil || isPrefix(s)
+		if _, err := netip.ParseAddr(s); err == nil {
+			return true
+		}
+		p, err := netip.ParsePrefix(s)
+		return err == nil && !isNetworkOrBroadcast(p)
 	},
 	"ipv6-eui64-prefix": func(s string) bool {
 		p, err := netip.ParsePrefix(s)
@@ -42,15 +47,24 @@ var validators = map[string]func(string) bool{
 		return err == nil && p.Addr().Is4()
 	},
 	"mac-address": regexp.MustCompile(`^([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$`).MatchString,
-	// VyOS also rejects the names of usual interfaces.
 	"vrf-name": func(s string) bool {
-		return len(s) >= 1 && len(s) <= 15 && s != "lo"
+		return len(s) >= 1 && len(s) <= 15 && s != "lo" && !interfacePrefix.MatchString(s)
 	},
 }
 
-func isPrefix(s string) bool {
-	_, err := netip.ParsePrefix(s)
-	return err == nil
+// VyOS rejects a VRF name that starts with one of these texts, for example "branch".
+// The VyOS list also contains vtun, but a mistake in its pattern makes this item ineffective.
+var interfacePrefix = regexp.MustCompile(`^(bond|br|dum|eth|lan|eno|ens|enp|enx|gnv|ipoe|l2tp|ppp|peth|tun|vti|vxlan|wg|wlan|wwan|[0-9])`)
+
+// isNetworkOrBroadcast tells if an IPv4 host cannot use the address. VyOS accepts all IPv6 addresses,
+// and all IPv4 addresses with the prefix length 31 or 32.
+func isNetworkOrBroadcast(p netip.Prefix) bool {
+	if !p.Addr().Is4() || p.Bits() >= 31 {
+		return false
+	}
+	b := p.Addr().As4()
+	address, host := binary.BigEndian.Uint32(b[:]), uint32(math.MaxUint32)>>p.Bits()
+	return address&host == 0 || address&host == host
 }
 
 // Supported tells if there is a Go function for the validator.

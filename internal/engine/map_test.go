@@ -111,6 +111,12 @@ func TestPreset(t *testing.T) {
 		t.Fatalf("got %v", err)
 	}
 
+	other := []string{"interfaces", "ethernet", "eth2"} // the content is not in the definition
+	s.Set(with(other, "vif-s", "5", "description", "not mine")...)
+	if _, err = e.Create(ctx, def, other, tree(t, `{"mtu": "1400"}`)); !errors.Is(err, ErrExists) {
+		t.Fatalf("got %v", err)
+	}
+
 	writes := s.Count("/configure")
 	_, err = e.Delete(ctx, def, eth)
 	noError(t, err)
