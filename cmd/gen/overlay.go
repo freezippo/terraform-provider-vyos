@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"fmt"
+	"math"
 	"regexp"
 	"slices"
 	"sort"
@@ -243,6 +244,8 @@ func (g *generator) constraint(where string, info Info) (c schema.Constraint, on
 				}
 				c.Ranges = append(c.Ranges, [2]int64{low, high})
 			}
+		case v.Name == "numeric" && v.Argument == "--non-negative":
+			c.Ranges = append(c.Ranges, [2]int64{0, math.MaxInt64})
 		case schema.Supported(v):
 			c.Validators = append(c.Validators, v)
 		default:

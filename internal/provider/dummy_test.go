@@ -69,17 +69,27 @@ func simulated(t *testing.T) (*vyostest.Server, bench) {
 	}
 }
 
-// test does the steps. At the end, no interface with these names can stay on the router.
+// test does the steps. At the end, no dummy interface with these names can stay on the router.
 func (b bench) test(names []string, steps ...resource.TestStep) {
+	b.t.Helper()
+	var absent [][]string
+	for _, name := range names {
+		absent = append(absent, []string{"interfaces", "dummy", name})
+	}
+	b.testPaths(absent, steps...)
+}
+
+// testPaths does the steps. At the end, these paths must not be on the router.
+func (b bench) testPaths(absent [][]string, steps ...resource.TestStep) {
 	b.t.Helper()
 	b.run(resource.TestCase{
 		ProtoV6ProviderFactories: map[string]func() (tfprotov6.ProviderServer, error){
 			"vyos": providerserver.NewProtocol6WithError(&vyosProvider{settle: 10 * time.Second, poll: 50 * time.Millisecond}),
 		},
 		CheckDestroy: func(*terraform.State) error {
-			for _, name := range names {
-				if b.router.Exists("interfaces", "dummy", name) {
-					return fmt.Errorf("%s stays on the router", name)
+			for _, path := range absent {
+				if b.router.Exists(path...) {
+					return fmt.Errorf("%v stays on the router", path)
 				}
 			}
 			return nil

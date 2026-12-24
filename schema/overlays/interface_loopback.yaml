@@ -1,0 +1,7 @@
+resource: vyos_interface_loopback
+path: [interfaces, loopback, "{name}"]
+preset: true
+attributes:
+  address: { name: addresses }
+  description: {}
+  ip/source-validation: {}

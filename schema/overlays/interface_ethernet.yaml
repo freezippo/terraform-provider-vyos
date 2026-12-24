@@ -1,0 +1,76 @@
+resource: vyos_interface_ethernet
+path: [interfaces, ethernet, "{name}"]
+preset: true
+keep: [hw-id]
+# These attributes are the same for the interface and for a VLAN.
+common: &common
+  address: { name: addresses }
+  description: {}
+  disable: {}
+  disable-link-detect: {}
+  mtu: {}
+  mac: {}
+  vrf: {}
+  dhcp-options/client-id: {}
+  dhcp-options/default-route-distance: {}
+  dhcp-options/host-name: {}
+  dhcp-options/mtu: {}
+  dhcp-options/no-default-route: {}
+  dhcp-options/reject: {}
+  dhcp-options/user-class: {}
+  dhcp-options/vendor-class-id: {}
+  dhcpv6-options/duid: {}
+  dhcpv6-options/no-release: {}
+  dhcpv6-options/no-request-dns: {}
+  dhcpv6-options/no-request-domain-name: {}
+  dhcpv6-options/parameters-only: {}
+  dhcpv6-options/rapid-commit: {}
+  dhcpv6-options/temporary: {}
+  dhcpv6-options/pd:
+    attributes:
+      length: {}
+      interface:
+        attributes:
+          address: {}
+          sla-id: {}
+  ip/adjust-mss: {}
+  ip/arp-cache-timeout: {}
+  ip/disable-arp-filter: {}
+  ip/disable-forwarding: {}
+  ip/enable-arp-accept: {}
+  ip/enable-arp-announce: {}
+  ip/enable-arp-ignore: {}
+  ip/enable-directed-broadcast: {}
+  ip/enable-proxy-arp: {}
+  ip/proxy-arp-pvlan: {}
+  ip/source-validation: {}
+  ipv6/accept-dad: {}
+  ipv6/address/autoconf: {}
+  ipv6/address/eui64: {}
+  ipv6/address/interface-identifier: {}
+  ipv6/address/no-default-link-local: {}
+  ipv6/adjust-mss: {}
+  ipv6/base-reachable-time: {}
+  ipv6/disable-forwarding: {}
+  ipv6/dup-addr-detect-transmits: {}
+  ipv6/source-validation: {}
+attributes:
+  <<: *common
+  disable-flow-control: {}
+  duplex: {}
+  speed: {}
+  offload/gro: {}
+  offload/gso: {}
+  offload/hw-tc-offload: {}
+  offload/lro: {}
+  offload/rfs: {}
+  offload/rps: {}
+  offload/sg: {}
+  offload/tso: {}
+  ring-buffer/rx: {}
+  ring-buffer/tx: {}
+  vif:
+    attributes:
+      <<: *common
+      egress-qos: {}
+      ingress-qos: {}

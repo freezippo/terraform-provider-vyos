@@ -121,6 +121,12 @@ func TestRules(t *testing.T) {
 			t.Errorf("got %+v", c)
 		}
 	})
+	t.Run("a number that is not negative", func(t *testing.T) {
+		c, only := g.constraint("test", Info{Validators: []schema.Validator{{Name: "numeric", Argument: "--non-negative"}}})
+		if !only || !c.Check("0") || c.Check("-1") {
+			t.Errorf("got %+v", c)
+		}
+	})
 	t.Run("many ranges", func(t *testing.T) {
 		c, only := g.constraint("test", Info{Validators: []schema.Validator{{Name: "numeric", Argument: "--range 1-2 --range  -5--3"}}})
 		if !only || !reflect.DeepEqual(c.Ranges, [][2]int64{{1, 2}, {-5, -3}}) {
