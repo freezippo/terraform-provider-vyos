@@ -9,7 +9,7 @@ import (
 )
 
 // staticRoute has the steps for the simulated server and for the test router. The family is "" or "6".
-func (b bench) staticRoute(family, prefix, first, second string) {
+func (b bench) staticRoute(family, prefix, first, second, source string) {
 	b.t.Helper()
 	base := []string{"protocols", "static", "route" + family, prefix}
 	address := "vyos_static_route" + family + ".test"
@@ -26,8 +26,8 @@ func (b bench) staticRoute(family, prefix, first, second string) {
 		step(config(fmt.Sprintf(`next_hop = { %q = { distance = 10 }, %q = { disable = true, bfd = {} } }`, first, second)),
 			"next-hop "+first+" distance 10", "next-hop "+second+" disable", "next-hop "+second+" bfd"),
 		importStep,
-		step(config(fmt.Sprintf(`next_hop = { %q = { distance = 20, bfd = {} } }`, first)),
-			"next-hop "+first+" distance 20", "next-hop "+first+" bfd", "!next-hop "+second),
+		step(config(fmt.Sprintf(`next_hop = { %q = { distance = 20, bfd = { multi_hop_source_address = %q } } }`, first, source)),
+			"next-hop "+first+" distance 20", "next-hop "+first+" bfd multi-hop source-address "+source, "!next-hop "+second),
 		step(config("blackhole = { distance = 200 }"), "blackhole distance 200", "!next-hop"),
 		step(last, "blackhole", "!blackhole distance", "description"),
 		importStep,
@@ -42,12 +42,12 @@ func (b bench) staticRoute(family, prefix, first, second string) {
 
 func TestStaticRoute(t *testing.T) {
 	_, b := simulated(t)
-	b.staticRoute("", "198.51.100.0/24", "192.0.2.1", "192.0.2.2")
+	b.staticRoute("", "198.51.100.0/24", "192.0.2.1", "192.0.2.2", "192.0.2.3")
 }
 
 func TestStaticRoute6(t *testing.T) {
 	_, b := simulated(t)
-	b.staticRoute("6", "2001:db8:100::/48", "2001:db8::1", "2001:db8::2")
+	b.staticRoute("6", "2001:db8:100::/48", "2001:db8::1", "2001:db8::2", "2001:db8::3")
 }
 
 func TestStaticRouteErrors(t *testing.T) {

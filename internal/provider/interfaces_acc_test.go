@@ -42,11 +42,11 @@ func routes(t *testing.T) bench {
 }
 
 func TestAccStaticRoute(t *testing.T) {
-	routes(t).staticRoute("", "198.51.100.0/24", "10.99.77.201", "10.99.77.202")
+	routes(t).staticRoute("", "198.51.100.0/24", "10.99.77.201", "10.99.77.202", "10.99.77.2")
 }
 
 func TestAccStaticRoute6(t *testing.T) {
-	routes(t).staticRoute("6", "2001:db8:100::/48", "2001:db8::1", "2001:db8::2")
+	routes(t).staticRoute("6", "2001:db8:100::/48", "2001:db8::1", "2001:db8::2", "2001:db8::3")
 }
 
 func TestAccLoopback(t *testing.T) { ports(t).loopback() }
