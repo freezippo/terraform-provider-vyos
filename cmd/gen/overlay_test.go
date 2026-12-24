@@ -74,6 +74,29 @@ func TestOutputIsStable(t *testing.T) {
 	}
 }
 
+func TestDocuments(t *testing.T) {
+	data, _, err := generate(xmlDir, overlayDir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var defs []schema.Definition
+	if err := json.Unmarshal(data, &defs); err != nil {
+		t.Fatal(err)
+	}
+	for i := range defs {
+		text := document(&defs[i])
+		file, err := os.ReadFile("../../" + docFile(&defs[i]))
+		if err != nil || string(file) != text {
+			t.Errorf("%s: the document is different. Run make gen.", defs[i].Name)
+		}
+		for _, line := range strings.Split(text, "\n") {
+			if n := strings.Count(line, "|") - strings.Count(line, `\|`); strings.HasPrefix(line, "|") && n != 4 {
+				t.Errorf("%s: incorrect table line: %s", defs[i].Name, line)
+			}
+		}
+	}
+}
+
 func newGenerator(t *testing.T) *generator {
 	t.Helper()
 	tree, err := catalog.Load()

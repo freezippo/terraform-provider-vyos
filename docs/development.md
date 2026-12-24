@@ -13,7 +13,7 @@ This document tells you how to build, install and test the provider.
 | Command | Result |
 |---|---|
 | `make build` | Builds `bin/terraform-provider-vyos` |
-| `make gen` | Writes `internal/schema/definitions.json` from the upstream schema and the overlays |
+| `make gen` | Writes `internal/schema/definitions.json` and `docs/resources` from the upstream schema and the overlays |
 | `make test` | Runs the unit tests and the provider tests with a simulated router |
 | `make testacc` | Runs the acceptance tests on a real router |
 | `make lint` | Examines the code |

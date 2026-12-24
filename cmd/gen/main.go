@@ -1,4 +1,5 @@
-// Command gen joins the upstream VyOS schema with the overlays and writes the resource definitions.
+// Command gen joins the upstream VyOS schema with the overlays. It writes the resource definitions
+// and one document for each resource.
 // Run it from the root of the repository.
 package main
 
@@ -14,7 +15,10 @@ import (
 	"local/terraform-provider-vyos/internal/schema"
 )
 
-const output = "internal/schema/definitions.json"
+const (
+	output  = "internal/schema/definitions.json"
+	docsDir = "docs/resources"
+)
 
 func main() {
 	data, report, err := generate("schema/upstream/xml/interface-definitions", "schema/overlays")
@@ -24,11 +28,32 @@ func main() {
 	if err == nil {
 		err = os.WriteFile(output, data, 0o644)
 	}
+	if err == nil {
+		err = writeDocs(data)
+	}
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "error:", err)
 		os.Exit(1)
 	}
 }
+
+func writeDocs(data []byte) error {
+	var definitions []schema.Definition
+	if err := json.Unmarshal(data, &definitions); err != nil {
+		return err
+	}
+	if err := os.MkdirAll(docsDir, 0o755); err != nil {
+		return err
+	}
+	for i := range definitions {
+		if err := os.WriteFile(docFile(&definitions[i]), []byte(document(&definitions[i])), 0o644); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func docFile(def *schema.Definition) string { return filepath.Join(docsDir, def.Name+".md") }
 
 func generate(xmlDir, overlayDir string) (data []byte, report []string, err error) {
 	tree, err := catalog.Load()
