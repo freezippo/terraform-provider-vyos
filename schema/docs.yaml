@@ -664,7 +664,7 @@ categories:
         guides: [internet-gateway]
       - name: vyos_dhcp_server_high_availability
         description: Connects the DHCP servers of two routers. If one router stops, the other router continues to give addresses.
-        needs: ["`vyos_dhcp_server_network`, the interface with `source_address`, and the PKI resources"]
+        needs: ["`vyos_dhcp_server_network`, the interface with `source_address`, and the PKI resources, if you set `certificate` and `ca_certificate`"]
         notes:
           - The two routers must have the same networks and ranges, the same `name` and the same `mode`. One is `primary`, the other is `secondary`.
         related: [vyos_dhcp_server_network, vyos_vrrp_group]
@@ -707,6 +707,9 @@ categories:
           - >-
             The resource accepts only encrypted SNMPv3 passwords, because VyOS changes a plain password during the commit. To get the value, set the plain password on a
             router one time, commit, and read the encrypted password with `show service snmp v3`.
+          - >-
+            Always set `v3_engineid` together with `v3_users`. New VyOS versions reject users without it. The encrypted passwords depend on the engine ID:
+            set the same engine ID on the router before you set the plain password, and make new encrypted passwords if you change it.
           - The encrypted value depends on the engine ID of the router. It is not correct for a router with a different engine ID.
       - name: vyos_monitoring_node_exporter
         description: Starts the Prometheus exporter for the operating system, for example CPU, memory and interfaces.

@@ -3,7 +3,10 @@ resource "vyos_snmp" "main" {
   contact          = "noc@example.com"
   listen_addresses = { "10.0.0.1" = {} }
 
-  # SNMPv3 with an encrypted password. See the notes below.
+  # SNMPv3 with encrypted passwords. They are valid only for this engine ID.
+  # Use a different engine ID on each router.
+  v3_engineid = "000000000000000000000002"
+
   v3_views  = { all = { oids = { "1" = {} } } }
   v3_groups = { monitoring = { mode = "ro", seclevel = "priv", view = "all" } }
   v3_users = {

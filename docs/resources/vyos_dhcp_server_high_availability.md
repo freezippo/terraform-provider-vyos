@@ -42,7 +42,7 @@ resource "vyos_dhcp_server_high_availability" "main" {
 
 VyOS needs these items first. Refer to them, or write `depends_on`:
 
-- `vyos_dhcp_server_network`, the interface with `source_address`, and the PKI resources
+- `vyos_dhcp_server_network`, the interface with `source_address`, and the PKI resources, if you set `certificate` and `ca_certificate`
 
 ## Notes
 

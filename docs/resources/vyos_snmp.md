@@ -23,7 +23,10 @@ resource "vyos_snmp" "main" {
   contact          = "noc@example.com"
   listen_addresses = { "10.0.0.1" = {} }
 
-  # SNMPv3 with an encrypted password. See the notes below.
+  # SNMPv3 with encrypted passwords. They are valid only for this engine ID.
+  # Use a different engine ID on each router.
+  v3_engineid = "000000000000000000000002"
+
   v3_views  = { all = { oids = { "1" = {} } } }
   v3_groups = { monitoring = { mode = "ro", seclevel = "priv", view = "all" } }
   v3_users = {
@@ -50,6 +53,7 @@ VyOS needs these items first. Refer to them, or write `depends_on`:
 
 - A router has only one resource of this type.
 - The resource accepts only encrypted SNMPv3 passwords, because VyOS changes a plain password during the commit. To get the value, set the plain password on a router one time, commit, and read the encrypted password with `show service snmp v3`.
+- Always set `v3_engineid` together with `v3_users`. New VyOS versions reject users without it. The encrypted passwords depend on the engine ID: set the same engine ID on the router before you set the plain password, and make new encrypted passwords if you change it.
 - The encrypted value depends on the engine ID of the router. It is not correct for a router with a different engine ID.
 
 ## Schema
