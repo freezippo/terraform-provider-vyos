@@ -111,4 +111,4 @@ Each document contains the attributes and the import ID.
 
 **Warning:** The attributes agree with VyOS Stream 2026.03 (branch 1.5). An older 1.5 version does not know some of them, and rejects the commit. For example, Stream 1.5-2025-Q2 does not know `mac` of a dummy interface and `multi_hop_source_address` of a static route.
 
-**Warning:** The tests used a rolling version and Stream 1.5-2025-Q2. Test each resource on your VyOS version before you use it in production.
+All router tests pass on VyOS Stream 2026.03. The tests used virtual machines, and did not examine the traffic. The LTS version was not tested. Test your configuration on your VyOS version before you use it in production.
