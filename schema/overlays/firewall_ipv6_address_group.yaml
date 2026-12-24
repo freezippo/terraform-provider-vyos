@@ -1,0 +1,6 @@
+resource: vyos_firewall_ipv6_address_group
+path: [firewall, group, ipv6-address-group, "{name}"]
+attributes:
+  description: {}
+  address: { name: addresses }
+  include: { name: includes }

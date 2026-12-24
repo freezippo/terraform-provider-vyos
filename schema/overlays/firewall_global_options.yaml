@@ -1,0 +1,46 @@
+resource: vyos_firewall_global_options
+path: [firewall, global-options]
+attributes:
+  all-ping: {}
+  apply-to-bridged-traffic/accept-invalid/ethernet-type: { help: "Ethernet types of invalid packets that a bridge accepts" }
+  apply-to-bridged-traffic/ipv4: { help: "Use the IPv4 firewall rules also for bridged traffic" }
+  apply-to-bridged-traffic/ipv6: { help: "Use the IPv6 firewall rules also for bridged traffic" }
+  broadcast-ping: {}
+  directed-broadcast: {}
+  geoip/maxmind-account-id: { help: "MaxMind account" }
+  geoip/maxmind-license-key: { sensitive: true, help: "MaxMind license key" }
+  geoip/maxmind-lite: { help: "Use the free MaxMind database" }
+  geoip/provider: { help: "Source of the GeoIP database" }
+  ip-src-route: {}
+  ipv6-receive-redirects: {}
+  ipv6-source-validation: {}
+  ipv6-src-route: {}
+  log-martians: {}
+  receive-redirects: {}
+  resolver-cache: {}
+  resolver-interval: {}
+  send-redirects: {}
+  source-validation: {}
+  state-policy/established/action: {}
+  state-policy/established/log: {}
+  state-policy/established/log-level: {}
+  state-policy/invalid/action: {}
+  state-policy/invalid/log: {}
+  state-policy/invalid/log-level: {}
+  state-policy/related/action: {}
+  state-policy/related/log: {}
+  state-policy/related/log-level: {}
+  syn-cookies: {}
+  timeout/icmp: {}
+  timeout/other: {}
+  timeout/tcp/close: {}
+  timeout/tcp/close-wait: {}
+  timeout/tcp/established: {}
+  timeout/tcp/fin-wait: {}
+  timeout/tcp/last-ack: {}
+  timeout/tcp/syn-recv: {}
+  timeout/tcp/syn-sent: {}
+  timeout/tcp/time-wait: {}
+  timeout/udp/other: {}
+  timeout/udp/stream: {}
+  twa-hazards-protection: {}

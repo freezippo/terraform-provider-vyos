@@ -1,6 +1,8 @@
 resource: vyos_system_login_user
 path: [system, login, user, "{name}"]
 # VyOS changes plaintext-password to encrypted-password during the commit. Thus it is not an attribute.
+# After the installation, the node stays with an empty value.
+exclude: [authentication/plaintext-password]
 attributes:
   authentication/encrypted-password: { name: encrypted_password, sensitive: true }
   authentication/otp/key: { name: otp_key, sensitive: true }

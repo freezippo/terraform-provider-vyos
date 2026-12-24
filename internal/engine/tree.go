@@ -132,16 +132,17 @@ func with(path []string, items ...string) []string {
 
 // Split separates the nodes in the definition from the other nodes. It ignores the paths in Exclude
 // and Keep. It also ignores an empty parent node and an empty map node: VyOS can keep these nodes
-// after it removes the last child. An empty object node is not ignored, because it has a function.
+// after it removes the last child. For a partial resource, it ignores the nodes of other resources,
+// but not an unknown node in a managed map or object. An empty object node is not ignored, because it has a function.
 func Split(def *schema.Definition, t *Tree) (managed, unmanaged *Tree) {
 	ignore := map[string]bool{}
 	for _, path := range slices.Concat(def.Exclude, def.Keep) {
 		ignore[join(path)] = true
 	}
-	return split(def.Attributes, ignore, t)
+	return split(def.Attributes, ignore, def.Partial, t)
 }
 
-func split(attributes map[string]*schema.Attribute, ignore map[string]bool, t *Tree) (managed, unmanaged *Tree) {
+func split(attributes map[string]*schema.Attribute, ignore map[string]bool, partial bool, t *Tree) (managed, unmanaged *Tree) {
 	managed, unmanaged = &Tree{}, &Tree{}
 	l := newLayout(attributes)
 	var walk func(path []string, node *Tree)
@@ -154,14 +155,14 @@ func split(attributes map[string]*schema.Attribute, ignore map[string]bool, t *T
 			case ignore[key]:
 			case a != nil && a.Kind == schema.Map:
 				for _, entry := range child.names() {
-					m, u := split(a.Children, nil, child.Children[entry])
+					m, u := split(a.Children, nil, false, child.Children[entry])
 					managed.put(with(p, entry), m)
 					if len(u.Children) > 0 {
 						unmanaged.put(with(p, entry), u)
 					}
 				}
 			case a != nil && a.Kind == schema.Object:
-				m, u := split(a.Children, nil, child)
+				m, u := split(a.Children, nil, false, child)
 				managed.put(p, m)
 				if len(u.Children) > 0 {
 					unmanaged.put(p, u)
@@ -170,7 +171,7 @@ func split(attributes map[string]*schema.Attribute, ignore map[string]bool, t *T
 				managed.put(p, child)
 			case l.parents[key]:
 				walk(p, child)
-			default:
+			case !partial:
 				unmanaged.put(p, child)
 			}
 		}

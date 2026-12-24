@@ -1,0 +1,108 @@
+resource: vyos_firewall_ipv4_input
+path: [firewall, ipv4, input, filter]
+attributes:
+  default-action: {}
+  default-log: {}
+  description: {}
+  rule:
+    name: rules
+    attributes:
+      action: { required: true }
+      add-address-to-group/destination-address/address-group: {}
+      add-address-to-group/destination-address/timeout: {}
+      add-address-to-group/source-address/address-group: {}
+      add-address-to-group/source-address/timeout: {}
+      connection-mark: {}
+      connection-status/nat: {}
+      conntrack-helper: {}
+      description: {}
+      destination/address: {}
+      destination/address-mask: {}
+      destination/fqdn: {}
+      destination/geoip/country-code: { name: destination_geoip_country_codes }
+      destination/geoip/inverse-match: {}
+      destination/group/address-group: {}
+      destination/group/domain-group: {}
+      destination/group/dynamic-address-group: {}
+      destination/group/mac-group: {}
+      destination/group/network-group: {}
+      destination/group/port-group: {}
+      destination/group/remote-group: { help: "Group of addresses from a URL" }
+      destination/mac-address: {}
+      destination/port: {}
+      disable: {}
+      dscp: {}
+      dscp-exclude: {}
+      fragment/match-frag: {}
+      fragment/match-non-frag: {}
+      gre/flags/checksum: { attributes: { unset: { help: The flag must not be set } } }
+      gre/flags/key: { attributes: { unset: { help: The flag must not be set } } }
+      gre/flags/sequence: { attributes: { unset: { help: The flag must not be set } } }
+      gre/inner-proto: { help: "Protocol in the GRE packet" }
+      gre/key: { sensitive: false, help: "GRE tunnel key" }
+      gre/version: { help: "GRE version: gre or pptp" }
+      icmp/code: {}
+      icmp/type: {}
+      icmp/type-name: {}
+      inbound-interface/group: {}
+      inbound-interface/name: {}
+      ipsec/match-ipsec-in: { help: "Match packets that arrived through IPsec" }
+      ipsec/match-none-in: { help: "Match packets that did not arrive through IPsec" }
+      jump-target: {}
+      limit/burst: {}
+      limit/rate: {}
+      log: {}
+      log-options/group: {}
+      log-options/level: {}
+      log-options/queue-threshold: {}
+      log-options/snapshot-length: {}
+      mark: {}
+      packet-length: {}
+      packet-length-exclude: {}
+      packet-type: {}
+      protocol: {}
+      queue: {}
+      queue-options: {}
+      recent/count: {}
+      recent/time: {}
+      source/address: {}
+      source/address-mask: {}
+      source/fqdn: {}
+      source/geoip/country-code: { name: source_geoip_country_codes }
+      source/geoip/inverse-match: {}
+      source/group/address-group: {}
+      source/group/domain-group: {}
+      source/group/dynamic-address-group: {}
+      source/group/mac-group: {}
+      source/group/network-group: {}
+      source/group/port-group: {}
+      source/group/remote-group: { help: "Group of addresses from a URL" }
+      source/mac-address: {}
+      source/port: {}
+      state: { name: states }
+      synproxy/tcp: { attributes: { mss: {}, window-scale: {} } }
+      tcp/flags/ack: {}
+      tcp/flags/cwr: {}
+      tcp/flags/ecn: {}
+      tcp/flags/fin: {}
+      tcp/flags/not/ack: {}
+      tcp/flags/not/cwr: {}
+      tcp/flags/not/ecn: {}
+      tcp/flags/not/fin: {}
+      tcp/flags/not/psh: {}
+      tcp/flags/not/rst: {}
+      tcp/flags/not/syn: {}
+      tcp/flags/not/urg: {}
+      tcp/flags/psh: {}
+      tcp/flags/rst: {}
+      tcp/flags/syn: {}
+      tcp/flags/urg: {}
+      tcp/mss: {}
+      time/startdate: {}
+      time/starttime: {}
+      time/stopdate: {}
+      time/stoptime: {}
+      time/weekdays: {}
+      ttl/eq: {}
+      ttl/gt: {}
+      ttl/lt: {}

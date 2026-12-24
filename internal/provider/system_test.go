@@ -51,7 +51,7 @@ func (b bench) login() {
 		resource.TestStep{
 			Config: b.config(user(`full_name = "one two"`, fmt.Sprintf("encrypted_password = %q", hash),
 				fmt.Sprintf(`public_keys = { "a@example.com" = { type = "ssh-ed25519", key = %q } }`, key)),
-				block("system_login", "test", `banner_pre_login = "Test router"`, "timeout = 3600",
+				block("system_login", "test", `banner_pre_login = "Test router\\nsecond line"`, "timeout = 3600",
 					`radius_server = { "192.0.2.60" = { key = "tf-secret", timeout = 3 } }`)),
 			Check: b.on(root, "user tf-test authentication public-keys a@example.com type ssh-ed25519", "user tf-test full-name",
 				"banner pre-login", "timeout 3600", "radius server 192.0.2.60 key tf-secret"),
@@ -66,7 +66,7 @@ func (b bench) login() {
 	)
 }
 
-// systemServices has the steps for the simulated server and for the test router. The router must have the three services.
+// systemServices has the steps for the simulated server and for the test router. The router must have NTP and syslog, but not SSH.
 func (b bench) systemServices() {
 	b.t.Helper()
 	var root []string
@@ -76,8 +76,7 @@ func (b bench) systemServices() {
 		block("system_syslog", "test", `local_facility = { all = { level = "info" }, local7 = { level = "debug" } }`,
 			`remote = { "192.0.2.7" = { facility = { all = { level = "warning" } }, port = 1514, protocol = "tcp", format_octet_counted = true } }`))
 	b.testPaths([][]string{{"service", "ntp"}, {"service", "ssh"}, {"system", "syslog"}},
-		b.adopt(first, "vyos_ntp.test", "service ntp"), b.adopt(first, "vyos_ssh.test", "service ssh"),
-		b.adopt(first, "vyos_system_syslog.test", "system syslog"),
+		b.adopt(first, "vyos_ntp.test", "service ntp"), b.adopt(first, "vyos_system_syslog.test", "system syslog"),
 		resource.TestStep{
 			Config: first,
 			Check: b.on(root, "service ntp server 192.0.2.5 prefer", "service ntp allow-client address 192.0.2.0/24", "service ssh port 2222",
@@ -155,7 +154,7 @@ func (b bench) syncGroup(iface string) {
 	root := []string{"high-availability"}
 	group := func(name string, vrid int) string {
 		return block("vrrp_group", name, fmt.Sprintf("name = %q", name), fmt.Sprintf("vrid = %d", vrid), "interface = vyos_interface_dummy."+iface+".name",
-			fmt.Sprintf(`addresses = { "192.0.2.%d/24" = {} }`, vrid))
+			fmt.Sprintf(`addresses = { "192.0.2.%d/24" = {} }`, vrid), "lifecycle { create_before_destroy = true }")
 	}
 	groups := dummyConfig(iface, `addresses = ["192.0.2.1/24"]`) + group("tf-a", 77) + group("tf-b", 78)
 	sync := func(lines ...string) string {
@@ -170,6 +169,11 @@ func (b bench) syncGroup(iface string) {
 		resource.TestStep{
 			Config: b.config(groups, sync("members = [vyos_vrrp_group.tf-a.name]")),
 			Check:  b.on(root, "!vrrp sync-group tf-test member tf-b", "!vrrp sync-group tf-test health-check ping"),
+		},
+		resource.TestStep{Config: b.config(groups, sync("members = [vyos_vrrp_group.tf-a.name, vyos_vrrp_group.tf-b.name]"))},
+		resource.TestStep{ // VyOS rejects the removal of a member. create_before_destroy changes the sync group first.
+			Config: b.config(dummyConfig(iface, `addresses = ["192.0.2.1/24"]`), group("tf-a", 77), sync("members = [vyos_vrrp_group.tf-a.name]")),
+			Check:  b.on(root, "!vrrp group tf-b", "!vrrp sync-group tf-test member tf-b"),
 		},
 	)
 }
@@ -193,7 +197,6 @@ func TestLogin(t *testing.T) {
 func TestSystemServices(t *testing.T) {
 	s, b := simulated(t)
 	s.Set("service", "ntp", "server", "time1.vyos.net")
-	s.Set("service", "ssh", "port", "22")
 	s.Set("system", "syslog", "local", "facility", "all", "level", "info")
 	b.systemServices()
 }
@@ -223,5 +226,18 @@ func TestPartialWithoutContent(t *testing.T) {
 	)
 	if s.Count("/configure") != 0 {
 		t.Error("the provider changed the router")
+	}
+}
+
+// VyOS keeps an empty plaintext-password for the user of the installation. This must not cause a warning or prevent the destroy operation.
+func TestInstallationUser(t *testing.T) {
+	s, b := simulated(t)
+	s.Set("system", "login", "user", "vyos", "authentication", "encrypted-password", "!")
+	s.Set("system", "login", "user", "vyos", "authentication", "plaintext-password", "")
+	config := b.config(block("system_login_user", "test", `name = "vyos"`, `encrypted_password = "!"`))
+	b.testPaths([][]string{{"system", "login", "user", "vyos"}},
+		b.adopt(config, "vyos_system_login_user.test", "vyos"), resource.TestStep{Config: config})
+	if s.Count("/configure") != 1 {
+		t.Error("only the destroy operation must change the router")
 	}
 }

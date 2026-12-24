@@ -47,6 +47,7 @@ var (
 	attributeName = regexp.MustCompile(`^[a-z_][a-z0-9_]*$`)
 	secretName    = regexp.MustCompile(`password|passphrase|secret|token|key|psk`)
 	rangesOnly    = regexp.MustCompile(`^--range\s+-?\d+--?\d+(?:\s+--range\s+-?\d+--?\d+)*$`)
+	vyosVariable  = regexp.MustCompile(` for \$VAR\([^)]*\)+`) // VyOS writes the name of the entry here
 	oneRange      = regexp.MustCompile(`--range\s+(-?\d+)-(-?\d+)`)
 )
 
@@ -297,7 +298,8 @@ func (g *generator) constraint(where string, info Info) (c schema.Constraint, on
 		}
 	}
 	if !c.Empty() {
-		c.Message = strings.Join(strings.Fields(strings.ReplaceAll(info.ErrorMessage, `\n`, " ")), " ")
+		message := vyosVariable.ReplaceAllString(info.ErrorMessage, "")
+		c.Message = strings.Join(strings.Fields(strings.ReplaceAll(message, `\n`, " ")), " ")
 	}
 	return c, len(c.Ranges) > 0 && len(c.Patterns)+len(c.Validators) == 0
 }

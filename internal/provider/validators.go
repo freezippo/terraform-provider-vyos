@@ -33,14 +33,14 @@ func (c constraint) ValidateInt64(_ context.Context, req validator.Int64Request,
 // plainText rejects the values that VyOS cannot keep.
 type plainText struct{}
 
-const plainTextRule = "The value must not be empty and must not contain a double quote"
+const plainTextRule = "The value must not be empty and must not contain a double quote or a line break"
 
 func (plainText) Description(context.Context) string         { return plainTextRule }
 func (plainText) MarkdownDescription(context.Context) string { return plainTextRule }
 
 func (plainText) ValidateString(_ context.Context, req validator.StringRequest, resp *validator.StringResponse) {
 	v := req.ConfigValue
-	if !v.IsNull() && !v.IsUnknown() && (v.ValueString() == "" || strings.Contains(v.ValueString(), `"`)) {
+	if !v.IsNull() && !v.IsUnknown() && (v.ValueString() == "" || strings.ContainsAny(v.ValueString(), "\"\r\n")) {
 		resp.Diagnostics.AddAttributeError(req.Path, "Incorrect value", plainTextRule+". To remove the value, remove the attribute.")
 	}
 }

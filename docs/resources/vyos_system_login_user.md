@@ -18,7 +18,7 @@ tofu import vyos_system_login_user.example '<name>'
 |---|---|---|
 | `name` | string, required | Local user account information. A change replaces the resource. Rule: Username contains illegal characters or exceeds 100 character limitation. |
 | `disable` | bool | Disable instance. |
-| `encrypted_password` | string, sensitive | Encrypted password. Rule: Invalid encrypted password for $VAR(../../@). VyOS default: `!`. |
+| `encrypted_password` | string, sensitive | Encrypted password. Rule: Invalid encrypted password. VyOS default: `!`. |
 | `full_name` | string | Full name of the user (use quotes for names with spaces). Rule: Cannot use ':' in full name. |
 | `home_directory` | string | Home directory. Rule: the pattern ^(?:\/$\|(\/[a-zA-Z_0-9-.]+)+)$. |
 | `otp_key` | string, sensitive | Key/secret the token algorithm (see RFC4226). |

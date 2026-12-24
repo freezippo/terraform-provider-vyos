@@ -101,8 +101,8 @@ func (e *Engine) Delete(ctx context.Context, def *schema.Definition, base []stri
 		return before, nil
 	}
 	for _, path := range def.Exclude {
-		// VyOS can keep an empty node after it removes the last child.
-		if node := before.full.Get(path...); node != nil && len(node.Children)+len(node.Values) > 0 {
+		// VyOS can keep an empty node after it removes the last child, or a leaf with an empty value.
+		if node := before.full.Get(path...); node != nil && (len(node.Children) > 0 || strings.Join(node.Values, "") != "") {
 			return before, fmt.Errorf("%s: the path contains %q, which a different resource type manages. Remove it first",
 				strings.Join(base, " "), strings.Join(path, " "))
 		}
@@ -172,8 +172,8 @@ func (e *Engine) Read(ctx context.Context, def *schema.Definition, base []string
 	}
 	result.Exists = true
 	result.Managed, result.Unmanaged = Split(def, result.full)
-	if def.Partial { // the other nodes of the path belong to other resources
-		result.Exists, result.Unmanaged = len(result.Managed.Children) > 0, &Tree{}
+	if def.Partial { // the path itself always exists
+		result.Exists = len(result.Managed.Children) > 0
 	}
 	return result, nil
 }

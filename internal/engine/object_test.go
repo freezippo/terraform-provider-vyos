@@ -116,6 +116,7 @@ func TestPartial(t *testing.T) {
 	base := []string{"system", "login"}
 	def := &schema.Definition{Partial: true, Attributes: map[string]*schema.Attribute{
 		"banner": {Node: []string{"banner", "pre-login"}, Kind: schema.String}, "timeout": {Node: []string{"timeout"}, Kind: schema.Int},
+		"server": {Node: []string{"radius", "server"}, Kind: schema.Map, Children: map[string]*schema.Attribute{"port": {Node: []string{"port"}, Kind: schema.Int}}},
 	}}
 	s, e, _ := start(t)
 	s.Set(with(base, "user", "vyos")...)
@@ -132,6 +133,12 @@ func TestPartial(t *testing.T) {
 	}
 	if _, err = e.Create(ctx, def, base, tree(t, `{"timeout": "700"}`)); !errors.Is(err, ErrExists) {
 		t.Errorf("got %v", err)
+	}
+	s.Set(with(base, "radius", "server", "192.0.2.1", "priority", "5")...)
+	result, err = e.Read(ctx, def, base)
+	noError(t, err)
+	if got := result.Unmanaged.Paths(); !reflect.DeepEqual(got, []string{"radius server 192.0.2.1 priority"}) {
+		t.Errorf("unmanaged: %v", got)
 	}
 	_, err = e.Delete(ctx, def, base)
 	noError(t, err)

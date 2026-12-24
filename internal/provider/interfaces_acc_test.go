@@ -149,7 +149,9 @@ func systemParts(t *testing.T) bench {
 
 func TestAccSystem(t *testing.T) { systemParts(t).system() }
 
-func TestAccSystemServices(t *testing.T) { systemParts(t).systemServices() }
+func TestAccSystemServices(t *testing.T) {
+	absent(systemParts(t), []string{"service", "ssh"}).systemServices()
+}
 
 func TestAccLogin(t *testing.T) {
 	absent(systemParts(t), []string{"system", "login", "user", "tf-test"}, []string{"system", "login", "banner"},
@@ -176,4 +178,20 @@ func TestAccSyncGroup(t *testing.T) {
 		t.Skip("set VYOS_TEST_VRRP=1 to add and remove high-availability on the test router")
 	}
 	absent(acceptance(t), []string{"high-availability"}).syncGroup("dum989")
+}
+
+func firewalls(t *testing.T) bench {
+	t.Helper()
+	if os.Getenv("VYOS_TEST_FIREWALL") != "1" {
+		t.Skip("set VYOS_TEST_FIREWALL=1 to add and remove firewall rules, zones and options on the test router")
+	}
+	return acceptance(t)
+}
+
+func TestAccFirewall(t *testing.T) {
+	absent(firewalls(t), []string{"firewall", "ipv4", "input", "filter"}, []string{"firewall", "ipv4", "forward", "filter"}, []string{"firewall", "ipv6", "forward", "filter"}, []string{"firewall", "global-options"}).firewall("10.99.77.0/24")
+}
+
+func TestAccZones(t *testing.T) {
+	absent(firewalls(t), []string{"firewall", "zone"}).zones("dum982", "dum983")
 }

@@ -60,6 +60,14 @@ resource "vyos_bgp_neighbor" "upstream" {
   depends_on   = [vyos_bgp.main]
 }
 
+resource "vyos_firewall_ipv4_input" "main" {
+  default_action = "drop"
+  rules = {
+    10 = { action = "accept", states = ["established", "related"] }
+    20 = { action = "accept", protocol = "tcp", destination_port = "22,443", source_address = "192.0.2.0/24" }
+  }
+}
+
 resource "vyos_ntp" "main" {
   server = { "192.0.2.5" = {} }
 }
@@ -120,6 +128,18 @@ Each document contains the attributes and the import ID.
 - [`vyos_bfd_profile`](docs/resources/vyos_bfd_profile.md)
 - [`vyos_bfd_peer`](docs/resources/vyos_bfd_peer.md)
 - [`vyos_vrrp_sync_group`](docs/resources/vyos_vrrp_sync_group.md)
+- [`vyos_firewall_ipv4_ruleset`](docs/resources/vyos_firewall_ipv4_ruleset.md)
+- [`vyos_firewall_ipv4_forward`](docs/resources/vyos_firewall_ipv4_forward.md)
+- [`vyos_firewall_ipv4_input`](docs/resources/vyos_firewall_ipv4_input.md)
+- [`vyos_firewall_ipv4_output`](docs/resources/vyos_firewall_ipv4_output.md)
+- [`vyos_firewall_ipv6_ruleset`](docs/resources/vyos_firewall_ipv6_ruleset.md)
+- [`vyos_firewall_ipv6_forward`](docs/resources/vyos_firewall_ipv6_forward.md)
+- [`vyos_firewall_ipv6_input`](docs/resources/vyos_firewall_ipv6_input.md)
+- [`vyos_firewall_ipv6_output`](docs/resources/vyos_firewall_ipv6_output.md)
+- [`vyos_firewall_ipv6_address_group`](docs/resources/vyos_firewall_ipv6_address_group.md)
+- [`vyos_firewall_ipv6_network_group`](docs/resources/vyos_firewall_ipv6_network_group.md)
+- [`vyos_firewall_zone`](docs/resources/vyos_firewall_zone.md)
+- [`vyos_firewall_global_options`](docs/resources/vyos_firewall_global_options.md)
 - [`vyos_config`](docs/development.md#use-vyos_config): all other paths
 
 ## Rules
@@ -127,12 +147,16 @@ Each document contains the attributes and the import ID.
 - A resource does not change nodes that it does not know. It shows a warning. But the destroy operation removes the full path.
 - If a path exists on the router, import it. A create operation does not change it.
 - A new VyOS installation writes `offload` settings for each ethernet port. Thus import `vyos_interface_ethernet` first. Write the offload attributes in the configuration to keep them.
-- A new VyOS installation also contains a host name, a user, `service ntp`, `service ssh` and `system syslog`. Import these resources first. For example, `tofu import vyos_system.main system`.
+- A new VyOS installation also contains a host name, a user, `service ntp` and `system syslog`. Import these resources first. For example, `tofu import vyos_system.main system`.
 - `vyos_system` and `vyos_system_login` manage only their own attributes. The path `system` also contains the users and other parts, and the destroy operation does not remove them.
-- Set `encrypted_password` for a user, not a plain password: VyOS changes a plain password during the commit. To make the value, use `openssl passwd -6`.
+- Set `encrypted_password` for a user, not a plain password: VyOS changes a plain password during the commit. To make the value, use `openssl passwd -6` (OpenSSL 1.1.1 or later, not the `openssl` of macOS). VyOS Stream 2026.03 rejects yescrypt hashes (`$y$`).
+- VyOS does not accept a line break in a value. For a banner with two lines, write `\\n` in the text, for example `"line 1\\nline 2"`.
 - Each NAT rule is one resource. The provider cannot see a rule that a person adds on the router. Leave space between the rule numbers, for example 100, 110, 120.
+- One firewall resource contains all rules of a chain or a ruleset. VyOS gets the rules and `default_action` in one commit. If a person adds a rule on the router, the next plan removes it.
 - Refer to a firewall group with `vyos_firewall_port_group.web.name`. VyOS rejects a rule if the group is absent, and rejects the removal of a group that is in use. To change the name of a group, a prefix list or a route map that is in use, set `lifecycle { create_before_destroy = true }` in it.
 - VyOS 1.5 accepts only InfluxDB tokens with 88 characters that end with `==`. The organization name must have 3 to 51 characters, start with a letter, and must not contain a space or the digit 0.
+- To remove a VRRP group that is a member of a sync group, set `lifecycle { create_before_destroy = true }` in the group. Apply this setting before the removal. Without it, OpenTofu removes the group first and VyOS rejects the commit. If this occurs, change `members` first, then remove the group in a second apply. The same is applicable if you remove a BFD profile, a policy list or a firewall group together with the reference to it.
+- `create_before_destroy` cannot change the name of a VRRP group, because VyOS rejects two groups with the same VRID on one interface. Remove the old group first.
 - Write a reference or `depends_on` if VyOS needs a different resource first:
 
   | Resource | Needs |
@@ -145,7 +169,9 @@ Each document contains the attributes and the import ID.
   | `vyos_vrrp_sync_group` | The VRRP groups |
   | `vyos_bfd_peer` | The BFD profile |
 
-**Warning:** OpenTofu ignores an unknown attribute name in a map entry or an object. See [development.md](docs/development.md#attributes-in-maps-and-objects). Examine the plan.
+**Warning:** `vyos_firewall_ipv4_input` with `default_action = "drop"` can stop the access to the router, also for this provider. In the same resource, write a rule that accepts TCP port 443 from your management network. Examine the plan before you apply it. The destroy operation removes all rules of the chain, and VyOS then accepts the traffic.
+
+**Warning:** OpenTofu ignores an unknown attribute name in a map entry or an object. In a firewall rule, a condition with an incorrect name has no effect, and the rule can match too much traffic. The provider gives a warning only if a rule with the action `accept` has no condition. See [development.md](docs/development.md#attributes-in-maps-and-objects). Examine the plan.
 
 **Warning:** The destroy operation of `vyos_ssh` stops SSH access to the router. The destroy operation of `vyos_system_login_user` removes the account. Before you do this, make sure that you have a different access. To prevent a mistake, set `lifecycle { prevent_destroy = true }`.
 
@@ -161,10 +187,12 @@ The VyOS documentation refers to [go-vyos](https://docs.vyos.io/en/rolling/autom
 
 | Subject | go-vyos v0.1.0 | This provider needs |
 |---|---|---|
-| Commit | `Set` and `Delete` are different requests, thus different commits | One commit with all `delete` and `set` commands. VyOS rejects many changes that come in two parts. |
-| Path | One text, divided at each space | A list of items. A value can contain spaces, for example a description. |
+| Commit | The methods `Conf.Set` and `Conf.Delete` make different requests, thus different commits | One commit with all `delete` and `set` commands. VyOS rejects many changes that come in two parts. |
+| Path | The `Conf` methods use one text and divide it at each space | A list of items. A value can contain spaces, for example a description. |
 | Rejected commit | The method gives no Go error. The caller must examine `Success`. | An error with the VyOS message, without the API key and other secrets |
-| TLS | `Insecure()` only. `WithURL` and `WithToken` replace the HTTP client that the caller supplies, and its TLS settings. | A CA certificate file and a server name |
+| TLS | `Insecure()`. `WithURL` and `WithToken` replace the HTTP client that the caller supplies, and its TLS settings. A CA certificate is possible only if you do not use these methods. | A CA certificate file and a server name |
 | Lost connection | No special function | The provider must know if VyOS possibly received the change. It then reads the router again. |
+
+It is possible to use only `NewRequest` and `Do` of the library. But then the provider must do all of the work above itself, and the library gives almost no advantage.
 
 The library has functions that this provider does not need: `show`, `generate`, `reset`, restart and images. It has no types for the VyOS configuration, thus it does not replace the schema of this provider.
