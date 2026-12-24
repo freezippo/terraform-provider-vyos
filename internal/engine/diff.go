@@ -12,6 +12,9 @@ import (
 // The current tree contains all nodes, also the unmanaged nodes.
 // The delete commands come before the set commands.
 func Diff(def *schema.Definition, base []string, current, desired *Tree) []client.Command {
+	if def.Raw {
+		return rawDiff(base, current, desired)
+	}
 	return append(deletes(newLayout(def.Attributes), base, nil, current, desired), sets(def.Attributes, base, current, desired)...)
 }
 
@@ -166,6 +169,9 @@ func sortedKeys[V any](m map[string]V) []string {
 
 // differences gives the paths of the managed nodes that are not the same in the two trees.
 func differences(def *schema.Definition, a, b *Tree) []string {
+	if def.Raw {
+		return rawDifferences("", a, b)
+	}
 	return compare(def.Attributes, "", a, b)
 }
 

@@ -81,7 +81,7 @@ func TestDifferencesOfMaps(t *testing.T) {
 }
 
 func TestSecretsInMaps(t *testing.T) {
-	got := secretValues(ethernet(), tree(t, `{"description": "a", "vif": {"10": {"description": "b", "mtu": "1"}}}`))
+	got := secretValues(ethernet(), eth, tree(t, `{"description": "a", "vif": {"10": {"description": "b", "mtu": "1"}}}`))
 	slices.Sort(got)
 	if !reflect.DeepEqual(got, []string{"a", "b"}) {
 		t.Errorf("got %v", got)
@@ -93,6 +93,7 @@ func TestPreset(t *testing.T) {
 	def := ethernet()
 	at := func(items ...string) []string { return with(eth, items...) }
 	s.Set(at("hw-id", "02:00:00:00:00:01")...)
+	s.Set(at("ip")...) // an empty node
 
 	s.FailNextCommit("not possible", 0)
 	r, err := e.Create(ctx, def, eth, tree(t, `{"mtu": "1400"}`))

@@ -47,19 +47,19 @@ func (e *Engine) Create(ctx context.Context, def *schema.Definition, base []stri
 	if err != nil {
 		return Result{}, err
 	}
-	if before.Exists && !blank(def, base, before) {
+	if before.Exists && !blank(def, before) {
 		return Result{}, fmt.Errorf("%s: %w", strings.Join(base, " "), ErrExists)
 	}
 	result, err := e.change(ctx, def, base, before, want)
-	if err != nil && result.Exists && blank(def, base, result) {
+	if err != nil && result.Exists && blank(def, result) {
 		result.Exists = false // the entry was on the router before the operation
 	}
 	return result, err
 }
 
-// blank tells if the entry contains only configuration that VyOS made itself.
-func blank(def *schema.Definition, base []string, r Result) bool {
-	return def.Preset && len(Remove(def, base, r.full)) == 0
+// blank tells if the entry contains only configuration that VyOS made itself, or empty nodes.
+func blank(def *schema.Definition, r Result) bool {
+	return def.Preset && len(r.Managed.Children)+len(r.Unmanaged.Children) == 0
 }
 
 // Update changes the managed nodes. It does not change the other nodes.
@@ -81,7 +81,7 @@ func (e *Engine) change(ctx context.Context, def *schema.Definition, base []stri
 		cmds = []client.Command{set(base, nil)}
 	}
 	complete := func(r Result) bool { return r.Exists && len(differences(def, r.Managed, want)) == 0 }
-	secrets := append(secretValues(def, want), secretValues(def, before.Managed)...)
+	secrets := append(secretValues(def, base, want), secretValues(def, base, before.Managed)...)
 	result, err := e.write(ctx, def, base, before, cmds, complete, secrets)
 	if err == nil && !complete(result) {
 		err = fmt.Errorf("%s: the configuration on the router is not the same as the plan after the commit: %s",
@@ -107,7 +107,7 @@ func (e *Engine) Delete(ctx context.Context, def *schema.Definition, base []stri
 		}
 	}
 	complete := func(r Result) bool { return !r.Exists || len(Remove(def, base, r.full)) == 0 }
-	result, err := e.write(ctx, def, base, before, Remove(def, base, before.full), complete, secretValues(def, before.Managed))
+	result, err := e.write(ctx, def, base, before, Remove(def, base, before.full), complete, secretValues(def, base, before.Managed))
 	if err == nil && !complete(result) {
 		err = fmt.Errorf("%s: the path stays on the router after the commit", strings.Join(base, " "))
 	}
@@ -120,6 +120,16 @@ func (e *Engine) Read(ctx context.Context, def *schema.Definition, base []string
 		return Result{}, fmt.Errorf("cannot read %s: %w", strings.Join(base, " "), err)
 	}
 	result := Result{Managed: &Tree{}, Unmanaged: &Tree{}, full: &Tree{}}
+	if def.Raw {
+		node, err := e.readRaw(ctx, base)
+		if err != nil {
+			return fail(err)
+		}
+		if result.full = node; node != nil {
+			result.Exists, result.Managed = true, node
+		}
+		return result, nil
+	}
 	exists, err := e.Client.Exists(ctx, base)
 	if err != nil {
 		return fail(err)
@@ -137,6 +147,29 @@ func (e *Engine) Read(ctx context.Context, def *schema.Definition, base []string
 	result.Exists = true
 	result.Managed, result.Unmanaged = Split(def, result.full)
 	return result, nil
+}
+
+// readRaw gives the full tree of the path, or nil if the path does not exist.
+func (e *Engine) readRaw(ctx context.Context, base []string) (*Tree, error) {
+	data, err := e.Client.ShowConfig(ctx, base)
+	if err != nil {
+		return nil, err
+	}
+	// showConfig puts the content of a leaf or a tag node in a key with the name of the node. A usual node
+	// can have a child with this name. Also, the result is empty for a flag and for an absent path.
+	// The first item of a path is never a leaf or a tag node. Thus read it and find the path in the result.
+	last := len(base) - 1
+	if _, found := data[base[last]]; len(data) > 1 || len(data) == 1 && !found {
+		return FromJSON(data)
+	}
+	if data, err = e.Client.ShowConfig(ctx, base[:1]); err != nil {
+		return nil, err
+	}
+	top, err := FromJSON(data)
+	if err != nil {
+		return nil, err
+	}
+	return top.Get(base[1:]...), nil
 }
 
 // write sends the commands, saves the configuration and reads the path again.
@@ -218,7 +251,12 @@ func value(d, standard time.Duration) time.Duration {
 	return d
 }
 
-func secretValues(def *schema.Definition, t *Tree) []string { return sensitive(def.Attributes, t) }
+func secretValues(def *schema.Definition, base []string, t *Tree) []string {
+	if def.Raw {
+		return rawSecrets(base[len(base)-1], t)
+	}
+	return sensitive(def.Attributes, t)
+}
 
 func sensitive(attributes map[string]*schema.Attribute, t *Tree) []string {
 	var result []string

@@ -24,12 +24,16 @@ type getter interface {
 
 // setter is a state.
 type setter interface {
+	getter
 	SetAttribute(ctx context.Context, p path.Path, value any) diag.Diagnostics
 }
 
 // basePath replaces the keys in the path of the definition with their values.
 func basePath(ctx context.Context, def *schema.Definition, from getter) ([]string, diag.Diagnostics) {
 	var diags diag.Diagnostics
+	if def.Raw {
+		return rawPath(ctx, from)
+	}
 	result := make([]string, 0, len(def.Path))
 	for _, item := range def.Path {
 		if key, ok := schema.KeyName(item); ok {
@@ -47,6 +51,9 @@ func basePath(ctx context.Context, def *schema.Definition, from getter) ([]strin
 
 // toTree changes the OpenTofu values to a configuration tree.
 func toTree(ctx context.Context, def *schema.Definition, from getter) (*engine.Tree, diag.Diagnostics) {
+	if def.Raw {
+		return rawTree(ctx, from)
+	}
 	var values types.Object
 	tree := &engine.Tree{}
 	diags := from.Get(ctx, &values)
@@ -102,6 +109,9 @@ func addValues(tree *engine.Tree, path []string, attributes map[string]*schema.A
 
 // fromTree writes the configuration tree in the state.
 func fromTree(ctx context.Context, def *schema.Definition, tree *engine.Tree, to setter) diag.Diagnostics {
+	if def.Raw {
+		return setRawConfig(ctx, tree, to)
+	}
 	var diags diag.Diagnostics
 	for name, a := range def.Attributes {
 		value, d := toValue(path.Root(name), a, tree.Get(a.Node...))

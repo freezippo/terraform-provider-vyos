@@ -144,7 +144,7 @@ func (p *vyosProvider) Resources(context.Context) []func() resource.Resource {
 	if err != nil {
 		panic(err) // the file is in the binary, thus only an incorrect build causes this
 	}
-	var result []func() resource.Resource
+	result := []func() resource.Resource{newConfigResource}
 	for _, def := range defs {
 		result = append(result, func() resource.Resource { return &commonResource{def: &def} })
 	}

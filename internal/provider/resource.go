@@ -138,7 +138,7 @@ func (r *commonResource) Create(ctx context.Context, req resource.CreateRequest,
 	result, err := r.engine.Create(ctx, r.def, base, want)
 	if errors.Is(err, engine.ErrExists) {
 		resp.Diagnostics.AddError("The path exists on the router",
-			"The provider did not change "+strings.Join(base, " ")+". To manage it, import it with this ID: "+base[len(base)-1])
+			"The provider did not change "+strings.Join(base, " ")+". To manage it, import it with this ID: "+importID(r.def, base))
 		return
 	}
 	addError(&resp.Diagnostics, "Cannot create the configuration", err)
