@@ -1,3 +1,4 @@
+# radius/source-address is in the schema, but VyOS 2026.03 rejects the path, and its strongSwan template does not use the value.
 resource: vyos_ipsec_remote_access
 path: [vpn, ipsec, remote-access]
 partial: true
@@ -12,5 +13,4 @@ attributes:
       disable-accounting: {}
       key: { sensitive: true }
       port: {}
-  radius/source-address: {}
   radius/timeout: {}

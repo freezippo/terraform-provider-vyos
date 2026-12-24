@@ -32,4 +32,4 @@ tofu import vyos_dhcpv6_relay.example 'service dhcpv6-relay'
 
 | Attribute | Type | Description |
 |---|---|---|
-| `addresses` | set of string | IPv6 address to forward requests to. Rule: the VyOS format ipv6-address. |
+| `addresses` | set of string, required | IPv6 address to forward requests to. Rule: the VyOS format ipv6-address. |

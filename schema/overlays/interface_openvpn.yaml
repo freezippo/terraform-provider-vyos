@@ -45,7 +45,7 @@ attributes:
   persistent-tunnel: {}
   protocol: {}
   remote-address: { name: remote_addresses }
-  remote-host: { name: remote_hosts }
+  remote-host: { name: remote_hosts, kind: list }
   remote-port: {}
   replace-default-route:
     attributes:

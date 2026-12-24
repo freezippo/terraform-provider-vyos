@@ -39,7 +39,7 @@ tofu import vyos_ipsec_remote_access_connection.example '<name>'
 | `local_address` | string | IPv4 or IPv6 address of a local interface to use for VPN. Rule: the pattern ^(?:(any))$ or the VyOS format ip-address. |
 | `local_port` | number | Port number used by connection. Rule: Port number must be in range 1 to 65535. |
 | `local_prefixes` | set of string | Local IPv4 or IPv6 prefix. Rule: the VyOS format ipv4-prefix or the VyOS format ipv6-prefix. |
-| `pools` | set of string | IP address pool. |
+| `pools` | list of string | IP address pool. |
 | `replay_window` | number | IPsec replay window to configure for this CHILD_SA. Rule: the range 0 to 2040. VyOS default: `32`. |
 | `timeout` | number | Timeout to close connection if no data is transmitted. Rule: the range 0 to 86400. VyOS default: `28800`. |
 | `unique` | string | Connection uniqueness enforcement policy. Rule: the pattern ^(?:(never\|keep\|replace))$. |

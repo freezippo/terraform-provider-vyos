@@ -12,5 +12,5 @@ attributes:
     name: upstream_interfaces
     required: true
     attributes:
-      address: { name: addresses }
+      address: { name: addresses, required: true }
   use-interface-id-option: {}

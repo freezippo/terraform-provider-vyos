@@ -17,7 +17,7 @@ tofu import vyos_qos_policy_round_robin.example '<name>'
 | Attribute | Type | Description |
 |---|---|---|
 | `name` | string, required | Deficit Round Robin Scheduler. A change replaces the resource. Rule: Only alpha-numeric policy name allowed. |
-| `classes` | map of objects | Class ID. Key rule: Class identifier must be between 1 and 4095. See the section below. |
+| `classes` | map of objects, required | Class ID. Key rule: Class identifier must be between 1 and 4095. See the section below. |
 | `default_codel_quantum` | number | Deficit in the fair queuing algorithm. Rule: Interval must be in range 0 to 1048576. VyOS default: `1514`. |
 | `default_flows` | number | Number of flows into which the incoming packets are classified. Rule: Interval must be in range 1 to 65536. VyOS default: `1024`. |
 | `default_interval` | number | Interval used to measure the delay. Rule: Interval must be in range 0 to 4294967295. VyOS default: `100`. |

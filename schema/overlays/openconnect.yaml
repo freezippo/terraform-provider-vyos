@@ -46,6 +46,6 @@ attributes:
   network-settings/split-dns: {}
   network-settings/tunnel-all-dns: {}
   ssl/ca-certificate: { name: ssl_ca_certificates }
-  ssl/certificate: {}
+  ssl/certificate: { required: true }
   ssl/passphrase: { sensitive: true }
   tls-version-min: {}

@@ -1,5 +1,5 @@
 resource: vyos_snmp
-# VyOS changes a plaintext-password to an encrypted-password during the commit. Thus only encrypted-password is here.
+# VyOS changes the plaintext-password of a user to an encrypted-password during the commit. Thus only encrypted-password is here.
 path: [service, snmp]
 attributes:
   community:
@@ -28,7 +28,7 @@ attributes:
   trap-target:
     name: trap_targets
     attributes:
-      community: { sensitive: true }
+      community: { required: true, sensitive: true }
       port: {}
   v3/engineid: {}
   v3/group:

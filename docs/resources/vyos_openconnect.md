@@ -43,7 +43,7 @@ tofu import vyos_openconnect.example 'vpn openconnect'
 | `network_settings_split_dns` | set of string | Domains over which the provided DNS should be used. Rule: the VyOS format fqdn. |
 | `network_settings_tunnel_all_dns` | string | If the tunnel-all-dns option is set to yes, tunnel all DNS queries via the VPN. This is the default when a default route is set. Rule: the pattern ^(?:(yes\|no))$. VyOS default: `no`. |
 | `ssl_ca_certificates` | set of string | Certificate Authority chain in PKI configuration. |
-| `ssl_certificate` | string | Certificate in PKI configuration. |
+| `ssl_certificate` | string, required | Certificate in PKI configuration. |
 | `ssl_passphrase` | string, sensitive | Private key passphrase. |
 | `tls_version_min` | string | Specify the minimum required TLS version. Rule: the pattern ^(?:(1.0\|1.1\|1.2\|1.3))$. VyOS default: `1.2`. |
 

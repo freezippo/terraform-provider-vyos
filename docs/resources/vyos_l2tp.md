@@ -20,7 +20,7 @@ tofu import vyos_l2tp.example 'vpn l2tp remote-access'
 |---|---|---|
 | `authentication_local_users` | map of objects | User name for authentication. See the section below. |
 | `authentication_mode` | string | Authentication mode used by this server. Rule: the pattern ^(?:(local\|radius\|noauth))$. VyOS default: `local`. |
-| `authentication_protocols` | set of string | Authentication protocol for remote access peer. Rule: the pattern ^(?:(pap\|chap\|mschap\|mschap-v2))$. VyOS default: `pap chap mschap mschap-v2`. |
+| `authentication_protocols` | list of string | Authentication protocol for remote access peer. Rule: the pattern ^(?:(pap\|chap\|mschap\|mschap-v2))$. VyOS default: `pap chap mschap mschap-v2`. |
 | `authentication_radius_accounting_interim_interval` | number | Interval in seconds to send accounting information. Rule: Interval value must be between 1 and 3600 seconds. |
 | `authentication_radius_acct_interim_jitter` | number | Maximum jitter value in seconds to be applied to accounting information interval. Rule: Jitter value must be between 1 and 60 seconds. |
 | `authentication_radius_acct_timeout` | number | Timeout for Interim-Update packets, terminate session afterwards. Rule: Timeout must be between 0 and 60 seconds. VyOS default: `3`. |

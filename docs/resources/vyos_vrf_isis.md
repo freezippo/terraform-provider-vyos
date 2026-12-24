@@ -28,8 +28,7 @@ tofu import vyos_vrf_isis.example '<vrf>'
 | `domain_password_md5` | string, sensitive | MD5 authentication type. |
 | `domain_password_plaintext_password` | string, sensitive | Plain-text authentication type. |
 | `dynamic_hostname` | bool | Dynamic hostname for IS-IS. |
-| `fast_reroute_lfa_local_load_sharing_disable_level_1` | bool | Match on IS-IS level-1 routes. |
-| `fast_reroute_lfa_local_load_sharing_disable_level_2` | bool | Match on IS-IS level-2 routes. |
+| `fast_reroute_lfa_local_load_sharing_disable` | object | Disable load sharing. See the section below. |
 | `fast_reroute_lfa_local_priority_limit_critical_level_1` | bool | Match on IS-IS level-1 routes. |
 | `fast_reroute_lfa_local_priority_limit_critical_level_2` | bool | Match on IS-IS level-2 routes. |
 | `fast_reroute_lfa_local_priority_limit_high_level_1` | bool | Match on IS-IS level-1 routes. |
@@ -138,6 +137,13 @@ tofu import vyos_vrf_isis.example '<vrf>'
 | `metric` | number | Set default metric for circuit. Rule: the range 0 to 16777215. |
 | `route_map` | string | Specify route-map name to use. Rule: Name of route-map can only contain alpha-numeric letters, hyphen and underscores. |
 
+### `fast_reroute_lfa_local_load_sharing_disable`
+
+| Attribute | Type | Description |
+|---|---|---|
+| `level_1` | bool | Match on IS-IS level-1 routes. |
+| `level_2` | bool | Match on IS-IS level-2 routes. |
+
 ### `fast_reroute_lfa_local_tiebreaker_downstream_index.<key>`
 
 | Attribute | Type | Description |
@@ -180,8 +186,8 @@ tofu import vyos_vrf_isis.example '<vrf>'
 | `fast_reroute_remote_lfa_level_1_tunnel_mpls_ldp` | bool | Use MPLS LDP tunnel to reach the remote LFA node. |
 | `fast_reroute_remote_lfa_level_2_maximum_metric` | number | Limit remote LFA node selection within the metric. |
 | `fast_reroute_remote_lfa_level_2_tunnel_mpls_ldp` | bool | Use MPLS LDP tunnel to reach the remote LFA node. |
-| `fast_reroute_ti_lfa_level_1_node_protection` | object | See the section below. |
-| `fast_reroute_ti_lfa_level_2_node_protection` | object | See the section below. |
+| `fast_reroute_ti_lfa_level_1` | object | See the section below. |
+| `fast_reroute_ti_lfa_level_2` | object | See the section below. |
 | `hello_interval` | number | Set Hello interval. Rule: the range 1 to 600. |
 | `hello_multiplier` | number | Set Hello interval. Rule: the range 2 to 100. |
 | `hello_padding` | bool | Add padding to IS-IS hello packets. |
@@ -201,13 +207,25 @@ tofu import vyos_vrf_isis.example '<vrf>'
 |---|---|---|
 | `profile` | string | Use settings from BFD profile. |
 
-### `interfaces.<key>.fast_reroute_ti_lfa_level_1_node_protection`
+### `interfaces.<key>.fast_reroute_ti_lfa_level_1`
+
+| Attribute | Type | Description |
+|---|---|---|
+| `node_protection` | object | See the section below. |
+
+### `interfaces.<key>.fast_reroute_ti_lfa_level_1.node_protection`
 
 | Attribute | Type | Description |
 |---|---|---|
 | `link_fallback` | bool | Enable link-protection fallback. |
 
-### `interfaces.<key>.fast_reroute_ti_lfa_level_2_node_protection`
+### `interfaces.<key>.fast_reroute_ti_lfa_level_2`
+
+| Attribute | Type | Description |
+|---|---|---|
+| `node_protection` | object | See the section below. |
+
+### `interfaces.<key>.fast_reroute_ti_lfa_level_2.node_protection`
 
 | Attribute | Type | Description |
 |---|---|---|

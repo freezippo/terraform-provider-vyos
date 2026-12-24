@@ -1,8 +1,10 @@
+# A policy without a class is not possible on an interface: the VyOS 2026.03 script fails.
 resource: vyos_qos_policy_round_robin
 path: [qos, policy, round-robin, "{name}"]
 attributes:
   class:
     name: classes
+    required: true
     attributes:
       codel-quantum: {}
       description: {}

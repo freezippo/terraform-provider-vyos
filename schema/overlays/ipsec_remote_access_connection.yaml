@@ -27,7 +27,7 @@ attributes:
   local/port: {}
   local/prefix: { name: local_prefixes }
   local-address: {}
-  pool: { name: pools }
+  pool: { name: pools, kind: list }
   replay-window: {}
   timeout: {}
   unique: {}

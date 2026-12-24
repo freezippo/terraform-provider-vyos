@@ -10,7 +10,7 @@ attributes:
       rate-limit/upload: {}
       static-ip: {}
   authentication/mode: {}
-  authentication/protocols: {}
+  authentication/protocols: { kind: list }
   authentication/radius/accounting-interim-interval: {}
   authentication/radius/acct-interim-jitter: {}
   authentication/radius/acct-timeout: {}
@@ -86,7 +86,7 @@ attributes:
   ppp-options/mru: {}
   shaper/fwmark: {}
   snmp/master-agent: {}
-  ssl/ca-certificate: {}
-  ssl/certificate: {}
+  ssl/ca-certificate: { required: true }
+  ssl/certificate: { required: true }
   thread-count: { help: "Number of working threads" }
   wins-server: { name: wins_servers }

@@ -18,7 +18,7 @@ tofu import vyos_qos_policy_shaper_hfsc.example '<name>'
 |---|---|---|
 | `name` | string, required | Hierarchical Fair Service Curve's policy. A change replaces the resource. Rule: Only alpha-numeric policy name allowed. |
 | `bandwidth` | string | Available bandwidth for this policy. VyOS default: `auto`. |
-| `classes` | map of objects | Class ID. Key rule: Class identifier must be between 1 and 4095. See the section below. |
+| `classes` | map of objects, required | Class ID. Key rule: Class identifier must be between 1 and 4095. See the section below. |
 | `default_linkshare_d` | number | Service curve delay. Rule: Priority must be between 0 and 65535. |
 | `default_linkshare_m1` | string | Linkshare m1 parameter for class traffic. VyOS default: `0bit`. |
 | `default_linkshare_m2` | string | Linkshare m2 parameter for class traffic. VyOS default: `100%`. |

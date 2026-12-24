@@ -60,7 +60,7 @@ tofu import vyos_snmp.example 'service snmp'
 
 | Attribute | Type | Description |
 |---|---|---|
-| `community` | string, sensitive | Community used when sending trap information. |
+| `community` | string, required, sensitive | Community used when sending trap information. |
 | `port` | number | Port number used by connection. Rule: Port number must be in range 1 to 65535. VyOS default: `162`. |
 
 ### `v3_groups.<key>`

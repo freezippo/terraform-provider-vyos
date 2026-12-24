@@ -58,7 +58,7 @@ tofu import vyos_interface_openvpn.example '<name>'
 | `persistent_tunnel` | bool | Do not close and reopen interface (TUN/TAP device) on client restarts. |
 | `protocol` | string | OpenVPN communication protocol. Rule: the pattern ^(?:(udp\|tcp-passive\|tcp-active))$. VyOS default: `udp`. |
 | `remote_addresses` | set of string | IP address of remote end of tunnel. Rule: the VyOS format ip-address. |
-| `remote_hosts` | set of string | Remote host to connect to (dynamic if not set). |
+| `remote_hosts` | list of string | Remote host to connect to (dynamic if not set). |
 | `remote_port` | number | Remote port number to connect to. Rule: the range 1 to 65535. |
 | `replace_default_route` | object | OpenVPN tunnel to be used as the default route. See the section below. |
 | `server_bridge_disable` | bool | Disable instance. |

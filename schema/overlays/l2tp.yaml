@@ -11,7 +11,7 @@ attributes:
       rate-limit/upload: {}
       static-ip: {}
   authentication/mode: {}
-  authentication/protocols: {}
+  authentication/protocols: { kind: list }
   authentication/radius/accounting-interim-interval: {}
   authentication/radius/acct-interim-jitter: {}
   authentication/radius/acct-timeout: {}

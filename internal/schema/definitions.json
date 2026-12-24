@@ -6861,6 +6861,7 @@
        "address"
       ],
       "kind": "set",
+      "required": true,
       "help": "IPv6 address to forward requests to",
       "constraint": {
        "validators": [
@@ -28487,6 +28488,7 @@
        "server"
       ],
       "kind": "map",
+      "required": true,
       "help": "",
       "constraint": {},
       "key": {},
@@ -28496,6 +28498,7 @@
          "address"
         ],
         "kind": "string",
+        "required": true,
         "help": "Backend server address",
         "constraint": {}
        },
@@ -28530,6 +28533,7 @@
          "port"
         ],
         "kind": "int",
+        "required": true,
         "help": "Port number used by connection",
         "constraint": {}
        },
@@ -28663,7 +28667,7 @@
       "node": [
        "backend"
       ],
-      "kind": "set",
+      "kind": "list",
       "help": "Backend member",
       "constraint": {}
      },
@@ -28766,6 +28770,7 @@
        "port"
       ],
       "kind": "int",
+      "required": true,
       "help": "Port number used by connection",
       "constraint": {}
      },
@@ -34029,7 +34034,7 @@
     "node": [
      "remote-host"
     ],
-    "kind": "set",
+    "kind": "list",
     "help": "Remote host to connect to (dynamic if not set)",
     "constraint": {}
    },
@@ -37810,21 +37815,6 @@
      }
     }
    },
-   "radius_source_address": {
-    "node": [
-     "radius",
-     "source-address"
-    ],
-    "kind": "string",
-    "help": "IPv4 source address used to initiate connection",
-    "constraint": {
-     "validators": [
-      {
-       "name": "ipv4-address"
-      }
-     ]
-    }
-   },
    "radius_timeout": {
     "node": [
      "radius",
@@ -38139,7 +38129,7 @@
     "node": [
      "pool"
     ],
-    "kind": "set",
+    "kind": "list",
     "help": "IP address pool",
     "constraint": {}
    },
@@ -38998,31 +38988,35 @@
     "help": "Dynamic hostname for IS-IS",
     "constraint": {}
    },
-   "fast_reroute_lfa_local_load_sharing_disable_level_1": {
+   "fast_reroute_lfa_local_load_sharing_disable": {
     "node": [
      "fast-reroute",
      "lfa",
      "local",
      "load-sharing",
-     "disable",
-     "level-1"
+     "disable"
     ],
-    "kind": "flag",
-    "help": "Match on IS-IS level-1 routes",
-    "constraint": {}
-   },
-   "fast_reroute_lfa_local_load_sharing_disable_level_2": {
-    "node": [
-     "fast-reroute",
-     "lfa",
-     "local",
-     "load-sharing",
-     "disable",
-     "level-2"
-    ],
-    "kind": "flag",
-    "help": "Match on IS-IS level-2 routes",
-    "constraint": {}
+    "kind": "object",
+    "help": "Disable load sharing",
+    "constraint": {},
+    "children": {
+     "level_1": {
+      "node": [
+       "level-1"
+      ],
+      "kind": "flag",
+      "help": "Match on IS-IS level-1 routes",
+      "constraint": {}
+     },
+     "level_2": {
+      "node": [
+       "level-2"
+      ],
+      "kind": "flag",
+      "help": "Match on IS-IS level-2 routes",
+      "constraint": {}
+     }
+    }
    },
    "fast_reroute_lfa_local_priority_limit_critical_level_1": {
     "node": [
@@ -39386,45 +39380,63 @@
       "help": "Use MPLS LDP tunnel to reach the remote LFA node",
       "constraint": {}
      },
-     "fast_reroute_ti_lfa_level_1_node_protection": {
+     "fast_reroute_ti_lfa_level_1": {
       "node": [
        "fast-reroute",
        "ti-lfa",
-       "level-1",
-       "node-protection"
+       "level-1"
       ],
       "kind": "object",
       "help": "",
       "constraint": {},
       "children": {
-       "link_fallback": {
+       "node_protection": {
         "node": [
-         "link-fallback"
+         "node-protection"
         ],
-        "kind": "flag",
-        "help": "Enable link-protection fallback",
-        "constraint": {}
+        "kind": "object",
+        "help": "",
+        "constraint": {},
+        "children": {
+         "link_fallback": {
+          "node": [
+           "link-fallback"
+          ],
+          "kind": "flag",
+          "help": "Enable link-protection fallback",
+          "constraint": {}
+         }
+        }
        }
       }
      },
-     "fast_reroute_ti_lfa_level_2_node_protection": {
+     "fast_reroute_ti_lfa_level_2": {
       "node": [
        "fast-reroute",
        "ti-lfa",
-       "level-2",
-       "node-protection"
+       "level-2"
       ],
       "kind": "object",
       "help": "",
       "constraint": {},
       "children": {
-       "link_fallback": {
+       "node_protection": {
         "node": [
-         "link-fallback"
+         "node-protection"
         ],
-        "kind": "flag",
-        "help": "Enable link-protection fallback",
-        "constraint": {}
+        "kind": "object",
+        "help": "",
+        "constraint": {},
+        "children": {
+         "link_fallback": {
+          "node": [
+           "link-fallback"
+          ],
+          "kind": "flag",
+          "help": "Enable link-protection fallback",
+          "constraint": {}
+         }
+        }
        }
       }
      },
@@ -41440,7 +41452,7 @@
      "authentication",
      "protocols"
     ],
-    "kind": "set",
+    "kind": "list",
     "help": "Authentication protocol for remote access peer",
     "default": "pap chap mschap mschap-v2",
     "constraint": {
@@ -45105,6 +45117,7 @@
      "certificate"
     ],
     "kind": "string",
+    "required": true,
     "help": "Certificate in PKI configuration",
     "constraint": {}
    },
@@ -52704,6 +52717,7 @@
      "class"
     ],
     "kind": "map",
+    "required": true,
     "help": "Class ID",
     "constraint": {},
     "key": {
@@ -54275,6 +54289,7 @@
      "class"
     ],
     "kind": "map",
+    "required": true,
     "help": "Class ID",
     "constraint": {},
     "key": {
@@ -56758,6 +56773,7 @@
        "community"
       ],
       "kind": "string",
+      "required": true,
       "sensitive": true,
       "help": "Community used when sending trap information",
       "constraint": {}
@@ -57589,7 +57605,7 @@
      "authentication",
      "protocols"
     ],
-    "kind": "set",
+    "kind": "list",
     "help": "Authentication protocol for remote access peer",
     "default": "pap chap mschap mschap-v2",
     "constraint": {
@@ -58476,6 +58492,7 @@
      "ca-certificate"
     ],
     "kind": "string",
+    "required": true,
     "help": "Certificate Authority in PKI configuration",
     "constraint": {}
    },
@@ -58485,6 +58502,7 @@
      "certificate"
     ],
     "kind": "string",
+    "required": true,
     "help": "Certificate in PKI configuration",
     "constraint": {}
    },
@@ -66338,31 +66356,35 @@
     "help": "Dynamic hostname for IS-IS",
     "constraint": {}
    },
-   "fast_reroute_lfa_local_load_sharing_disable_level_1": {
+   "fast_reroute_lfa_local_load_sharing_disable": {
     "node": [
      "fast-reroute",
      "lfa",
      "local",
      "load-sharing",
-     "disable",
-     "level-1"
+     "disable"
     ],
-    "kind": "flag",
-    "help": "Match on IS-IS level-1 routes",
-    "constraint": {}
-   },
-   "fast_reroute_lfa_local_load_sharing_disable_level_2": {
-    "node": [
-     "fast-reroute",
-     "lfa",
-     "local",
-     "load-sharing",
-     "disable",
-     "level-2"
-    ],
-    "kind": "flag",
-    "help": "Match on IS-IS level-2 routes",
-    "constraint": {}
+    "kind": "object",
+    "help": "Disable load sharing",
+    "constraint": {},
+    "children": {
+     "level_1": {
+      "node": [
+       "level-1"
+      ],
+      "kind": "flag",
+      "help": "Match on IS-IS level-1 routes",
+      "constraint": {}
+     },
+     "level_2": {
+      "node": [
+       "level-2"
+      ],
+      "kind": "flag",
+      "help": "Match on IS-IS level-2 routes",
+      "constraint": {}
+     }
+    }
    },
    "fast_reroute_lfa_local_priority_limit_critical_level_1": {
     "node": [
@@ -66726,45 +66748,63 @@
       "help": "Use MPLS LDP tunnel to reach the remote LFA node",
       "constraint": {}
      },
-     "fast_reroute_ti_lfa_level_1_node_protection": {
+     "fast_reroute_ti_lfa_level_1": {
       "node": [
        "fast-reroute",
        "ti-lfa",
-       "level-1",
-       "node-protection"
+       "level-1"
       ],
       "kind": "object",
       "help": "",
       "constraint": {},
       "children": {
-       "link_fallback": {
+       "node_protection": {
         "node": [
-         "link-fallback"
+         "node-protection"
         ],
-        "kind": "flag",
-        "help": "Enable link-protection fallback",
-        "constraint": {}
+        "kind": "object",
+        "help": "",
+        "constraint": {},
+        "children": {
+         "link_fallback": {
+          "node": [
+           "link-fallback"
+          ],
+          "kind": "flag",
+          "help": "Enable link-protection fallback",
+          "constraint": {}
+         }
+        }
        }
       }
      },
-     "fast_reroute_ti_lfa_level_2_node_protection": {
+     "fast_reroute_ti_lfa_level_2": {
       "node": [
        "fast-reroute",
        "ti-lfa",
-       "level-2",
-       "node-protection"
+       "level-2"
       ],
       "kind": "object",
       "help": "",
       "constraint": {},
       "children": {
-       "link_fallback": {
+       "node_protection": {
         "node": [
-         "link-fallback"
+         "node-protection"
         ],
-        "kind": "flag",
-        "help": "Enable link-protection fallback",
-        "constraint": {}
+        "kind": "object",
+        "help": "",
+        "constraint": {},
+        "children": {
+         "link_fallback": {
+          "node": [
+           "link-fallback"
+          ],
+          "kind": "flag",
+          "help": "Enable link-protection fallback",
+          "constraint": {}
+         }
+        }
        }
       }
      },

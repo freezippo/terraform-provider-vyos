@@ -18,7 +18,7 @@ tofu import vyos_sstp.example 'vpn sstp'
 |---|---|---|
 | `authentication_local_users` | map of objects | User name for authentication. See the section below. |
 | `authentication_mode` | string | Authentication mode used by this server. Rule: the pattern ^(?:(local\|radius\|noauth))$. VyOS default: `local`. |
-| `authentication_protocols` | set of string | Authentication protocol for remote access peer. Rule: the pattern ^(?:(pap\|chap\|mschap\|mschap-v2))$. VyOS default: `pap chap mschap mschap-v2`. |
+| `authentication_protocols` | list of string | Authentication protocol for remote access peer. Rule: the pattern ^(?:(pap\|chap\|mschap\|mschap-v2))$. VyOS default: `pap chap mschap mschap-v2`. |
 | `authentication_radius_accounting_interim_interval` | number | Interval in seconds to send accounting information. Rule: Interval value must be between 1 and 3600 seconds. |
 | `authentication_radius_acct_interim_jitter` | number | Maximum jitter value in seconds to be applied to accounting information interval. Rule: Jitter value must be between 1 and 60 seconds. |
 | `authentication_radius_acct_timeout` | number | Timeout for Interim-Update packets, terminate session afterwards. Rule: Timeout must be between 0 and 60 seconds. VyOS default: `3`. |
@@ -70,8 +70,8 @@ tofu import vyos_sstp.example 'vpn sstp'
 | `ppp_options_mru` | number | Preferred MRU (68-65535). Rule: the range 68 to 65535. |
 | `shaper_fwmark` | number | Firewall mark value for traffic that excludes from shaping. Rule: the range 1 to 2147483647. |
 | `snmp_master_agent` | bool | Enable SNMP master agent mode. |
-| `ssl_ca_certificate` | string | Certificate Authority in PKI configuration. |
-| `ssl_certificate` | string | Certificate in PKI configuration. |
+| `ssl_ca_certificate` | string, required | Certificate Authority in PKI configuration. |
+| `ssl_certificate` | string, required | Certificate in PKI configuration. |
 | `thread_count` | string | Number of working threads. VyOS default: `all`. |
 | `wins_servers` | set of string | Windows Internet Name Service (WINS) servers propagated to client. Rule: the VyOS format ipv4-address. |
 

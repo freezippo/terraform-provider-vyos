@@ -130,10 +130,10 @@ func routingAreas() []area {
 	need := depends("vyos_interface_dummy.dum971")
 	absent := [][]string{words("vrf name tf-red"), words("interfaces dummy dum971")}
 	isis1 := []string{`net = "49.0001.1920.0200.2001.00"`, `level = "level-2"`, "log_adjacency_changes = true", `area_password_md5 = "tf-secret"`, "redistribute_ipv4_connected_level_2 = {}",
-		"redistribute_ipv4_static_level_2 = { metric = 20 }", `interfaces = { dum971 = { passive = true, metric = 30, bfd = {} } }`, need}
+		"redistribute_ipv4_static_level_2 = { metric = 20 }", `interfaces = { dum971 = { metric = 30, network_point_to_point = true, bfd = {}, fast_reroute_ti_lfa_level_2 = {} } }`, need}
 	isis2 := []string{`net = "49.0001.1920.0200.2001.00"`, `interfaces = { dum971 = {} }`, need}
-	check1 := []string{"level level-2", "area-password md5 tf-secret", "redistribute ipv4 connected level-2", "redistribute ipv4 static level-2 metric 20", "interface dum971 passive", "interface dum971 bfd"}
-	check2 := []string{"interface dum971", "!interface dum971 passive", "!interface dum971 bfd", "!level", "!area-password md5", "!redistribute ipv4 connected"}
+	check1 := []string{"level level-2", "area-password md5 tf-secret", "redistribute ipv4 connected level-2", "redistribute ipv4 static level-2 metric 20", "interface dum971 network point-to-point", "interface dum971 bfd", "interface dum971 fast-reroute ti-lfa level-2"}
+	check2 := []string{"interface dum971", "!interface dum971 network point-to-point", "!interface dum971 bfd", "!interface dum971 fast-reroute ti-lfa level-2", "!level", "!area-password md5", "!redistribute ipv4 connected"}
 	return []area{
 		{name: "isis", shared: dummy, kind: "isis", id: "protocols isis", by: "net", root: words("protocols isis"), first: isis1, check1: check1, second: isis2, check2: check2},
 		{name: "vrf isis", shared: red, kind: "vrf_isis", key: []string{vrf}, id: "tf-red", by: "vrf", root: append(inVRF[:4:4], "isis"), first: isis1, check1: check1, second: isis2, check2: check2, absent: absent},
@@ -220,13 +220,19 @@ func trafficAreas() []area {
 	dummies := dummyConfig("dum974", lan) + dummyConfig("dum975", wan)
 	need := depends("vyos_interface_dummy.dum974", "vyos_interface_dummy.dum975")
 	policy := func(kind, name string, first, check1, second, check2 string, shared ...string) area {
-		return area{name: "qos " + kind, shared: strings.Join(shared, ""), kind: "qos_policy_" + strings.ReplaceAll(kind, "-", "_"), key: []string{`name = "` + name + `"`}, id: name, by: "name",
+		// VyOS examines and applies a policy only if an interface uses it.
+		resourceType, direction := "qos_policy_"+strings.ReplaceAll(kind, "-", "_"), "egress"
+		if kind == "limiter" {
+			direction = "ingress"
+		}
+		shared = append(shared, block("qos_interface", "test", `name = "eth2"`, direction+" = vyos_"+resourceType+".test.name"))
+		return area{name: "qos " + kind, shared: strings.Join(shared, ""), kind: resourceType, absent: [][]string{words("qos interface eth2")}, key: []string{`name = "` + name + `"`}, id: name, by: "name",
 			root: words("qos policy " + kind + " " + name), first: strings.Split(first, ";"), check1: strings.Split(check1, ";"), second: strings.Split(second, ";"), check2: strings.Split(check2, ";")}
 	}
 	shaper := policy("shaper", "tf-shaper", `bandwidth = "100mbit";default_bandwidth = "50%";default_queue_type = "fair-queue";classes = { "10" = { bandwidth = "20%", ceiling = "50%", priority = 1, matches = { web = { ip_destination_port = 443, ip_protocol = "tcp" } } }, "20" = { bandwidth = "10%", match_groups = [vyos_qos_traffic_match_group.test.name] } }`,
 		"class 10 match web ip destination port 443;class 20 match-group tf-voice;default bandwidth 50%", `bandwidth = "200mbit";default_bandwidth = "50%"`, "bandwidth 200mbit;!class 10;!class 20",
 		block("qos_traffic_match_group", "test", `name = "tf-voice"`, `matches = { sip = { ip_dscp = "EF" } }`))
-	shaper.absent = [][]string{words("qos traffic-match-group tf-voice")}
+	shaper.absent = append(shaper.absent, words("qos traffic-match-group tf-voice"))
 	return []area{
 		shaper,
 		policy("limiter", "tf-limiter", `default_bandwidth = "10mbit";default_burst = "20k";classes = { "10" = { bandwidth = "1mbit", matches = { dns = { ip_destination_port = 53, ip_protocol = "udp" } } } }`, "default bandwidth 10mbit;class 10 bandwidth 1mbit",
@@ -239,8 +245,8 @@ func trafficAreas() []area {
 		policy("network-emulator", "tf-emulator", `delay = 100;loss = 1`, "delay 100;loss 1", `delay = 50`, "delay 50;!loss"),
 		policy("random-detect", "tf-red", `bandwidth = "10mbit";precedences = { "0" = { queue_limit = 100, maximum_threshold = 20, minimum_threshold = 10 } }`, "bandwidth 10mbit;precedence 0 queue-limit 100", `bandwidth = "20mbit"`, "bandwidth 20mbit;!precedence 0"),
 		policy("priority-queue", "tf-priority", `default_queue_type = "drop-tail";classes = { "1" = { matches = { voip = { ip_dscp = "EF" } } } }`, "class 1 match voip ip dscp EF", `default_queue_type = "fair-queue"`, "!class 1;default queue-type fair-queue"),
-		policy("round-robin", "tf-round", `default_queue_type = "fair-queue";classes = { "1" = { quantum = 1500, matches = { a = { ip_source_address = "192.0.2.0/24" } } } }`, "class 1 quantum 1500", `default_queue_type = "drop-tail"`, "!class 1;default queue-type drop-tail"),
-		policy("shaper-hfsc", "tf-hfsc", `bandwidth = "100mbit";default_linkshare_m2 = "10mbit";classes = { "10" = { linkshare_m2 = "20mbit", matches = { a = { ip_source_address = "192.0.2.0/24" } } } }`, "class 10 linkshare m2 20mbit", `bandwidth = "100mbit";default_linkshare_m2 = "20mbit"`, "!class 10;default linkshare m2 20mbit"),
+		policy("round-robin", "tf-round", `default_queue_type = "fair-queue";classes = { "1" = { quantum = 1500, matches = { a = { ip_source_address = "192.0.2.0/24" } } } }`, "class 1 quantum 1500", `default_queue_type = "drop-tail";classes = { "2" = { matches = { a = { ip_source_address = "192.0.2.0/25" } } } }`, "!class 1;class 2 match a;default queue-type drop-tail"),
+		policy("shaper-hfsc", "tf-hfsc", `bandwidth = "100mbit";default_linkshare_m2 = "10mbit";classes = { "10" = { linkshare_m2 = "20mbit", matches = { a = { ip_source_address = "192.0.2.0/24" } } } }`, "class 10 linkshare m2 20mbit", `bandwidth = "100mbit";default_linkshare_m2 = "20mbit";classes = { "20" = { linkshare_m2 = "30mbit", matches = { a = { ip_source_address = "192.0.2.0/24" } } } }`, "!class 10;class 20 linkshare m2 30mbit;default linkshare m2 20mbit"),
 		{
 			name: "qos interface", shared: block("qos_policy_fq_codel", "test", `name = "tf-egress"`) + block("qos_policy_limiter", "test", `name = "tf-ingress"`, `default_bandwidth = "10mbit"`), kind: "qos_interface", key: []string{`name = "eth2"`}, id: "eth2", by: "name", root: words("qos interface eth2"),
 			first: []string{"egress = vyos_qos_policy_fq_codel.test.name", "ingress = vyos_qos_policy_limiter.test.name"}, check1: []string{"egress tf-egress", "ingress tf-ingress"},
@@ -287,8 +293,8 @@ func remoteAccessAreas(certificates string) []area {
 			second: []string{`authentication_local_users = { bob = { password = "tf-secret" } }`}, check2: []string{"!authentication local-users username alice", "authentication local-users username bob", "!name-server"},
 		},
 		{
-			name: "l2tp", shared: dummy, kind: "l2tp", id: "vpn l2tp remote-access", by: "gateway_address", root: words("vpn l2tp"),
-			key:   []string{need, `gateway_address = "10.93.0.254"`, pools, `default_pool = "tf-pool"`, `outside_address = "192.0.2.1"`, `authentication_mode = "local"`},
+			name: "l2tp", shared: dummy + block("ipsec", "test", `interfaces = ["dum976"]`, need), kind: "l2tp", id: "vpn l2tp remote-access", by: "gateway_address", root: words("vpn l2tp"),
+			key:   []string{depends("vyos_ipsec.test"), `gateway_address = "10.93.0.254"`, pools, `default_pool = "tf-pool"`, `outside_address = "192.0.2.1"`, `authentication_mode = "local"`},
 			first: []string{user, `ipsec_settings_authentication_mode = "pre-shared-secret"`, `ipsec_settings_authentication_pre_shared_secret = "tf-secret"`, "mtu = 1400"}, check1: []string{"remote-access authentication local-users username alice", "remote-access ipsec-settings authentication pre-shared-secret tf-secret"},
 			second: []string{user}, check2: []string{"!remote-access ipsec-settings authentication pre-shared-secret", "!remote-access mtu"},
 		},
@@ -302,7 +308,7 @@ func remoteAccessAreas(certificates string) []area {
 			absent: [][]string{words("vpn ipsec remote-access pool tf-pool"), words("vpn ipsec ike-group tf-ra")},
 		},
 		{
-			name: "ipsec radius", kind: "ipsec_remote_access", id: "vpn ipsec remote-access", by: "radius_source_address", root: words("vpn ipsec remote-access radius server"), key: []string{`radius_source_address = "192.0.2.1"`},
+			name: "ipsec radius", kind: "ipsec_remote_access", id: "vpn ipsec remote-access", by: "radius_timeout", root: words("vpn ipsec remote-access radius server"), key: []string{"radius_timeout = 5"},
 			first: []string{`radius_servers = { "192.0.2.60" = { key = "tf-secret" }, "192.0.2.61" = { key = "tf-secret" } }`}, check1: []string{"192.0.2.60 key tf-secret", "192.0.2.61"},
 			second: []string{`radius_servers = { "192.0.2.60" = { key = "tf-secret2" } }`}, check2: []string{"192.0.2.60 key tf-secret2", "!192.0.2.61"},
 		},

@@ -29,8 +29,10 @@ attributes:
   domain-password/md5: { sensitive: true }
   domain-password/plaintext-password: { sensitive: true }
   dynamic-hostname: {}
-  fast-reroute/lfa/local/load-sharing/disable/level-1: {}
-  fast-reroute/lfa/local/load-sharing/disable/level-2: {}
+  fast-reroute/lfa/local/load-sharing/disable:
+    attributes:
+      level-1: {}
+      level-2: {}
   fast-reroute/lfa/local/priority-limit/critical/level-1: {}
   fast-reroute/lfa/local/priority-limit/critical/level-2: {}
   fast-reroute/lfa/local/priority-limit/high/level-1: {}
@@ -69,12 +71,16 @@ attributes:
       fast-reroute/remote-lfa/level-1/tunnel/mpls-ldp: { help: "Use MPLS LDP tunnel to reach the remote LFA node" }
       fast-reroute/remote-lfa/level-2/maximum-metric: { help: "Limit remote LFA node selection within the metric", kind: int }
       fast-reroute/remote-lfa/level-2/tunnel/mpls-ldp: { help: "Use MPLS LDP tunnel to reach the remote LFA node" }
-      fast-reroute/ti-lfa/level-1/node-protection:
+      fast-reroute/ti-lfa/level-1:
         attributes:
-          link-fallback: { help: "Enable link-protection fallback" }
-      fast-reroute/ti-lfa/level-2/node-protection:
+          node-protection:
+            attributes:
+              link-fallback: { help: "Enable link-protection fallback" }
+      fast-reroute/ti-lfa/level-2:
         attributes:
-          link-fallback: { help: "Enable link-protection fallback" }
+          node-protection:
+            attributes:
+              link-fallback: { help: "Enable link-protection fallback" }
       hello-interval: {}
       hello-multiplier: {}
       hello-padding: {}

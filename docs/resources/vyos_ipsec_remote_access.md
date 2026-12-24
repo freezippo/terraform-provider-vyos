@@ -22,7 +22,6 @@ tofu import vyos_ipsec_remote_access.example 'vpn ipsec remote-access'
 | `dhcp_server` | string | DHCP server address. Rule: the VyOS format ipv4-address. |
 | `radius_nas_identifier` | string | NAS-Identifier attribute sent to RADIUS. |
 | `radius_servers` | map of objects | RADIUS server configuration. Key rule: the VyOS format ipv4-address. See the section below. |
-| `radius_source_address` | string | IPv4 source address used to initiate connection. Rule: the VyOS format ipv4-address. |
 | `radius_timeout` | number | Session timeout. Rule: Timeout must be between 1 and 240 seconds. VyOS default: `2`. |
 
 ### `radius_servers.<key>`

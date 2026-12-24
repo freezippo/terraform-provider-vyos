@@ -38,7 +38,7 @@ tofu import vyos_haproxy.example 'load-balancing haproxy'
 | `logging_facilities` | map of objects | See the section below. |
 | `mode` | string | Proxy mode. VyOS default: `http`. |
 | `rules` | map of objects | See the section below. |
-| `servers` | map of objects | See the section below. |
+| `servers` | map of objects, required | See the section below. |
 | `ssl_ca_certificate` | string | Certificate Authority in PKI configuration. |
 | `ssl_no_verify` | bool | Do not attempt to verify SSL certificates for backend servers. |
 | `timeout_check` | number | Timeout in seconds for established connections. |
@@ -83,10 +83,10 @@ tofu import vyos_haproxy.example 'load-balancing haproxy'
 
 | Attribute | Type | Description |
 |---|---|---|
-| `address` | string | Backend server address. |
+| `address` | string, required | Backend server address. |
 | `backup` | bool | Use backup server if other servers are not available. |
 | `check` | object | See the section below. |
-| `port` | number | Port number used by connection. |
+| `port` | number, required | Port number used by connection. |
 | `send_proxy` | bool | Send a Proxy Protocol version 1 header (text format). |
 | `send_proxy_v2` | bool | Send a Proxy Protocol version 2 header (binary format). |
 
@@ -106,7 +106,7 @@ tofu import vyos_haproxy.example 'load-balancing haproxy'
 
 | Attribute | Type | Description |
 |---|---|---|
-| `backends` | set of string | Backend member. |
+| `backends` | list of string | Backend member. |
 | `description` | string | Description. |
 | `http_compression_algorithm` | string | Compression algorithm. |
 | `http_compression_mime_types` | set of string | MIME types to compress. |
@@ -114,7 +114,7 @@ tofu import vyos_haproxy.example 'load-balancing haproxy'
 | `listen_addresses` | map of objects | See the section below. |
 | `logging_facilities` | map of objects | See the section below. |
 | `mode` | string | Proxy mode. VyOS default: `http`. |
-| `port` | number | Port number used by connection. |
+| `port` | number, required | Port number used by connection. |
 | `redirect_http_to_https` | bool | Redirect HTTP to HTTPS. |
 | `rules` | map of objects | See the section below. |
 | `ssl_certificates` | set of string | Certificate in PKI configuration. |

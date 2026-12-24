@@ -236,6 +236,8 @@ Each document contains the attributes and the import ID.
 - A PKI value is the text between the `BEGIN` and `END` lines of a PEM file, without line breaks. For a file with one certificate, use `replace(file("ca.pem"), "/-----[^-]+-----|\\s/", "")`. The file must not contain text outside of the `BEGIN` and `END` lines.
 - A private key for `vyos_pki_certificate`, `vyos_pki_ca` or `vyos_pki_key_pair` must have the PKCS#8 format (`BEGIN PRIVATE KEY`). VyOS rejects `BEGIN RSA PRIVATE KEY`. To change the format, use `openssl pkcs8 -topk8 -nocrypt`. For a key from the `tls` provider, use `private_key_pem_pkcs8`.
 - `vyos_firewall_zones` contains all zones, because two zones can refer to each other. Write the name of the other zone as text. The import ID is `firewall`.
+- `vyos_vrf_bgp` does not manage `rd`, `route-target`, the VPN import and export, and EVPN. The destroy operation removes them.
+- Use a different name for each QoS policy, also if the types are different. VyOS finds a conflict only when `vyos_qos_interface` exists.
 - `vyos_haproxy` contains all backends and services, and `vyos_wan_load_balancing` contains all health checks and rules, because VyOS examines them together. Write the names of the backends as text.
 - `vyos_snmp` accepts only encrypted SNMPv3 passwords, because VyOS changes a plain password during the commit. **Caution:** The names in `communities` are secrets, but they are map keys. OpenTofu shows them in the plan. For a secret access, use SNMPv3.
 - For VPN users, `authentication_local_users` contains the passwords. They are sensitive in the plan, but the state contains them.
@@ -263,9 +265,12 @@ Each document contains the attributes and the import ID.
   | `vyos_firewall_zones` | The interfaces and the rulesets |
   | `vyos_vrf_bgp_neighbor` | `vyos_vrf_bgp` |
   | `vyos_qos_interface` | The QoS policies |
-  | `vyos_policy_route`, `vyos_policy_route6` | The interfaces and the firewall groups |
+  | `vyos_policy_route`, `vyos_policy_route6` | The interfaces, the firewall groups, and the VRF in `set_vrf` |
   | `vyos_interface_openvpn`, `vyos_openconnect`, `vyos_sstp` | The PKI resources |
-  | `vyos_ipsec_remote_access_connection` | The IKE group, the ESP group, the pool and the PKI resources |
+  | `vyos_ipsec_remote_access_connection` | `vyos_ipsec_remote_access` if you use RADIUS or DHCP, the IKE group, the ESP group, the pool and the PKI resources |
+  | `vyos_l2tp` with `ipsec_settings_*` | `vyos_ipsec`, and the IKE group, the ESP group or the PKI resources that it uses |
+  | `vyos_haproxy` with SSL, `vyos_rpki` with SSH | The PKI resources |
+  | `vyos_wan_load_balancing` | The interfaces and the firewall groups |
   | `vyos_ospf`, `vyos_ospfv3` | The interfaces, access lists and route maps |
 
 **Warning:** `vyos_firewall_ipv4_input` with `default_action = "drop"` can stop the access to the router, also for this provider. In the same resource, write a rule that accepts TCP port 443 from your management network. Examine the plan before you apply it. The destroy operation removes all rules of the chain. VyOS then accepts the traffic, if no local zone or state policy drops it.
@@ -276,8 +281,15 @@ Each document contains the attributes and the import ID.
 - `default_action = "drop"` in `vyos_firewall_ipv4_output`. It drops the replies of the router.
 - `default_action = "drop"` in `vyos_firewall_ipv6_input` or `vyos_firewall_ipv6_output`, if you use IPv6 for the management. Also accept ICMPv6, because neighbor discovery uses it.
 - A `state_policy_*_action` of `drop` or `reject` in `vyos_firewall_global_options`. VyOS applies it before the rules of each chain.
+- `default_action = "drop"` in a `vyos_firewall_*_raw` resource. These chains operate before `input` and `output`, thus an accept rule there does not help.
+- `default_action = "drop"` in a `vyos_firewall_bridge_*` resource, if the management traffic uses a bridge. It also drops ARP.
+- A rule with `notrack` for the management traffic. The replies then do not match the rules for `established` connections.
+- `vyos_policy_route` or `vyos_policy_route6` on the management interface, if a rule drops the traffic or uses a different table.
+- A service on TCP port 443. OpenConnect and SSTP use this port by default, and HAProxy frequently uses it. The HTTPS API of VyOS has the same port. Set a different port or `listen_address`.
 
-**Warning:** OpenTofu ignores an unknown attribute name in a map entry or an object. In a firewall rule, a condition with an incorrect name has no effect, and the rule can match too much traffic. The provider gives a warning only if a firewall rule with the action `accept` or `notrack`, or an ignore rule in `vyos_system_conntrack`, has no condition. See [development.md](docs/development.md#attributes-in-maps-and-objects). Examine the plan.
+**Warning:** VyOS starts `vyos_l2tp` without IPsec, and gives no error, if `vpn ipsec` does not exist. The user traffic then has no encryption. Always use `vyos_ipsec` together with `ipsec_settings_*`.
+
+**Warning:** OpenTofu ignores an unknown attribute name in a map entry or an object. In a firewall rule, a condition with an incorrect name has no effect, and the rule can match too much traffic. The provider gives a warning only if a firewall rule with the action `accept` or `notrack`, a rule in `vyos_policy_route`, or an ignore rule in `vyos_system_conntrack`, has no condition. See [development.md](docs/development.md#attributes-in-maps-and-objects). Examine the plan.
 
 **Warning:** The destroy operation of `vyos_ssh` stops SSH access to the router. The destroy operation of `vyos_system_login_user` removes the account. Before you do this, make sure that you have a different access. To prevent a mistake, set `lifecycle { prevent_destroy = true }`.
 

@@ -41,6 +41,8 @@ var hooks = map[string]hook{
 	"vyos_firewall_bridge_output":       {validate: acceptsAll},
 	"vyos_firewall_bridge_prerouting":   {validate: acceptsAll},
 	"vyos_firewall_bridge_ruleset":      {validate: acceptsAll},
+	"vyos_policy_route":                 {validate: routesAll},
+	"vyos_policy_route6":                {validate: routesAll},
 	"vyos_system_conntrack":             {validate: ignoresAll},
 }
 
@@ -63,6 +65,11 @@ func acceptsAll(_ context.Context, config tfsdk.Config) diag.Diagnostics {
 	return withoutCondition(config, "rules", "The rule is applicable to all packets", func(rule map[string]tftypes.Value) bool {
 		return isText(rule["action"], "accept") || isText(rule["action"], "notrack")
 	})
+}
+
+// routesAll gives the same warning for a rule of a policy route.
+func routesAll(_ context.Context, config tfsdk.Config) diag.Diagnostics {
+	return withoutCondition(config, "rules", "The rule is applicable to all packets", func(map[string]tftypes.Value) bool { return true })
 }
 
 // ignoresAll gives the same warning for a rule that stops the connection tracking.

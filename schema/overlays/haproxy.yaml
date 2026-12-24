@@ -35,13 +35,14 @@ attributes:
           wildcard-domain: { help: "Match subdomains of specified domain(s)" }
       server:
         name: servers
+        required: true
         attributes:
-          address: { help: "Backend server address" }
+          address: { required: true, help: "Backend server address" }
           backup: { help: "Use backup server if other servers are not available" }
           check:
             attributes:
               port: { help: "Port number used by connection", kind: int }
-          port: { help: "Port number used by connection", kind: int }
+          port: { required: true, help: "Port number used by connection", kind: int }
           send-proxy: { help: "Send a Proxy Protocol version 1 header (text format)" }
           send-proxy-v2: { help: "Send a Proxy Protocol version 2 header (binary format)" }
       ssl/ca-certificate: { help: "Certificate Authority in PKI configuration" }
@@ -60,7 +61,7 @@ attributes:
     name: services
     required: true
     attributes:
-      backend: { name: backends, help: "Backend member" }
+      backend: { name: backends, kind: list, help: "Backend member" }
       description: { help: "Description" }
       http-compression/algorithm: { help: "Compression algorithm" }
       http-compression/mime-type: { name: http_compression_mime_types, help: "MIME types to compress" }
@@ -76,7 +77,7 @@ attributes:
         attributes:
           level: { help: "Logging level" }
       mode: { help: "Proxy mode" }
-      port: { help: "Port number used by connection", kind: int }
+      port: { required: true, help: "Port number used by connection", kind: int }
       redirect-http-to-https: { help: "Redirect HTTP to HTTPS" }
       rule:
         name: rules

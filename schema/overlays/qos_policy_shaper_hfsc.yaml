@@ -1,9 +1,11 @@
+# A policy without a class is not possible on an interface: the default class gets the ID of the root class, and VyOS rejects the commit.
 resource: vyos_qos_policy_shaper_hfsc
 path: [qos, policy, shaper-hfsc, "{name}"]
 attributes:
   bandwidth: {}
   class:
     name: classes
+    required: true
     attributes:
       description: {}
       linkshare/d: {}
