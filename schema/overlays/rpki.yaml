@@ -1,0 +1,14 @@
+resource: vyos_rpki
+path: [protocols, rpki]
+attributes:
+  cache:
+    required: true
+    attributes:
+      port: { required: true }
+      preference: { required: true }
+      source-address: { help: "IPv4 address used to initiate connection" }
+      ssh/key: { sensitive: false }
+      ssh/username: {}
+  expire-interval: {}
+  polling-period: {}
+  retry-interval: {}

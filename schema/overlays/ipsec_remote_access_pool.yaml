@@ -1,0 +1,8 @@
+resource: vyos_ipsec_remote_access_pool
+path: [vpn, ipsec, remote-access, pool, "{name}"]
+attributes:
+  exclude: { name: excludes }
+  name-server: { name: name_servers, kind: list }
+  prefix: {}
+  range/start: { help: "First IP address for local pool range" }
+  range/stop: { help: "Last IP address for local pool range" }

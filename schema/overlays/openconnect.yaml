@@ -1,0 +1,51 @@
+resource: vyos_openconnect
+path: [vpn, openconnect]
+attributes:
+  accounting/mode/radius: {}
+  accounting/radius/server:
+    name: accounting_radius_servers
+    attributes:
+      disable: {}
+      key: { sensitive: true }
+      port: {}
+  authentication/group: { name: authentication_groups }
+  authentication/identity-based-config/default-config: {}
+  authentication/identity-based-config/directory: {}
+  authentication/identity-based-config/disable: {}
+  authentication/identity-based-config/mode: {}
+  authentication/local-users/username:
+    name: authentication_local_users
+    attributes:
+      disable: {}
+      otp/interval: {}
+      otp/key: { sensitive: true }
+      otp/otp-length: {}
+      otp/token-type: { sensitive: false }
+      password: { sensitive: true }
+  authentication/mode/certificate/user-identifier-field: { help: "Certificate field to identify users by" }
+  authentication/mode/local: {}
+  authentication/mode/radius: {}
+  authentication/radius/groupconfig: {}
+  authentication/radius/server:
+    name: authentication_radius_servers
+    attributes:
+      disable: {}
+      key: { sensitive: true }
+      port: {}
+  authentication/radius/source-address: {}
+  authentication/radius/timeout: {}
+  http-security-headers: {}
+  listen-address: {}
+  listen-ports/tcp: {}
+  listen-ports/udp: {}
+  network-settings/client-ip-settings/subnet: {}
+  network-settings/client-ipv6-pool/mask: {}
+  network-settings/client-ipv6-pool/prefix: {}
+  network-settings/name-server: { name: network_settings_name_servers, kind: list }
+  network-settings/push-route: { name: network_settings_push_routes }
+  network-settings/split-dns: {}
+  network-settings/tunnel-all-dns: {}
+  ssl/ca-certificate: { name: ssl_ca_certificates }
+  ssl/certificate: {}
+  ssl/passphrase: { sensitive: true }
+  tls-version-min: {}

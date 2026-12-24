@@ -1,0 +1,92 @@
+resource: vyos_sstp
+path: [vpn, sstp]
+attributes:
+  authentication/local-users/username:
+    name: authentication_local_users
+    attributes:
+      disable: {}
+      password: { sensitive: true }
+      rate-limit/download: {}
+      rate-limit/upload: {}
+      static-ip: {}
+  authentication/mode: {}
+  authentication/protocols: {}
+  authentication/radius/accounting-interim-interval: {}
+  authentication/radius/acct-interim-jitter: {}
+  authentication/radius/acct-timeout: {}
+  authentication/radius/dynamic-author/key: { sensitive: true }
+  authentication/radius/dynamic-author/port: {}
+  authentication/radius/dynamic-author/server: {}
+  authentication/radius/max-try: {}
+  authentication/radius/nas-identifier: {}
+  authentication/radius/nas-ip-address: {}
+  authentication/radius/preallocate-vif: {}
+  authentication/radius/rate-limit/attribute: {}
+  authentication/radius/rate-limit/enable: {}
+  authentication/radius/rate-limit/multiplier: {}
+  authentication/radius/rate-limit/vendor: {}
+  authentication/radius/server:
+    name: authentication_radius_servers
+    attributes:
+      acct-port: {}
+      backup: {}
+      disable: {}
+      disable-accounting: {}
+      fail-time: {}
+      key: { sensitive: true }
+      port: {}
+      priority: {}
+  authentication/radius/source-address: {}
+  authentication/radius/timeout: {}
+  client-ip-pool:
+    name: client_ip_pools
+    attributes:
+      next-pool: {}
+      range: { name: ranges }
+  client-ipv6-pool:
+    name: client_ipv6_pools
+    attributes:
+      delegate:
+        name: delegates
+        attributes:
+          delegation-prefix: {}
+      prefix:
+        name: prefixes
+        attributes:
+          mask: {}
+  default-ipv6-pool: {}
+  default-pool: {}
+  description: {}
+  extended-scripts/on-change: {}
+  extended-scripts/on-down: {}
+  extended-scripts/on-pre-up: {}
+  extended-scripts/on-up: {}
+  gateway-address: {}
+  host-name: {}
+  limits/burst: {}
+  limits/connection-limit: {}
+  limits/timeout: {}
+  log/level: {}
+  max-concurrent-sessions: {}
+  mtu: {}
+  name-server: { name: name_servers, kind: list }
+  port: {}
+  ppp-options/disable-ccp: {}
+  ppp-options/interface-cache: {}
+  ppp-options/ipv4: {}
+  ppp-options/ipv6: {}
+  ppp-options/ipv6-accept-peer-interface-id: {}
+  ppp-options/ipv6-interface-id: {}
+  ppp-options/ipv6-peer-interface-id: {}
+  ppp-options/lcp-echo-failure: {}
+  ppp-options/lcp-echo-interval: {}
+  ppp-options/lcp-echo-timeout: {}
+  ppp-options/min-mtu: {}
+  ppp-options/mppe: {}
+  ppp-options/mru: {}
+  shaper/fwmark: {}
+  snmp/master-agent: {}
+  ssl/ca-certificate: {}
+  ssl/certificate: {}
+  thread-count: { help: "Number of working threads" }
+  wins-server: { name: wins_servers }

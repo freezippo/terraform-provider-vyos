@@ -1,0 +1,49 @@
+resource: vyos_interface_vxlan
+path: [interfaces, vxlan, "{name}"]
+attributes:
+  address: { name: addresses }
+  description: {}
+  disable: {}
+  gpe: {}
+  group: {}
+  ip/adjust-mss: {}
+  ip/arp-cache-timeout: {}
+  ip/disable-arp-filter: {}
+  ip/disable-forwarding: {}
+  ip/enable-arp-accept: {}
+  ip/enable-arp-announce: {}
+  ip/enable-arp-ignore: {}
+  ip/enable-directed-broadcast: {}
+  ip/enable-proxy-arp: {}
+  ip/proxy-arp-pvlan: {}
+  ip/source-validation: {}
+  ipv6/accept-dad: {}
+  ipv6/address/autoconf: {}
+  ipv6/address/eui64: {}
+  ipv6/address/interface-identifier: { help: "SLAAC interface identifier" }
+  ipv6/address/no-default-link-local: {}
+  ipv6/adjust-mss: {}
+  ipv6/base-reachable-time: {}
+  ipv6/disable-forwarding: {}
+  ipv6/dup-addr-detect-transmits: {}
+  ipv6/source-validation: {}
+  mac: {}
+  mtu: {}
+  parameters/external: {}
+  parameters/ip/df: {}
+  parameters/ip/tos: {}
+  parameters/ip/ttl: {}
+  parameters/ipv6/flowlabel: {}
+  parameters/neighbor-suppress: {}
+  parameters/nolearning: {}
+  parameters/vni-filter: {}
+  port: {}
+  remote: { name: remotes }
+  source-address: {}
+  source-interface: {}
+  vlan-to-vni:
+    attributes:
+      description: { help: "Description" }
+      vni: { required: true }
+  vni: {}
+  vrf: {}

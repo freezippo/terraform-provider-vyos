@@ -1,0 +1,53 @@
+resource: vyos_wan_load_balancing
+path: [load-balancing, wan]
+attributes:
+  disable-source-nat: {}
+  enable-local-traffic: {}
+  flush-connections: {}
+  hook: {}
+  interface-health:
+    required: true
+    attributes:
+      failure-count: {}
+      nexthop: { required: true }
+      success-count: {}
+      test:
+        name: tests
+        attributes:
+          resp-time: {}
+          target: {}
+          test-script: {}
+          ttl-limit: {}
+          type: {}
+  rule:
+    name: rules
+    attributes:
+      description: {}
+      destination/address: {}
+      destination/group/address-group: { help: "Group of addresses" }
+      destination/group/domain-group: { help: "Group of domains" }
+      destination/group/network-group: { help: "Group of networks" }
+      destination/group/port-group: { help: "Group of ports" }
+      destination/port: {}
+      exclude: {}
+      failover: {}
+      inbound-interface: {}
+      interface:
+        name: interfaces
+        attributes:
+          weight: {}
+      limit:
+        attributes:
+          burst: {}
+          period: {}
+          rate: {}
+          threshold: {}
+      per-packet-balancing: {}
+      protocol: {}
+      source/address: {}
+      source/group/address-group: { help: "Group of addresses" }
+      source/group/domain-group: { help: "Group of domains" }
+      source/group/network-group: { help: "Group of networks" }
+      source/group/port-group: { help: "Group of ports" }
+      source/port: {}
+  sticky-connections/inbound: {}

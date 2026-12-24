@@ -1,0 +1,5 @@
+resource: vyos_firewall_remote_group
+path: [firewall, group, remote-group, "{name}"]
+attributes:
+  description: { help: "Description" }
+  url: { required: true, help: "Remote URL" }

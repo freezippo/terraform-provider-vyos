@@ -1,0 +1,16 @@
+resource: vyos_ipsec_remote_access
+path: [vpn, ipsec, remote-access]
+partial: true
+attributes:
+  dhcp/interface: {}
+  dhcp/server: {}
+  radius/nas-identifier: {}
+  radius/server:
+    name: radius_servers
+    attributes:
+      disable: {}
+      disable-accounting: {}
+      key: { sensitive: true }
+      port: {}
+  radius/source-address: {}
+  radius/timeout: {}

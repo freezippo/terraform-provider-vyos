@@ -1,0 +1,45 @@
+resource: vyos_interface_pppoe
+path: [interfaces, pppoe, "{name}"]
+attributes:
+  access-concentrator: {}
+  address: { name: addresses, help: "IP address" }
+  authentication/password: { sensitive: true, any_value: true }
+  authentication/username: {}
+  connect-on-demand: {}
+  default-route-distance: {}
+  description: {}
+  dhcpv6-options/duid: {}
+  dhcpv6-options/no-release: {}
+  dhcpv6-options/no-request-dns: { help: "Do not request DNS servers" }
+  dhcpv6-options/no-request-domain-name: { help: "Do not request domain name" }
+  dhcpv6-options/parameters-only: {}
+  dhcpv6-options/pd:
+    attributes:
+      interface:
+        name: interfaces
+        attributes:
+          address: {}
+          sla-id: {}
+      length: {}
+  dhcpv6-options/rapid-commit: {}
+  dhcpv6-options/temporary: {}
+  disable: {}
+  holdoff: {}
+  host-uniq: {}
+  idle-timeout: {}
+  ip/adjust-mss: {}
+  ip/disable-forwarding: {}
+  ip/source-validation: {}
+  ipv6/address/autoconf: {}
+  ipv6/address/interface-identifier: { help: "SLAAC interface identifier" }
+  ipv6/adjust-mss: {}
+  ipv6/disable-forwarding: {}
+  local-address: {}
+  mru: {}
+  mtu: {}
+  no-default-route: {}
+  no-peer-dns: {}
+  remote-address: {}
+  service-name: {}
+  source-interface: { required: true }
+  vrf: {}

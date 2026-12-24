@@ -1,0 +1,11 @@
+resource: vyos_qos_policy_network_emulator
+path: [qos, policy, network-emulator, "{name}"]
+attributes:
+  bandwidth: {}
+  corruption: {}
+  delay: {}
+  description: {}
+  duplicate: {}
+  loss: {}
+  queue-limit: {}
+  reordering: {}

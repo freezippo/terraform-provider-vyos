@@ -24,15 +24,24 @@ type hook struct {
 
 // hooks contains the manual code. The key is the resource name, for example "vyos_bgp".
 var hooks = map[string]hook{
-	"vyos_firewall_ipv4_ruleset": {validate: acceptsAll},
-	"vyos_firewall_ipv4_forward": {validate: acceptsAll},
-	"vyos_firewall_ipv4_input":   {validate: acceptsAll},
-	"vyos_firewall_ipv4_output":  {validate: acceptsAll},
-	"vyos_firewall_ipv6_ruleset": {validate: acceptsAll},
-	"vyos_firewall_ipv6_forward": {validate: acceptsAll},
-	"vyos_firewall_ipv6_input":   {validate: acceptsAll},
-	"vyos_firewall_ipv6_output":  {validate: acceptsAll},
-	"vyos_system_conntrack":      {validate: ignoresAll},
+	"vyos_firewall_ipv4_ruleset":        {validate: acceptsAll},
+	"vyos_firewall_ipv4_forward":        {validate: acceptsAll},
+	"vyos_firewall_ipv4_input":          {validate: acceptsAll},
+	"vyos_firewall_ipv4_output":         {validate: acceptsAll},
+	"vyos_firewall_ipv6_ruleset":        {validate: acceptsAll},
+	"vyos_firewall_ipv6_forward":        {validate: acceptsAll},
+	"vyos_firewall_ipv6_input":          {validate: acceptsAll},
+	"vyos_firewall_ipv6_output":         {validate: acceptsAll},
+	"vyos_firewall_ipv4_prerouting_raw": {validate: acceptsAll},
+	"vyos_firewall_ipv4_output_raw":     {validate: acceptsAll},
+	"vyos_firewall_ipv6_prerouting_raw": {validate: acceptsAll},
+	"vyos_firewall_ipv6_output_raw":     {validate: acceptsAll},
+	"vyos_firewall_bridge_forward":      {validate: acceptsAll},
+	"vyos_firewall_bridge_input":        {validate: acceptsAll},
+	"vyos_firewall_bridge_output":       {validate: acceptsAll},
+	"vyos_firewall_bridge_prerouting":   {validate: acceptsAll},
+	"vyos_firewall_bridge_ruleset":      {validate: acceptsAll},
+	"vyos_system_conntrack":             {validate: ignoresAll},
 }
 
 // noCondition contains the attributes of a firewall rule that do not select packets.
@@ -48,11 +57,11 @@ func selectsPackets(attribute string) bool {
 		!slices.ContainsFunc(noConditionPrefix, func(prefix string) bool { return strings.HasPrefix(attribute, prefix) })
 }
 
-// acceptsAll gives a warning for a firewall rule that accepts all packets. OpenTofu ignores an unknown
+// acceptsAll gives a warning for a firewall rule that accepts all packets, or stops the tracking of all connections. OpenTofu ignores an unknown
 // attribute name in a map entry. Thus a rule with an incorrect name can lose its only condition.
 func acceptsAll(_ context.Context, config tfsdk.Config) diag.Diagnostics {
-	return withoutCondition(config, "rules", "The rule accepts all packets", func(rule map[string]tftypes.Value) bool {
-		return isText(rule["action"], "accept")
+	return withoutCondition(config, "rules", "The rule is applicable to all packets", func(rule map[string]tftypes.Value) bool {
+		return isText(rule["action"], "accept") || isText(rule["action"], "notrack")
 	})
 }
 

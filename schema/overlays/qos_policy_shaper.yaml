@@ -1,0 +1,68 @@
+resource: vyos_qos_policy_shaper
+path: [qos, policy, shaper, "{name}"]
+attributes:
+  bandwidth: {}
+  class:
+    name: classes
+    attributes:
+      average-packet: {}
+      bandwidth: {}
+      burst: {}
+      ceiling: {}
+      codel-quantum: {}
+      description: {}
+      flows: {}
+      interval: {}
+      mark-probability: {}
+      match:
+        name: matches
+        attributes:
+          description: {}
+          ether/destination: {}
+          ether/protocol: { any_value: true }
+          ether/source: {}
+          interface: {}
+          ip/destination/address: {}
+          ip/destination/port: {}
+          ip/dscp: {}
+          ip/max-length: {}
+          ip/protocol: {}
+          ip/source/address: {}
+          ip/source/port: {}
+          ip/tcp/ack: {}
+          ip/tcp/syn: {}
+          ipv6/destination/address: {}
+          ipv6/destination/port: {}
+          ipv6/dscp: {}
+          ipv6/max-length: {}
+          ipv6/protocol: {}
+          ipv6/source/address: {}
+          ipv6/source/port: {}
+          ipv6/tcp/ack: {}
+          ipv6/tcp/syn: {}
+          mark: {}
+          vif: {}
+      match-group: { name: match_groups }
+      maximum-threshold: {}
+      minimum-threshold: {}
+      priority: {}
+      queue-limit: {}
+      queue-type: {}
+      set-dscp: {}
+      target: {}
+  default/average-packet: {}
+  default/bandwidth: {}
+  default/burst: {}
+  default/ceiling: {}
+  default/codel-quantum: {}
+  default/flows: {}
+  default/interval: {}
+  default/mark-probability: {}
+  default/maximum-threshold: {}
+  default/minimum-threshold: {}
+  default/priority: {}
+  default/queue-limit: {}
+  default/queue-type: {}
+  default/set-dscp: {}
+  default/target: {}
+  description: {}

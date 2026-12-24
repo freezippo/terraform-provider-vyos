@@ -1,0 +1,13 @@
+resource: vyos_qos_policy_random_detect
+path: [qos, policy, random-detect, "{name}"]
+attributes:
+  bandwidth: {}
+  description: {}
+  precedence:
+    name: precedences
+    attributes:
+      average-packet: {}
+      mark-probability: {}
+      maximum-threshold: {}
+      minimum-threshold: {}
+      queue-limit: {}

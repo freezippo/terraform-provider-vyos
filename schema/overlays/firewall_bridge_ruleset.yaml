@@ -1,0 +1,101 @@
+resource: vyos_firewall_bridge_ruleset
+path: [firewall, bridge, name, "{name}"]
+attributes:
+  default-action: {}
+  default-jump-target: {}
+  default-log: {}
+  description: {}
+  rule:
+    name: rules
+    attributes:
+      action: { required: true }
+      connection-mark: { help: "Connection mark" }
+      connection-status/nat: { help: "NAT connection status" }
+      description: { help: "Description" }
+      destination/address: { help: "IP address, subnet, or range" }
+      destination/address-mask: { help: "IP mask" }
+      destination/group/ipv4-address-group: { help: "Group of IPv4 addresses" }
+      destination/group/ipv4-network-group: { help: "Group of IPv4 networks" }
+      destination/group/ipv6-address-group: { help: "Group of IPv6 addresses" }
+      destination/group/ipv6-network-group: { help: "Group of IPv6 networks" }
+      destination/group/mac-group: { help: "Group of MAC addresses" }
+      destination/group/port-group: { help: "Group of ports" }
+      destination/mac-address: {}
+      destination/port: { help: "Port" }
+      disable: {}
+      dscp: { help: "DSCP value" }
+      dscp-exclude: { help: "DSCP value not to match" }
+      ethernet-type: { help: "Ethernet type" }
+      fragment/match-frag: { help: "Second and further fragments of fragmented packets" }
+      fragment/match-non-frag: { help: "Head fragments or unfragmented packets" }
+      hop-limit/eq: { help: "Match on equal value", kind: int }
+      hop-limit/gt: { help: "Match on greater then value", kind: int }
+      hop-limit/lt: { help: "Match on less then value", kind: int }
+      icmp/code: { help: "ICMP code", kind: int }
+      icmp/type: { help: "ICMP type", kind: int }
+      icmp/type-name: { help: "ICMP type-name" }
+      icmpv6/code: { help: "ICMPv6 code field - depends on the message type", kind: int }
+      icmpv6/type: { help: "ICMPv6 message type", kind: int }
+      icmpv6/type-name: { help: "ICMPv6 type-name" }
+      inbound-interface/group: {}
+      inbound-interface/name: {}
+      ipsec/match-ipsec-in: { help: "Inbound traffic that was IPsec encapsulated" }
+      ipsec/match-ipsec-out: { help: "Outbound traffic to be IPsec encapsulated" }
+      ipsec/match-none-in: { help: "Inbound traffic that was not IPsec encapsulated" }
+      ipsec/match-none-out: { help: "Outbound traffic that will not be IPsec encapsulated" }
+      jump-target: {}
+      limit/burst: { help: "Maximum number of packets to allow in excess of rate", kind: int }
+      limit/rate: { help: "Maximum average matching rate" }
+      log: {}
+      log-options/group: {}
+      log-options/level: {}
+      log-options/queue-threshold: {}
+      log-options/snapshot-length: {}
+      mark: { help: "Firewall mark" }
+      outbound-interface/group: {}
+      outbound-interface/name: {}
+      packet-length: { help: "Payload size in bytes, including header and data to match" }
+      packet-length-exclude: { help: "Payload size in bytes, including header and data not to match" }
+      packet-type: { help: "Packet type" }
+      protocol: { help: "Protocol to match (protocol name, number, or \"all\")" }
+      queue: {}
+      queue-options: {}
+      source/address: { help: "IP address, subnet, or range" }
+      source/address-mask: { help: "IP mask" }
+      source/group/ipv4-address-group: { help: "Group of IPv4 addresses" }
+      source/group/ipv4-network-group: { help: "Group of IPv4 networks" }
+      source/group/ipv6-address-group: { help: "Group of IPv6 addresses" }
+      source/group/ipv6-network-group: { help: "Group of IPv6 networks" }
+      source/group/mac-group: { help: "Group of MAC addresses" }
+      source/group/port-group: { help: "Group of ports" }
+      source/mac-address: {}
+      source/port: { help: "Port" }
+      state: { name: states, help: "Session state" }
+      tcp/flags/ack: { help: "Acknowledge flag" }
+      tcp/flags/cwr: { help: "Congestion Window Reduced flag" }
+      tcp/flags/ecn: { help: "Explicit Congestion Notification flag" }
+      tcp/flags/fin: { help: "Finish flag" }
+      tcp/flags/not/ack: { help: "Acknowledge flag" }
+      tcp/flags/not/cwr: { help: "Congestion Window Reduced flag" }
+      tcp/flags/not/ecn: { help: "Explicit Congestion Notification flag" }
+      tcp/flags/not/fin: { help: "Finish flag" }
+      tcp/flags/not/psh: { help: "Push flag" }
+      tcp/flags/not/rst: { help: "Reset flag" }
+      tcp/flags/not/syn: { help: "Synchronise flag" }
+      tcp/flags/not/urg: { help: "Urgent flag" }
+      tcp/flags/psh: { help: "Push flag" }
+      tcp/flags/rst: { help: "Reset flag" }
+      tcp/flags/syn: { help: "Synchronise flag" }
+      tcp/flags/urg: { help: "Urgent flag" }
+      tcp/mss: { help: "Maximum segment size (MSS)", kind: int }
+      time/startdate: { help: "Date to start matching rule" }
+      time/starttime: { help: "Time of day to start matching rule" }
+      time/stopdate: { help: "Date to stop matching rule" }
+      time/stoptime: { help: "Time of day to stop matching rule" }
+      time/weekdays: { help: "Comma separated weekdays to match rule on" }
+      ttl/eq: { help: "Match on equal value", kind: int }
+      ttl/gt: { help: "Match on greater then value", kind: int }
+      ttl/lt: { help: "Match on less then value", kind: int }
+      vlan/ethernet-type: { help: "Ethernet type" }
+      vlan/id: {}
+      vlan/priority: {}

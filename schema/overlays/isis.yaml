@@ -1,0 +1,254 @@
+resource: vyos_isis
+path: [protocols, isis]
+attributes:
+  advertise-high-metrics: {}
+  advertise-passive-only: {}
+  area-password/md5: { sensitive: true }
+  area-password/plaintext-password: { sensitive: true }
+  default-information/originate/ipv4/level-1:
+    attributes:
+      always: {}
+      metric: {}
+      route-map: {}
+  default-information/originate/ipv4/level-2:
+    attributes:
+      always: {}
+      metric: {}
+      route-map: {}
+  default-information/originate/ipv6/level-1:
+    attributes:
+      always: {}
+      metric: {}
+      route-map: {}
+  default-information/originate/ipv6/level-2:
+    attributes:
+      always: {}
+      metric: {}
+      route-map: {}
+  domain-password/md5: { sensitive: true }
+  domain-password/plaintext-password: { sensitive: true }
+  dynamic-hostname: {}
+  fast-reroute/lfa/local/load-sharing/disable/level-1: {}
+  fast-reroute/lfa/local/load-sharing/disable/level-2: {}
+  fast-reroute/lfa/local/priority-limit/critical/level-1: {}
+  fast-reroute/lfa/local/priority-limit/critical/level-2: {}
+  fast-reroute/lfa/local/priority-limit/high/level-1: {}
+  fast-reroute/lfa/local/priority-limit/high/level-2: {}
+  fast-reroute/lfa/local/priority-limit/medium/level-1: {}
+  fast-reroute/lfa/local/priority-limit/medium/level-2: {}
+  fast-reroute/lfa/local/tiebreaker/downstream/index:
+    attributes:
+      level-1: {}
+      level-2: {}
+  fast-reroute/lfa/local/tiebreaker/lowest-backup-metric/index:
+    attributes:
+      level-1: {}
+      level-2: {}
+  fast-reroute/lfa/local/tiebreaker/node-protecting/index:
+    attributes:
+      level-1: {}
+      level-2: {}
+  fast-reroute/lfa/remote/prefix-list:
+    attributes:
+      level-1: {}
+      level-2: {}
+  interface:
+    name: interfaces
+    required: true
+    attributes:
+      bfd:
+        attributes:
+          profile: {}
+      circuit-type: {}
+      fast-reroute/lfa/level-1/enable: { help: "Enable LFA" }
+      fast-reroute/lfa/level-1/exclude/interface: { name: fast_reroute_lfa_level_1_exclude_interfaces, help: "Interface" }
+      fast-reroute/lfa/level-2/enable: { help: "Enable LFA" }
+      fast-reroute/lfa/level-2/exclude/interface: { name: fast_reroute_lfa_level_2_exclude_interfaces, help: "Interface" }
+      fast-reroute/remote-lfa/level-1/maximum-metric: { help: "Limit remote LFA node selection within the metric", kind: int }
+      fast-reroute/remote-lfa/level-1/tunnel/mpls-ldp: { help: "Use MPLS LDP tunnel to reach the remote LFA node" }
+      fast-reroute/remote-lfa/level-2/maximum-metric: { help: "Limit remote LFA node selection within the metric", kind: int }
+      fast-reroute/remote-lfa/level-2/tunnel/mpls-ldp: { help: "Use MPLS LDP tunnel to reach the remote LFA node" }
+      fast-reroute/ti-lfa/level-1/node-protection:
+        attributes:
+          link-fallback: { help: "Enable link-protection fallback" }
+      fast-reroute/ti-lfa/level-2/node-protection:
+        attributes:
+          link-fallback: { help: "Enable link-protection fallback" }
+      hello-interval: {}
+      hello-multiplier: {}
+      hello-padding: {}
+      ldp-sync:
+        attributes:
+          disable: {}
+          holddown: {}
+      metric: {}
+      network/point-to-point: {}
+      no-three-way-handshake: {}
+      passive: {}
+      password/md5: { sensitive: true }
+      password/plaintext-password: { sensitive: true }
+      priority: {}
+      psnp-interval: {}
+  ldp-sync:
+    attributes:
+      holddown: {}
+  level: {}
+  log-adjacency-changes: {}
+  lsp-gen-interval: {}
+  lsp-mtu: {}
+  lsp-refresh-interval: {}
+  max-lsp-lifetime: {}
+  metric-style: {}
+  net: { required: true }
+  purge-originator: {}
+  redistribute/ipv4/babel/level-1:
+    attributes:
+      metric: {}
+      route-map: {}
+  redistribute/ipv4/babel/level-2:
+    attributes:
+      metric: {}
+      route-map: {}
+  redistribute/ipv4/bgp/level-1:
+    attributes:
+      metric: {}
+      route-map: {}
+  redistribute/ipv4/bgp/level-2:
+    attributes:
+      metric: {}
+      route-map: {}
+  redistribute/ipv4/connected/level-1:
+    attributes:
+      metric: {}
+      route-map: {}
+  redistribute/ipv4/connected/level-2:
+    attributes:
+      metric: {}
+      route-map: {}
+  redistribute/ipv4/kernel/level-1:
+    attributes:
+      metric: {}
+      route-map: {}
+  redistribute/ipv4/kernel/level-2:
+    attributes:
+      metric: {}
+      route-map: {}
+  redistribute/ipv4/nhrp/level-1:
+    attributes:
+      metric: { help: "Set default metric for circuit", kind: int }
+      route-map: { help: "Specify route-map name to use" }
+  redistribute/ipv4/nhrp/level-2:
+    attributes:
+      metric: { help: "Set default metric for circuit", kind: int }
+      route-map: { help: "Specify route-map name to use" }
+  redistribute/ipv4/ospf/level-1:
+    attributes:
+      metric: {}
+      route-map: {}
+  redistribute/ipv4/ospf/level-2:
+    attributes:
+      metric: {}
+      route-map: {}
+  redistribute/ipv4/rip/level-1:
+    attributes:
+      metric: {}
+      route-map: {}
+  redistribute/ipv4/rip/level-2:
+    attributes:
+      metric: {}
+      route-map: {}
+  redistribute/ipv4/static/level-1:
+    attributes:
+      metric: {}
+      route-map: {}
+  redistribute/ipv4/static/level-2:
+    attributes:
+      metric: {}
+      route-map: {}
+  redistribute/ipv6/babel/level-1:
+    attributes:
+      metric: {}
+      route-map: {}
+  redistribute/ipv6/babel/level-2:
+    attributes:
+      metric: {}
+      route-map: {}
+  redistribute/ipv6/bgp/level-1:
+    attributes:
+      metric: {}
+      route-map: {}
+  redistribute/ipv6/bgp/level-2:
+    attributes:
+      metric: {}
+      route-map: {}
+  redistribute/ipv6/connected/level-1:
+    attributes:
+      metric: {}
+      route-map: {}
+  redistribute/ipv6/connected/level-2:
+    attributes:
+      metric: {}
+      route-map: {}
+  redistribute/ipv6/kernel/level-1:
+    attributes:
+      metric: {}
+      route-map: {}
+  redistribute/ipv6/kernel/level-2:
+    attributes:
+      metric: {}
+      route-map: {}
+  redistribute/ipv6/ospf6/level-1:
+    attributes:
+      metric: {}
+      route-map: {}
+  redistribute/ipv6/ospf6/level-2:
+    attributes:
+      metric: {}
+      route-map: {}
+  redistribute/ipv6/ripng/level-1:
+    attributes:
+      metric: {}
+      route-map: {}
+  redistribute/ipv6/ripng/level-2:
+    attributes:
+      metric: {}
+      route-map: {}
+  redistribute/ipv6/static/level-1:
+    attributes:
+      metric: {}
+      route-map: {}
+  redistribute/ipv6/static/level-2:
+    attributes:
+      metric: {}
+      route-map: {}
+  segment-routing/global-block/high-label-value: {}
+  segment-routing/global-block/low-label-value: {}
+  segment-routing/local-block/high-label-value: {}
+  segment-routing/local-block/low-label-value: {}
+  segment-routing/maximum-label-depth: {}
+  segment-routing/prefix:
+    attributes:
+      absolute/explicit-null: {}
+      absolute/no-php-flag: {}
+      absolute/value: {}
+      index/explicit-null: {}
+      index/no-php-flag: {}
+      index/value: {}
+  segment-routing/srv6/interface: { help: "Interface for Segment-Routing over IPv6 (SRv6)" }
+  segment-routing/srv6/locator: { help: "Specify SRv6 locator" }
+  segment-routing/srv6/node-msd/max-end-d: { help: "Maximum Segment Identifier for End-of-Data", kind: int }
+  segment-routing/srv6/node-msd/max-end-pop: { help: "Maximum number of SIDs in Segment-Routing Header (SRH) for segment pop", kind: int }
+  segment-routing/srv6/node-msd/max-h-encaps: { help: "Maximum Headend Encapsulation in MSD", kind: int }
+  segment-routing/srv6/node-msd/max-segs-left: { help: "Maximum Segments left in MSD", kind: int }
+  set-attached-bit: {}
+  set-overload-bit: {}
+  spf-delay-ietf/holddown: {}
+  spf-delay-ietf/init-delay: {}
+  spf-delay-ietf/long-delay: {}
+  spf-delay-ietf/short-delay: {}
+  spf-delay-ietf/time-to-learn: {}
+  spf-interval: {}
+  topology: {}
+  traffic-engineering/address: {}
+  traffic-engineering/enable: {}
+  traffic-engineering/export: { help: "Export Traffic Engineering Database, see options under protocols traffic-engineering" }

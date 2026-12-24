@@ -1,0 +1,87 @@
+resource: vyos_policy_route
+path: [policy, route, "{name}"]
+attributes:
+  default-log: {}
+  description: {}
+  interface: { name: interfaces }
+  rule:
+    name: rules
+    attributes:
+      action: {}
+      connection-mark: {}
+      description: {}
+      destination/address: {}
+      destination/geoip/country-code: { name: destination_geoip_country_codes, help: "GeoIP country code" }
+      destination/geoip/inverse-match: { help: "Inverse match of country-codes" }
+      destination/group/address-group: {}
+      destination/group/domain-group: {}
+      destination/group/mac-group: {}
+      destination/group/network-group: {}
+      destination/group/port-group: {}
+      destination/port: {}
+      disable: {}
+      dscp: {}
+      dscp-exclude: {}
+      fragment/match-frag: {}
+      fragment/match-non-frag: {}
+      icmp/code: {}
+      icmp/type: {}
+      icmp/type-name: {}
+      ipsec/match-ipsec-in: { help: "Inbound traffic that was IPsec encapsulated" }
+      ipsec/match-ipsec-out: { help: "Outbound traffic to be IPsec encapsulated" }
+      ipsec/match-none-in: { help: "Inbound traffic that was not IPsec encapsulated" }
+      ipsec/match-none-out: { help: "Outbound traffic that will not be IPsec encapsulated" }
+      limit/burst: {}
+      limit/rate: {}
+      log: {}
+      mark: {}
+      packet-length: {}
+      packet-length-exclude: {}
+      packet-type: {}
+      protocol: {}
+      recent/count: {}
+      recent/time: {}
+      set/connection-mark: {}
+      set/dscp: {}
+      set/mark: {}
+      set/table: {}
+      set/tcp-mss: {}
+      set/vrf: { help: "VRF to forward packet with" }
+      source/address: {}
+      source/geoip/country-code: { name: source_geoip_country_codes, help: "GeoIP country code" }
+      source/geoip/inverse-match: { help: "Inverse match of country-codes" }
+      source/group/address-group: {}
+      source/group/domain-group: {}
+      source/group/mac-group: {}
+      source/group/network-group: {}
+      source/group/port-group: {}
+      source/mac-address: {}
+      source/port: {}
+      state: { name: states }
+      tcp/flags/ack: {}
+      tcp/flags/cwr: {}
+      tcp/flags/ecn: {}
+      tcp/flags/fin: {}
+      tcp/flags/not/ack: {}
+      tcp/flags/not/cwr: {}
+      tcp/flags/not/ecn: {}
+      tcp/flags/not/fin: {}
+      tcp/flags/not/psh: {}
+      tcp/flags/not/rst: {}
+      tcp/flags/not/syn: {}
+      tcp/flags/not/urg: {}
+      tcp/flags/psh: {}
+      tcp/flags/rst: {}
+      tcp/flags/syn: {}
+      tcp/flags/urg: {}
+      tcp/mss: {}
+      time/monthdays: {}
+      time/startdate: {}
+      time/starttime: {}
+      time/stopdate: {}
+      time/stoptime: {}
+      time/utc: {}
+      time/weekdays: {}
+      ttl/eq: {}
+      ttl/gt: {}
+      ttl/lt: {}

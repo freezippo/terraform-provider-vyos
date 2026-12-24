@@ -1,0 +1,4 @@
+resource: vyos_firewall_dynamic_address_group
+path: [firewall, group, dynamic-group, address-group, "{name}"]
+attributes:
+  description: {}

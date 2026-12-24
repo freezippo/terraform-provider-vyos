@@ -1,0 +1,6 @@
+resource: vyos_qos_policy_fair_queue
+path: [qos, policy, fair-queue, "{name}"]
+attributes:
+  description: {}
+  hash-interval: { any_value: true, kind: int }
+  queue-limit: {}

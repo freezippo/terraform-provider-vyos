@@ -1,0 +1,93 @@
+resource: vyos_firewall_ipv4_output_raw
+path: [firewall, ipv4, output, raw]
+attributes:
+  default-action: {}
+  default-log: {}
+  description: {}
+  rule:
+    name: rules
+    attributes:
+      action: { required: true }
+      add-address-to-group/destination-address/address-group: {}
+      add-address-to-group/destination-address/timeout: {}
+      add-address-to-group/source-address/address-group: {}
+      add-address-to-group/source-address/timeout: {}
+      description: {}
+      destination/address: {}
+      destination/address-mask: {}
+      destination/fqdn: {}
+      destination/geoip/country-code: { name: destination_geoip_country_codes }
+      destination/geoip/inverse-match: {}
+      destination/group/address-group: {}
+      destination/group/domain-group: {}
+      destination/group/mac-group: {}
+      destination/group/network-group: {}
+      destination/group/port-group: {}
+      destination/mac-address: {}
+      destination/port: {}
+      disable: {}
+      dscp: {}
+      dscp-exclude: {}
+      fragment/match-frag: {}
+      fragment/match-non-frag: {}
+      icmp/code: {}
+      icmp/type: {}
+      icmp/type-name: {}
+      ipsec/match-ipsec-out: { help: "Outbound traffic to be IPsec encapsulated" }
+      ipsec/match-none-out: { help: "Outbound traffic that will not be IPsec encapsulated" }
+      limit/burst: {}
+      limit/rate: {}
+      log: {}
+      log-options/group: {}
+      log-options/level: {}
+      log-options/queue-threshold: {}
+      log-options/snapshot-length: {}
+      outbound-interface/group: {}
+      outbound-interface/name: {}
+      protocol: {}
+      queue: {}
+      queue-options: {}
+      recent/count: {}
+      recent/time: {}
+      set/connection-mark: { help: "Set connection mark", kind: int }
+      set/dscp: { help: "Set DSCP (Packet Differentiated Services Codepoint) bits", kind: int }
+      set/mark: { help: "Set packet mark", kind: int }
+      set/tcp-mss: { help: "Set TCP Maximum Segment Size", kind: int }
+      set/ttl: { help: "Set TTL (time to live)", kind: int }
+      source/address: {}
+      source/address-mask: {}
+      source/fqdn: {}
+      source/geoip/country-code: { name: source_geoip_country_codes }
+      source/geoip/inverse-match: {}
+      source/group/address-group: {}
+      source/group/domain-group: {}
+      source/group/mac-group: {}
+      source/group/network-group: {}
+      source/group/port-group: {}
+      source/mac-address: {}
+      source/port: {}
+      tcp/flags/ack: {}
+      tcp/flags/cwr: {}
+      tcp/flags/ecn: {}
+      tcp/flags/fin: {}
+      tcp/flags/not/ack: {}
+      tcp/flags/not/cwr: {}
+      tcp/flags/not/ecn: {}
+      tcp/flags/not/fin: {}
+      tcp/flags/not/psh: {}
+      tcp/flags/not/rst: {}
+      tcp/flags/not/syn: {}
+      tcp/flags/not/urg: {}
+      tcp/flags/psh: {}
+      tcp/flags/rst: {}
+      tcp/flags/syn: {}
+      tcp/flags/urg: {}
+      tcp/mss: {}
+      time/startdate: {}
+      time/starttime: {}
+      time/stopdate: {}
+      time/stoptime: {}
+      time/weekdays: {}
+      ttl/eq: {}
+      ttl/gt: {}
+      ttl/lt: {}

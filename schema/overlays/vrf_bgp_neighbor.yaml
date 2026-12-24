@@ -1,0 +1,105 @@
+resource: vyos_vrf_bgp_neighbor
+# The attributes are the same as in bgp_neighbor.yaml.
+path: [vrf, name, "{vrf}", protocols, bgp, neighbor, "{address}"]
+attributes:
+  bfd: { attributes: { check-control-plane-failure: {}, profile: {} } }
+  local-as: { attributes: { no-prepend: { attributes: { replace-as: {} } } } }
+  local-role: { attributes: { strict: {} } }
+  advertisement-interval: {}
+  capability/dynamic: {}
+  capability/extended-nexthop: {}
+  capability/software-version: {}
+  description: {}
+  disable-capability-negotiation: {}
+  disable-connected-check: {}
+  ebgp-multihop: {}
+  enforce-first-as: {}
+  graceful-restart: {}
+  interface/peer-group: {}
+  interface/remote-as: { any_value: true }
+  interface/source-interface: {}
+  interface/v6only/peer-group: {}
+  interface/v6only/remote-as: { any_value: true }
+  override-capability: {}
+  passive: {}
+  password: { sensitive: true }
+  path-attribute/discard: {}
+  path-attribute/treat-as-withdraw: {}
+  peer-group: {}
+  port: {}
+  remote-as: { any_value: true }
+  shutdown: {}
+  solo: {}
+  strict-capability-match: {}
+  timers/connect: {}
+  timers/holdtime: {}
+  timers/keepalive: {}
+  ttl-security/hops: {}
+  update-source: {}
+  address-family/ipv4-unicast:
+    name: ipv4_unicast
+    attributes:
+      allowas-in: { attributes: { number: {} } }
+      attribute-unchanged: { attributes: { as-path: {}, med: {}, next-hop: {} } }
+      default-originate: { attributes: { route-map: {} } }
+      nexthop-self: { attributes: { force: {} } }
+      remove-private-as: { attributes: { all: {} } }
+      addpath-tx-all: {}
+      addpath-tx-per-as: {}
+      as-override: {}
+      capability/orf/prefix-list/receive: {}
+      capability/orf/prefix-list/send: {}
+      conditionally-advertise/advertise-map: {}
+      conditionally-advertise/exist-map: {}
+      conditionally-advertise/non-exist-map: {}
+      disable-send-community/extended: {}
+      disable-send-community/standard: {}
+      distribute-list/export: {}
+      distribute-list/import: {}
+      filter-list/export: {}
+      filter-list/import: {}
+      maximum-prefix: {}
+      maximum-prefix-out: {}
+      prefix-list/export: {}
+      prefix-list/import: {}
+      route-map/export: {}
+      route-map/import: {}
+      route-reflector-client: {}
+      route-server-client: {}
+      soft-reconfiguration/inbound: {}
+      unsuppress-map: {}
+      weight: {}
+  address-family/ipv6-unicast:
+    name: ipv6_unicast
+    attributes:
+      allowas-in: { attributes: { number: {} } }
+      attribute-unchanged: { attributes: { as-path: {}, med: {}, next-hop: {} } }
+      default-originate: { attributes: { route-map: {} } }
+      nexthop-self: { attributes: { force: {} } }
+      remove-private-as: { attributes: { all: {} } }
+      addpath-tx-all: {}
+      addpath-tx-per-as: {}
+      as-override: {}
+      capability/orf/prefix-list/receive: {}
+      capability/orf/prefix-list/send: {}
+      conditionally-advertise/advertise-map: {}
+      conditionally-advertise/exist-map: {}
+      conditionally-advertise/non-exist-map: {}
+      disable-send-community/extended: {}
+      disable-send-community/standard: {}
+      distribute-list/export: {}
+      distribute-list/import: {}
+      filter-list/export: {}
+      filter-list/import: {}
+      maximum-prefix: {}
+      maximum-prefix-out: {}
+      nexthop-local/unchanged: {}
+      prefix-list/export: {}
+      prefix-list/import: {}
+      route-map/export: {}
+      route-map/import: {}
+      route-reflector-client: {}
+      route-server-client: {}
+      soft-reconfiguration/inbound: {}
+      unsuppress-map: {}
+      weight: {}

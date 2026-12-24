@@ -1,0 +1,7 @@
+resource: vyos_qos_policy_rate_control
+path: [qos, policy, rate-control, "{name}"]
+attributes:
+  bandwidth: {}
+  burst: {}
+  description: {}
+  latency: {}

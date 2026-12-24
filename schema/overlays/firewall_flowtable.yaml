@@ -1,0 +1,6 @@
+resource: vyos_firewall_flowtable
+path: [firewall, flowtable, "{name}"]
+attributes:
+  description: {}
+  interface: { name: interfaces, required: true }
+  offload: {}

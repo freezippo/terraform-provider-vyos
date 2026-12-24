@@ -1,0 +1,47 @@
+resource: vyos_mpls
+path: [protocols, mpls]
+attributes:
+  interface: { name: interfaces }
+  ldp/allocation/ipv4/access-list: {}
+  ldp/allocation/ipv6/access-list6: {}
+  ldp/discovery/hello-ipv4-holdtime: {}
+  ldp/discovery/hello-ipv4-interval: {}
+  ldp/discovery/hello-ipv6-holdtime: {}
+  ldp/discovery/hello-ipv6-interval: {}
+  ldp/discovery/session-ipv4-holdtime: {}
+  ldp/discovery/session-ipv6-holdtime: {}
+  ldp/discovery/transport-ipv4-address: {}
+  ldp/discovery/transport-ipv6-address: {}
+  ldp/export/ipv4/explicit-null: {}
+  ldp/export/ipv4/export-filter/filter-access-list: {}
+  ldp/export/ipv4/export-filter/neighbor-access-list: {}
+  ldp/export/ipv6/explicit-null: {}
+  ldp/export/ipv6/export-filter/filter-access-list6: {}
+  ldp/export/ipv6/export-filter/neighbor-access-list6: {}
+  ldp/import/ipv4/import-filter/filter-access-list: {}
+  ldp/import/ipv4/import-filter/neighbor-access-list: {}
+  ldp/import/ipv6/import-filter/filter-access-list6: {}
+  ldp/import/ipv6/import-filter/neighbor-access-list6: {}
+  ldp/interface:
+    name: ldp_interfaces
+    attributes:
+      disable-establish-hello: { help: "Disable response to hello packet with an additional hello LDP packet" }
+  ldp/neighbor:
+    attributes:
+      password: { sensitive: true }
+      session-holdtime: {}
+      ttl-security: {}
+  ldp/parameters/cisco-interop-tlv: {}
+  ldp/parameters/ordered-control: {}
+  ldp/parameters/transport-prefer-ipv4: {}
+  ldp/router-id: {}
+  ldp/targeted-neighbor/ipv4/address: { name: ldp_targeted_neighbor_ipv4_addresses }
+  ldp/targeted-neighbor/ipv4/enable: {}
+  ldp/targeted-neighbor/ipv4/hello-holdtime: {}
+  ldp/targeted-neighbor/ipv4/hello-interval: {}
+  ldp/targeted-neighbor/ipv6/address: { name: ldp_targeted_neighbor_ipv6_addresses }
+  ldp/targeted-neighbor/ipv6/enable: {}
+  ldp/targeted-neighbor/ipv6/hello-holdtime: {}
+  ldp/targeted-neighbor/ipv6/hello-interval: {}
+  parameters/maximum-ttl: {}
+  parameters/no-propagate-ttl: {}

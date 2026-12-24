@@ -1,0 +1,99 @@
+resource: vyos_haproxy
+path: [load-balancing, haproxy]
+attributes:
+  backend:
+    name: backends
+    required: true
+    attributes:
+      balance: { help: "Load-balancing algorithm" }
+      description: { help: "Description" }
+      health-check: { help: "Non HTTP health check options" }
+      http-check:
+        attributes:
+          expect/status: { help: "Expected response status code for the health check to pass", kind: int }
+          expect/string: { help: "Expected to be in response body for the health check to pass" }
+          method: { help: "HTTP method used for health check" }
+          uri: { help: "URI used for HTTP health check (Example: '/' or '/health')" }
+      http-response-headers:
+        attributes:
+          value: { help: "HTTP header value" }
+      logging/facility:
+        name: logging_facilities
+        attributes:
+          level: { help: "Logging level" }
+      mode: { help: "Proxy mode" }
+      rule:
+        name: rules
+        attributes:
+          domain-name: { name: domain_names, help: "Domain name to match" }
+          set/redirect-location: { help: "Set URL location" }
+          set/server: { help: "Server name" }
+          ssl: { help: "SSL match options" }
+          url-path/begin: { help: "Begin URL match" }
+          url-path/end: { help: "End URL match" }
+          url-path/exact: { help: "Exactly URL match" }
+          wildcard-domain: { help: "Match subdomains of specified domain(s)" }
+      server:
+        name: servers
+        attributes:
+          address: { help: "Backend server address" }
+          backup: { help: "Use backup server if other servers are not available" }
+          check:
+            attributes:
+              port: { help: "Port number used by connection", kind: int }
+          port: { help: "Port number used by connection", kind: int }
+          send-proxy: { help: "Send a Proxy Protocol version 1 header (text format)" }
+          send-proxy-v2: { help: "Send a Proxy Protocol version 2 header (binary format)" }
+      ssl/ca-certificate: { help: "Certificate Authority in PKI configuration" }
+      ssl/no-verify: { help: "Do not attempt to verify SSL certificates for backend servers" }
+      timeout/check: { help: "Timeout in seconds for established connections", kind: int }
+      timeout/connect: { help: "Set the maximum time to wait for a connection attempt to a server to succeed", kind: int }
+      timeout/server: { help: "Set the maximum inactivity time on the server side", kind: int }
+  global-parameters/logging/facility:
+    name: global_parameters_logging_facilities
+    attributes:
+      level: { help: "Logging level" }
+  global-parameters/max-connections: { help: "Maximum allowed connections", kind: int }
+  global-parameters/ssl-bind-ciphers: { kind: list, help: "Cipher algorithms (\"cipher suite\") used during SSL/TLS handshake for all frontend servers" }
+  global-parameters/tls-version-min: { help: "Specify the minimum required TLS version" }
+  service:
+    name: services
+    required: true
+    attributes:
+      backend: { name: backends, help: "Backend member" }
+      description: { help: "Description" }
+      http-compression/algorithm: { help: "Compression algorithm" }
+      http-compression/mime-type: { name: http_compression_mime_types, help: "MIME types to compress" }
+      http-response-headers:
+        attributes:
+          value: { help: "HTTP header value" }
+      listen-address:
+        name: listen_addresses
+        attributes:
+          accept-proxy: { help: "Accept PROXY protocol" }
+      logging/facility:
+        name: logging_facilities
+        attributes:
+          level: { help: "Logging level" }
+      mode: { help: "Proxy mode" }
+      port: { help: "Port number used by connection", kind: int }
+      redirect-http-to-https: { help: "Redirect HTTP to HTTPS" }
+      rule:
+        name: rules
+        attributes:
+          domain-name: { name: domain_names, help: "Domain name to match" }
+          set/backend: { help: "Backend name" }
+          set/redirect-location: { help: "Set path location" }
+          ssl: { help: "SSL match options" }
+          url-path/begin: { help: "Begin URL match" }
+          url-path/end: { help: "End URL match" }
+          url-path/exact: { help: "Exactly URL match" }
+          wildcard-domain: { help: "Match subdomains of specified domain(s)" }
+      ssl/certificate: { name: ssl_certificates, help: "Certificate in PKI configuration" }
+      tcp-request/inspect-delay: { help: "Set the maximum allowed time to wait for data during content inspection", kind: int }
+      timeout/client: { help: "Maximum inactivity time on the client side", kind: int }
+  timeout/check: { help: "Timeout in seconds for established connections", kind: int }
+  timeout/client: { help: "Maximum inactivity time on the client side", kind: int }
+  timeout/connect: { help: "Set the maximum time to wait for a connection attempt to a server to succeed", kind: int }
+  timeout/server: { help: "Set the maximum inactivity time on the server side", kind: int }
+  vrf: { help: "VRF instance name" }

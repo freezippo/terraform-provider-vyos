@@ -1,0 +1,15 @@
+resource: vyos_qos_policy_cake
+path: [qos, policy, cake, "{name}"]
+attributes:
+  bandwidth: {}
+  description: {}
+  flow-isolation/blind: {}
+  flow-isolation/dst-host: {}
+  flow-isolation/dual-dst-host: {}
+  flow-isolation/dual-src-host: {}
+  flow-isolation/flow: {}
+  flow-isolation/host: {}
+  flow-isolation/nat: {}
+  flow-isolation/src-host: {}
+  flow-isolation/triple-isolate: {}
+  rtt: { any_value: true, kind: int }

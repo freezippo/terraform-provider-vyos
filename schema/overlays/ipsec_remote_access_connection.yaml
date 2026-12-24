@@ -1,0 +1,33 @@
+resource: vyos_ipsec_remote_access_connection
+path: [vpn, ipsec, remote-access, connection, "{name}"]
+attributes:
+  authentication/always-send-cert: { help: "Always send local certificate for this connection" }
+  authentication/client-mode: {}
+  authentication/eap-id: {}
+  authentication/local-id: {}
+  authentication/local-users/username:
+    name: authentication_local_users
+    attributes:
+      disable: {}
+      password: { sensitive: true }
+  authentication/ppk/id: { help: "Post-quantum preshared key for this connection" }
+  authentication/ppk/required: { help: "Require a valid PPK for connection to establish" }
+  authentication/pre-shared-secret: { sensitive: true }
+  authentication/server-mode: {}
+  authentication/x509/ca-certificate: { name: authentication_x509_ca_certificates }
+  authentication/x509/certificate: {}
+  authentication/x509/passphrase: { sensitive: true }
+  bind: { help: "VTI tunnel interface associated with this configuration" }
+  childless: { help: "Enable support for childless IKE SA initiation" }
+  description: {}
+  dhcp-interface: {}
+  disable: {}
+  esp-group: { required: true }
+  ike-group: { required: true }
+  local/port: {}
+  local/prefix: { name: local_prefixes }
+  local-address: {}
+  pool: { name: pools }
+  replay-window: {}
+  timeout: {}
+  unique: {}

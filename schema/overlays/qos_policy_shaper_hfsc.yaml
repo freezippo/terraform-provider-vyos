@@ -1,0 +1,56 @@
+resource: vyos_qos_policy_shaper_hfsc
+path: [qos, policy, shaper-hfsc, "{name}"]
+attributes:
+  bandwidth: {}
+  class:
+    name: classes
+    attributes:
+      description: {}
+      linkshare/d: {}
+      linkshare/m1: {}
+      linkshare/m2: {}
+      match:
+        name: matches
+        attributes:
+          description: {}
+          ether/destination: {}
+          ether/protocol: { any_value: true }
+          ether/source: {}
+          interface: {}
+          ip/destination/address: {}
+          ip/destination/port: {}
+          ip/dscp: {}
+          ip/max-length: {}
+          ip/protocol: {}
+          ip/source/address: {}
+          ip/source/port: {}
+          ip/tcp/ack: {}
+          ip/tcp/syn: {}
+          ipv6/destination/address: {}
+          ipv6/destination/port: {}
+          ipv6/dscp: {}
+          ipv6/max-length: {}
+          ipv6/protocol: {}
+          ipv6/source/address: {}
+          ipv6/source/port: {}
+          ipv6/tcp/ack: {}
+          ipv6/tcp/syn: {}
+          mark: {}
+          vif: {}
+      match-group: { name: match_groups }
+      realtime/d: {}
+      realtime/m1: {}
+      realtime/m2: {}
+      upperlimit/d: {}
+      upperlimit/m1: {}
+      upperlimit/m2: {}
+  default/linkshare/d: {}
+  default/linkshare/m1: {}
+  default/linkshare/m2: {}
+  default/realtime/d: {}
+  default/realtime/m1: {}
+  default/realtime/m2: {}
+  default/upperlimit/d: {}
+  default/upperlimit/m1: {}
+  default/upperlimit/m2: {}
+  description: {}

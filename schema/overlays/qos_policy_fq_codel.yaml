@@ -1,0 +1,9 @@
+resource: vyos_qos_policy_fq_codel
+path: [qos, policy, fq-codel, "{name}"]
+attributes:
+  codel-quantum: {}
+  description: {}
+  flows: {}
+  interval: {}
+  queue-limit: {}
+  target: {}

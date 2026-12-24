@@ -1,0 +1,29 @@
+resource: vyos_qos_traffic_match_group
+path: [qos, traffic-match-group, "{name}"]
+attributes:
+  description: {}
+  match:
+    name: matches
+    attributes:
+      description: {}
+      ip/destination/address: {}
+      ip/destination/port: {}
+      ip/dscp: {}
+      ip/max-length: {}
+      ip/protocol: {}
+      ip/source/address: {}
+      ip/source/port: {}
+      ip/tcp/ack: {}
+      ip/tcp/syn: {}
+      ipv6/destination/address: {}
+      ipv6/destination/port: {}
+      ipv6/dscp: {}
+      ipv6/max-length: {}
+      ipv6/protocol: {}
+      ipv6/source/address: {}
+      ipv6/source/port: {}
+      ipv6/tcp/ack: {}
+      ipv6/tcp/syn: {}
+      mark: {}
+      vif: {}
+  match-group: { name: match_groups }

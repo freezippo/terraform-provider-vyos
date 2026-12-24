@@ -1,0 +1,98 @@
+resource: vyos_interface_openvpn
+path: [interfaces, openvpn, "{name}"]
+attributes:
+  authentication/password: { sensitive: true, any_value: true }
+  authentication/username: {}
+  description: {}
+  device-type: {}
+  disable: {}
+  encryption/cipher: {}
+  encryption/data-ciphers: { name: encryption_data_ciphers, kind: list, any_value: true }
+  encryption/data-ciphers-fallback: { help: "Fallback cipher to use for site-to-site tunnels" }
+  hash: {}
+  ip/adjust-mss: {}
+  ip/arp-cache-timeout: {}
+  ip/disable-arp-filter: {}
+  ip/disable-forwarding: {}
+  ip/enable-arp-accept: {}
+  ip/enable-arp-announce: {}
+  ip/enable-arp-ignore: {}
+  ip/enable-directed-broadcast: {}
+  ip/enable-proxy-arp: {}
+  ip/proxy-arp-pvlan: {}
+  ip/source-validation: {}
+  ipv6/accept-dad: {}
+  ipv6/address/autoconf: {}
+  ipv6/address/eui64: {}
+  ipv6/address/interface-identifier: { help: "SLAAC interface identifier" }
+  ipv6/address/no-default-link-local: {}
+  ipv6/adjust-mss: {}
+  ipv6/base-reachable-time: {}
+  ipv6/disable-forwarding: {}
+  ipv6/dup-addr-detect-transmits: {}
+  ipv6/source-validation: {}
+  keep-alive/failure-count: {}
+  keep-alive/interval: {}
+  local-address:
+    name: local_addresses
+    attributes:
+      subnet-mask: {}
+  local-host: {}
+  local-port: {}
+  mode: { required: true }
+  offload/dco: {}
+  openvpn-option: { kind: list }
+  persistent-tunnel: {}
+  protocol: {}
+  remote-address: { name: remote_addresses }
+  remote-host: { name: remote_hosts }
+  remote-port: {}
+  replace-default-route:
+    attributes:
+      local: {}
+  server/bridge/disable: {}
+  server/bridge/gateway: {}
+  server/bridge/start: {}
+  server/bridge/stop: {}
+  server/bridge/subnet-mask: {}
+  server/client:
+    name: server_clients
+    attributes:
+      disable: {}
+      ip: {}
+      push-route: { name: push_routes }
+      subnet: { name: subnets }
+  server/client-ip-pool/disable: {}
+  server/client-ip-pool/start: {}
+  server/client-ip-pool/stop: {}
+  server/client-ip-pool/subnet-mask: {}
+  server/client-ipv6-pool/base: {}
+  server/client-ipv6-pool/disable: {}
+  server/domain-name: {}
+  server/max-connections: {}
+  server/mfa/totp:
+    attributes:
+      challenge: {}
+      digits: {}
+      drift: {}
+      slop: {}
+      step: {}
+  server/name-server: { name: server_name_servers, kind: list }
+  server/push-route:
+    name: server_push_routes
+    attributes:
+      metric: {}
+  server/reject-unconfigured-clients: {}
+  server/subnet: { name: server_subnets }
+  server/topology: {}
+  shared-secret-key: { sensitive: false }
+  tls/auth-key: { sensitive: false }
+  tls/ca-certificate: { name: tls_ca_certificates }
+  tls/certificate: {}
+  tls/crypt-key: { sensitive: false }
+  tls/dh-params: {}
+  tls/peer-fingerprint: { name: tls_peer_fingerprints }
+  tls/role: {}
+  tls/tls-version-min: {}
+  use-lzo-compression: {}
+  vrf: {}

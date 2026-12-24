@@ -1,0 +1,16 @@
+resource: vyos_policy_local_route
+path: [policy, local-route]
+attributes:
+  rule:
+    name: rules
+    required: true
+    attributes:
+      destination/address: { name: destination_addresses }
+      destination/port: {}
+      fwmark: {}
+      inbound-interface: {}
+      protocol: {}
+      set/table: {}
+      set/vrf: { help: "VRF to forward packet with" }
+      source/address: { name: source_addresses }
+      source/port: {}

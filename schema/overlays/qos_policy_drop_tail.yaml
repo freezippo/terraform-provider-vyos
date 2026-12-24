@@ -1,0 +1,5 @@
+resource: vyos_qos_policy_drop_tail
+path: [qos, policy, drop-tail, "{name}"]
+attributes:
+  description: {}
+  queue-limit: {}

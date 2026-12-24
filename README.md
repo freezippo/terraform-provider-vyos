@@ -158,6 +158,60 @@ Each document contains the attributes and the import ID.
 - [`vyos_pki_key_pair`](docs/resources/vyos_pki_key_pair.md)
 - [`vyos_pki_dh`](docs/resources/vyos_pki_dh.md)
 - [`vyos_pki_openssh`](docs/resources/vyos_pki_openssh.md)
+- [`vyos_dhcp_relay`](docs/resources/vyos_dhcp_relay.md)
+- [`vyos_dhcpv6_relay`](docs/resources/vyos_dhcpv6_relay.md)
+- [`vyos_firewall_bridge_forward`](docs/resources/vyos_firewall_bridge_forward.md)
+- [`vyos_firewall_bridge_input`](docs/resources/vyos_firewall_bridge_input.md)
+- [`vyos_firewall_bridge_output`](docs/resources/vyos_firewall_bridge_output.md)
+- [`vyos_firewall_bridge_prerouting`](docs/resources/vyos_firewall_bridge_prerouting.md)
+- [`vyos_firewall_bridge_ruleset`](docs/resources/vyos_firewall_bridge_ruleset.md)
+- [`vyos_firewall_dynamic_address_group`](docs/resources/vyos_firewall_dynamic_address_group.md)
+- [`vyos_firewall_flowtable`](docs/resources/vyos_firewall_flowtable.md)
+- [`vyos_firewall_ipv4_output_raw`](docs/resources/vyos_firewall_ipv4_output_raw.md)
+- [`vyos_firewall_ipv4_prerouting_raw`](docs/resources/vyos_firewall_ipv4_prerouting_raw.md)
+- [`vyos_firewall_ipv6_dynamic_address_group`](docs/resources/vyos_firewall_ipv6_dynamic_address_group.md)
+- [`vyos_firewall_ipv6_output_raw`](docs/resources/vyos_firewall_ipv6_output_raw.md)
+- [`vyos_firewall_ipv6_prerouting_raw`](docs/resources/vyos_firewall_ipv6_prerouting_raw.md)
+- [`vyos_firewall_remote_group`](docs/resources/vyos_firewall_remote_group.md)
+- [`vyos_haproxy`](docs/resources/vyos_haproxy.md)
+- [`vyos_interface_openvpn`](docs/resources/vyos_interface_openvpn.md)
+- [`vyos_interface_pppoe`](docs/resources/vyos_interface_pppoe.md)
+- [`vyos_interface_vxlan`](docs/resources/vyos_interface_vxlan.md)
+- [`vyos_ipsec_remote_access`](docs/resources/vyos_ipsec_remote_access.md)
+- [`vyos_ipsec_remote_access_connection`](docs/resources/vyos_ipsec_remote_access_connection.md)
+- [`vyos_ipsec_remote_access_pool`](docs/resources/vyos_ipsec_remote_access_pool.md)
+- [`vyos_isis`](docs/resources/vyos_isis.md)
+- [`vyos_l2tp`](docs/resources/vyos_l2tp.md)
+- [`vyos_mpls`](docs/resources/vyos_mpls.md)
+- [`vyos_openconnect`](docs/resources/vyos_openconnect.md)
+- [`vyos_pki_openvpn_shared_secret`](docs/resources/vyos_pki_openvpn_shared_secret.md)
+- [`vyos_policy_local_route`](docs/resources/vyos_policy_local_route.md)
+- [`vyos_policy_local_route6`](docs/resources/vyos_policy_local_route6.md)
+- [`vyos_policy_route`](docs/resources/vyos_policy_route.md)
+- [`vyos_policy_route6`](docs/resources/vyos_policy_route6.md)
+- [`vyos_qos_interface`](docs/resources/vyos_qos_interface.md)
+- [`vyos_qos_policy_cake`](docs/resources/vyos_qos_policy_cake.md)
+- [`vyos_qos_policy_drop_tail`](docs/resources/vyos_qos_policy_drop_tail.md)
+- [`vyos_qos_policy_fair_queue`](docs/resources/vyos_qos_policy_fair_queue.md)
+- [`vyos_qos_policy_fq_codel`](docs/resources/vyos_qos_policy_fq_codel.md)
+- [`vyos_qos_policy_limiter`](docs/resources/vyos_qos_policy_limiter.md)
+- [`vyos_qos_policy_network_emulator`](docs/resources/vyos_qos_policy_network_emulator.md)
+- [`vyos_qos_policy_priority_queue`](docs/resources/vyos_qos_policy_priority_queue.md)
+- [`vyos_qos_policy_random_detect`](docs/resources/vyos_qos_policy_random_detect.md)
+- [`vyos_qos_policy_rate_control`](docs/resources/vyos_qos_policy_rate_control.md)
+- [`vyos_qos_policy_round_robin`](docs/resources/vyos_qos_policy_round_robin.md)
+- [`vyos_qos_policy_shaper`](docs/resources/vyos_qos_policy_shaper.md)
+- [`vyos_qos_policy_shaper_hfsc`](docs/resources/vyos_qos_policy_shaper_hfsc.md)
+- [`vyos_qos_traffic_match_group`](docs/resources/vyos_qos_traffic_match_group.md)
+- [`vyos_rpki`](docs/resources/vyos_rpki.md)
+- [`vyos_snmp`](docs/resources/vyos_snmp.md)
+- [`vyos_sstp`](docs/resources/vyos_sstp.md)
+- [`vyos_vrf_bgp`](docs/resources/vyos_vrf_bgp.md)
+- [`vyos_vrf_bgp_neighbor`](docs/resources/vyos_vrf_bgp_neighbor.md)
+- [`vyos_vrf_isis`](docs/resources/vyos_vrf_isis.md)
+- [`vyos_vrf_ospf`](docs/resources/vyos_vrf_ospf.md)
+- [`vyos_vrf_ospfv3`](docs/resources/vyos_vrf_ospfv3.md)
+- [`vyos_wan_load_balancing`](docs/resources/vyos_wan_load_balancing.md)
 - [`vyos_config`](docs/development.md#use-vyos_config): all other paths
 
 ## Rules
@@ -177,11 +231,15 @@ Each document contains the attributes and the import ID.
 - One firewall resource contains all rules of a chain or a ruleset. VyOS gets the rules and `default_action` in one commit. If a person adds a rule on the router, the next plan removes it.
 - `vyos_ipsec` contains only the general IPsec options. The groups, keys and peers are different resources. For a peer with `vti_bind`, set `options_disable_route_autoinstall = true` in `vyos_ipsec`.
 - To make a WireGuard key, use `wg genkey`. The provider does not make keys.
-- VyOS cannot change `table` of a VRF. Remove the VRF and make it again. For BGP, OSPF and other protocols in a VRF, use `vyos_config`.
+- VyOS cannot change `table` of a VRF. Remove the VRF and make it again. For the protocols in a VRF, use the `vyos_vrf_*` resources. For a protocol that has no resource, use `vyos_config`.
 - For OSPF, use `networks` in an area or `area` in an interface. VyOS rejects a configuration that contains the two.
 - A PKI value is the text between the `BEGIN` and `END` lines of a PEM file, without line breaks. For a file with one certificate, use `replace(file("ca.pem"), "/-----[^-]+-----|\\s/", "")`. The file must not contain text outside of the `BEGIN` and `END` lines.
 - A private key for `vyos_pki_certificate`, `vyos_pki_ca` or `vyos_pki_key_pair` must have the PKCS#8 format (`BEGIN PRIVATE KEY`). VyOS rejects `BEGIN RSA PRIVATE KEY`. To change the format, use `openssl pkcs8 -topk8 -nocrypt`. For a key from the `tls` provider, use `private_key_pem_pkcs8`.
 - `vyos_firewall_zones` contains all zones, because two zones can refer to each other. Write the name of the other zone as text. The import ID is `firewall`.
+- `vyos_haproxy` contains all backends and services, and `vyos_wan_load_balancing` contains all health checks and rules, because VyOS examines them together. Write the names of the backends as text.
+- `vyos_snmp` accepts only encrypted SNMPv3 passwords, because VyOS changes a plain password during the commit. **Caution:** The names in `communities` are secrets, but they are map keys. OpenTofu shows them in the plan. For a secret access, use SNMPv3.
+- For VPN users, `authentication_local_users` contains the passwords. They are sensitive in the plan, but the state contains them.
+- `shared_secret_key`, `tls_auth_key` and `tls_crypt_key` of `vyos_interface_openvpn` are names of `vyos_pki_openvpn_shared_secret` resources, not keys.
 - Refer to a firewall group with `vyos_firewall_port_group.web.name`. VyOS rejects a rule if the group is absent, and rejects the removal of a group that is in use. To change the name of a group, a ruleset, a prefix list or a route map that is in use, set `lifecycle { create_before_destroy = true }` in it.
 - VyOS 1.5 accepts only InfluxDB tokens with 88 characters that end with `==`. The organization name must have 3 to 51 characters, start with a letter, and must not contain a space or the digit 0.
 - To remove a VRRP group that is a member of a sync group, set `lifecycle { create_before_destroy = true }` in the group. Apply this setting before the removal. Without it, OpenTofu removes the group first and VyOS rejects the commit. If this occurs, change `members` first, then remove the group in a second apply. The same is applicable if you remove a BFD profile, a policy list, a firewall group, a firewall ruleset or a VRF together with the reference to it.
@@ -203,6 +261,11 @@ Each document contains the attributes and the import ID.
   | An interface with `vrf` | `vyos_vrf` |
   | `vyos_firewall_ipv4_*`, `vyos_firewall_ipv6_*` | The groups, and the ruleset in `jump_target` |
   | `vyos_firewall_zones` | The interfaces and the rulesets |
+  | `vyos_vrf_bgp_neighbor` | `vyos_vrf_bgp` |
+  | `vyos_qos_interface` | The QoS policies |
+  | `vyos_policy_route`, `vyos_policy_route6` | The interfaces and the firewall groups |
+  | `vyos_interface_openvpn`, `vyos_openconnect`, `vyos_sstp` | The PKI resources |
+  | `vyos_ipsec_remote_access_connection` | The IKE group, the ESP group, the pool and the PKI resources |
   | `vyos_ospf`, `vyos_ospfv3` | The interfaces, access lists and route maps |
 
 **Warning:** `vyos_firewall_ipv4_input` with `default_action = "drop"` can stop the access to the router, also for this provider. In the same resource, write a rule that accepts TCP port 443 from your management network. Examine the plan before you apply it. The destroy operation removes all rules of the chain. VyOS then accepts the traffic, if no local zone or state policy drops it.
@@ -214,7 +277,7 @@ Each document contains the attributes and the import ID.
 - `default_action = "drop"` in `vyos_firewall_ipv6_input` or `vyos_firewall_ipv6_output`, if you use IPv6 for the management. Also accept ICMPv6, because neighbor discovery uses it.
 - A `state_policy_*_action` of `drop` or `reject` in `vyos_firewall_global_options`. VyOS applies it before the rules of each chain.
 
-**Warning:** OpenTofu ignores an unknown attribute name in a map entry or an object. In a firewall rule, a condition with an incorrect name has no effect, and the rule can match too much traffic. The provider gives a warning only if a firewall rule with the action `accept`, or an ignore rule in `vyos_system_conntrack`, has no condition. See [development.md](docs/development.md#attributes-in-maps-and-objects). Examine the plan.
+**Warning:** OpenTofu ignores an unknown attribute name in a map entry or an object. In a firewall rule, a condition with an incorrect name has no effect, and the rule can match too much traffic. The provider gives a warning only if a firewall rule with the action `accept` or `notrack`, or an ignore rule in `vyos_system_conntrack`, has no condition. See [development.md](docs/development.md#attributes-in-maps-and-objects). Examine the plan.
 
 **Warning:** The destroy operation of `vyos_ssh` stops SSH access to the router. The destroy operation of `vyos_system_login_user` removes the account. Before you do this, make sure that you have a different access. To prevent a mistake, set `lifecycle { prevent_destroy = true }`.
 

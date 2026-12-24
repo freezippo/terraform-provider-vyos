@@ -1,0 +1,5 @@
+resource: vyos_qos_interface
+path: [qos, interface, "{name}"]
+attributes:
+  egress: {}
+  ingress: {}

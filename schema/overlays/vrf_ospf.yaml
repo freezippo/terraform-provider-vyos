@@ -1,0 +1,171 @@
+resource: vyos_vrf_ospf
+# The attributes are the same as in ospf.yaml.
+path: [vrf, name, "{vrf}", protocols, ospf]
+attributes:
+  access-list:
+    name: access_lists
+    attributes:
+      export: {}
+  aggregation/timer: {}
+  area:
+    name: areas
+    attributes:
+      area-type/normal: {}
+      area-type/nssa:
+        attributes:
+          default-cost: {}
+          no-summary: {}
+          translate: {}
+      area-type/stub:
+        attributes:
+          default-cost: {}
+          no-summary: {}
+      authentication: {}
+      export-list: {}
+      import-list: {}
+      network: { name: networks }
+      range:
+        name: ranges
+        attributes:
+          cost: {}
+          not-advertise: {}
+          substitute: {}
+      shortcut: {}
+      virtual-link:
+        name: virtual_links
+        attributes:
+          authentication/md5/key-id:
+            name: authentication_md5_keys
+            attributes:
+              md5-key: { required: true, sensitive: true }
+          authentication/null: { help: Do not use authentication }
+          authentication/plaintext-password: { sensitive: true }
+          dead-interval: {}
+          hello-interval: {}
+          retransmit-interval: {}
+          retransmit-window: { help: Time window for the retransmission in milliseconds }
+          transmit-delay: {}
+  auto-cost/reference-bandwidth: {}
+  capability/opaque: {}
+  default-information/originate:
+    attributes:
+      always: {}
+      metric: {}
+      metric-type: {}
+      route-map: {}
+  default-metric: {}
+  distance/global: {}
+  distance/ospf/external: {}
+  distance/ospf/inter-area: {}
+  distance/ospf/intra-area: {}
+  graceful-restart:
+    attributes:
+      grace-period: {}
+      helper/enable:
+        attributes:
+          router-id: { name: router_ids }
+      helper/no-strict-lsa-checking: {}
+      helper/planned-only: {}
+      helper/supported-grace-time: {}
+  interface:
+    name: interfaces
+    attributes:
+      area: {}
+      authentication/md5/key-id:
+        name: authentication_md5_keys
+        attributes:
+          md5-key: { required: true, sensitive: true }
+      authentication/null: { help: Do not use authentication }
+      authentication/plaintext-password: { sensitive: true }
+      bandwidth: {}
+      bfd:
+        attributes:
+          profile: {}
+      cost: {}
+      dead-interval: {}
+      hello-interval: {}
+      hello-multiplier: {}
+      ldp-sync:
+        attributes:
+          disable: {}
+          holddown: {}
+      mtu-ignore: {}
+      network: {}
+      passive:
+        attributes:
+          disable: {}
+      priority: {}
+      retransmit-interval: {}
+      retransmit-window: { help: Time window for the retransmission in milliseconds }
+      transmit-delay: {}
+  log-adjacency-changes:
+    attributes:
+      detail: {}
+  max-metric/router-lsa/administrative: {}
+  max-metric/router-lsa/on-shutdown: {}
+  max-metric/router-lsa/on-startup: {}
+  maximum-paths: {}
+  neighbor:
+    name: neighbors
+    attributes:
+      poll-interval: {}
+      priority: {}
+  parameters/abr-type: {}
+  parameters/opaque-lsa: {}
+  parameters/rfc1583-compatibility: {}
+  parameters/router-id: {}
+  passive-interface: {}
+  redistribute/babel:
+    attributes:
+      metric: {}
+      metric-type: {}
+      route-map: {}
+  redistribute/bgp:
+    attributes:
+      metric: {}
+      metric-type: {}
+      route-map: {}
+  redistribute/connected:
+    attributes:
+      metric: {}
+      metric-type: {}
+      route-map: {}
+  redistribute/isis:
+    attributes:
+      metric: {}
+      metric-type: {}
+      route-map: {}
+  redistribute/kernel:
+    attributes:
+      metric: {}
+      metric-type: {}
+      route-map: {}
+  redistribute/nhrp:
+    attributes:
+      metric: { kind: int, help: Metric of the routes }
+      metric-type: { kind: int, help: "OSPF metric type: 1 or 2" }
+      route-map: { help: Name of the route map }
+  redistribute/rip:
+    attributes:
+      metric: {}
+      metric-type: {}
+      route-map: {}
+  redistribute/static:
+    attributes:
+      metric: {}
+      metric-type: {}
+      route-map: {}
+  redistribute/table:
+    attributes:
+      metric: {}
+      metric-type: {}
+      route-map: {}
+  refresh/timers: {}
+  summary-address:
+    name: summary_addresses
+    attributes:
+      no-advertise: {}
+      tag: {}
+  timers/throttle/spf/delay: {}
+  timers/throttle/spf/initial-holdtime: {}
+  timers/throttle/spf/max-holdtime: {}

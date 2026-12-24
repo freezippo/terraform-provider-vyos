@@ -1,0 +1,50 @@
+resource: vyos_qos_policy_round_robin
+path: [qos, policy, round-robin, "{name}"]
+attributes:
+  class:
+    name: classes
+    attributes:
+      codel-quantum: {}
+      description: {}
+      flows: {}
+      interval: {}
+      match:
+        name: matches
+        attributes:
+          description: {}
+          ether/destination: {}
+          ether/protocol: { any_value: true }
+          ether/source: {}
+          interface: {}
+          ip/destination/address: {}
+          ip/destination/port: {}
+          ip/dscp: {}
+          ip/max-length: {}
+          ip/protocol: {}
+          ip/source/address: {}
+          ip/source/port: {}
+          ip/tcp/ack: {}
+          ip/tcp/syn: {}
+          ipv6/destination/address: {}
+          ipv6/destination/port: {}
+          ipv6/dscp: {}
+          ipv6/max-length: {}
+          ipv6/protocol: {}
+          ipv6/source/address: {}
+          ipv6/source/port: {}
+          ipv6/tcp/ack: {}
+          ipv6/tcp/syn: {}
+          mark: {}
+          vif: {}
+      match-group: { name: match_groups }
+      quantum: {}
+      queue-limit: {}
+      queue-type: {}
+      target: {}
+  default/codel-quantum: {}
+  default/flows: {}
+  default/interval: {}
+  default/queue-limit: {}
+  default/queue-type: {}
+  default/target: {}
+  description: {}

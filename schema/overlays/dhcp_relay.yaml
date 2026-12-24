@@ -1,0 +1,11 @@
+resource: vyos_dhcp_relay
+path: [service, dhcp-relay]
+attributes:
+  disable: {}
+  interface: { name: interfaces }
+  listen-interface: { name: listen_interfaces }
+  relay-options/hop-count: {}
+  relay-options/max-size: {}
+  relay-options/relay-agents-packets: {}
+  server: { name: servers, required: true }
+  upstream-interface: { name: upstream_interfaces }

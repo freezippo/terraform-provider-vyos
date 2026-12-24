@@ -1,0 +1,48 @@
+resource: vyos_qos_policy_limiter
+path: [qos, policy, limiter, "{name}"]
+attributes:
+  class:
+    name: classes
+    attributes:
+      bandwidth: {}
+      burst: {}
+      description: {}
+      exceed: {}
+      match:
+        name: matches
+        attributes:
+          description: {}
+          ether/destination: {}
+          ether/protocol: { any_value: true }
+          ether/source: {}
+          interface: {}
+          ip/destination/address: {}
+          ip/destination/port: {}
+          ip/dscp: {}
+          ip/max-length: {}
+          ip/protocol: {}
+          ip/source/address: {}
+          ip/source/port: {}
+          ip/tcp/ack: {}
+          ip/tcp/syn: {}
+          ipv6/destination/address: {}
+          ipv6/destination/port: {}
+          ipv6/dscp: {}
+          ipv6/max-length: {}
+          ipv6/protocol: {}
+          ipv6/source/address: {}
+          ipv6/source/port: {}
+          ipv6/tcp/ack: {}
+          ipv6/tcp/syn: {}
+          mark: {}
+          vif: {}
+      match-group: { name: match_groups }
+      mtu: {}
+      not-exceed: {}
+      priority: {}
+  default/bandwidth: {}
+  default/burst: {}
+  default/exceed: {}
+  default/mtu: {}
+  default/not-exceed: {}
+  description: {}

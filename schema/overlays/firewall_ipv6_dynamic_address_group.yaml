@@ -1,0 +1,4 @@
+resource: vyos_firewall_ipv6_dynamic_address_group
+path: [firewall, group, dynamic-group, ipv6-address-group, "{name}"]
+attributes:
+  description: {}

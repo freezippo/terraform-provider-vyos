@@ -1,0 +1,68 @@
+resource: vyos_snmp
+# VyOS changes a plaintext-password to an encrypted-password during the commit. Thus only encrypted-password is here.
+path: [service, snmp]
+attributes:
+  community:
+    name: communities
+    attributes:
+      authorization: {}
+      client: { name: clients }
+      network: { name: networks }
+  contact: {}
+  description: {}
+  listen-address:
+    name: listen_addresses
+    attributes:
+      port: {}
+  location: {}
+  mib/interface: { name: mib_interfaces }
+  mib/interface-max: {}
+  oid-enable: {}
+  protocol: {}
+  script-extensions/extension-name:
+    name: script_extensions
+    attributes:
+      script: {}
+  smux-peer: { name: smux_peers }
+  trap-source: {}
+  trap-target:
+    name: trap_targets
+    attributes:
+      community: { sensitive: true }
+      port: {}
+  v3/engineid: {}
+  v3/group:
+    name: v3_groups
+    attributes:
+      mode: {}
+      seclevel: {}
+      view: {}
+  v3/trap-target:
+    name: v3_trap_targets
+    attributes:
+      auth/encrypted-password: { sensitive: true }
+      auth/type: {}
+      port: {}
+      privacy/encrypted-password: { sensitive: true }
+      privacy/type: {}
+      protocol: {}
+      type: {}
+      user: {}
+  v3/user:
+    name: v3_users
+    attributes:
+      auth/encrypted-password: { sensitive: true }
+      auth/type: {}
+      group: {}
+      mode: {}
+      privacy/encrypted-password: { sensitive: true }
+      privacy/type: {}
+  v3/view:
+    name: v3_views
+    attributes:
+      oid:
+        name: oids
+        attributes:
+          exclude: {}
+          mask: {}
+  vrf: {}
