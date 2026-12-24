@@ -1,0 +1,23 @@
+resource: vyos_system_syslog
+path: [system, syslog]
+attributes:
+  console/facility: { attributes: { level: {} } }
+  local/facility: { attributes: { level: { help: "Lowest severity of the messages, for example info, err or debug" } } }
+  marker/disable: { help: Do not write marker messages }
+  marker/interval: { kind: int, help: Time between two marker messages in seconds }
+  preserve-fqdn: { help: Write the full domain name of the host in the messages }
+  remote:
+    attributes:
+      facility: { attributes: { level: { help: "Lowest severity of the messages, for example info, err or debug" } } }
+      format/include-timezone: { help: Write the time zone in the messages }
+      format/octet-counted: { help: Send the length of each message. This lets a message contain line breaks }
+      port: { kind: int, help: Port of the server }
+      protocol: { help: "Protocol: udp or tcp" }
+      source-address: { help: Source address of the messages }
+      tls:
+        attributes:
+          auth-mode: { help: "Authentication of the server: anon, fingerprint, certvalid or name" }
+          ca-certificate: { help: Name of the PKI certificate authority }
+          certificate: { help: Name of the PKI certificate of this router }
+          permitted-peer: { name: permitted_peers, help: Fingerprints or names of the permitted servers }
+      vrf: { help: VRF of the connection }

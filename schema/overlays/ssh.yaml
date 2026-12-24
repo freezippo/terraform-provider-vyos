@@ -1,0 +1,31 @@
+resource: vyos_ssh
+path: [service, ssh]
+attributes:
+  access-control/allow/group: { name: allow_groups }
+  access-control/allow/user: { name: allow_users }
+  access-control/deny/group: { name: deny_groups }
+  access-control/deny/user: { name: deny_users }
+  cipher: { name: ciphers, help: Allowed ciphers }
+  client-keepalive-interval: {}
+  disable-host-validation: {}
+  disable-password-authentication: { sensitive: false }
+  # Dynamic protection has a function without content.
+  dynamic-protection:
+    attributes:
+      allow-from: {}
+      block-time: {}
+      detect-time: {}
+      threshold: {}
+  fido/pin-required: { help: A FIDO key must ask for its PIN }
+  fido/touch-required: { help: A person must touch the FIDO key }
+  hostkey-algorithm: { name: hostkey_algorithms, sensitive: false }
+  key-exchange: { name: key_exchanges, sensitive: false }
+  listen-address: { name: listen_addresses }
+  loglevel: {}
+  mac: { name: macs }
+  port: { name: ports }
+  pubkey-accepted-algorithm: { name: pubkey_accepted_algorithms, sensitive: false }
+  rekey/data: {}
+  rekey/time: {}
+  trusted-user-ca: { help: Name of the PKI OpenSSH certificate authority for user certificates }
+  vrf: { name: vrfs }

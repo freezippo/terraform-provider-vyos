@@ -25,6 +25,8 @@ func document(def *schema.Definition) string {
 	switch {
 	case def.Preset:
 		line("VyOS makes this entry itself. The destroy operation removes the content of the entry, and the entry stays.\n")
+	case def.Partial:
+		line("This resource manages only the attributes below. It ignores all other nodes of the path. The destroy operation removes only these attributes.\n")
 	case def.Prune != nil:
 		line("The destroy operation also removes `%s`, if it has no other content.\n", strings.Join(def.Prune, " "))
 	}

@@ -1,0 +1,9 @@
+resource: vyos_extcommunity_list
+path: [policy, extcommunity-list, "{name}"]
+attributes:
+  description: {}
+  rule:
+    attributes:
+      action: { required: true }
+      description: {}
+      regex: { required: true }

@@ -1,0 +1,15 @@
+resource: vyos_system
+path: [system]
+# The path also contains the users, syslog and many other parts.
+partial: true
+attributes:
+  host-name: { required: true }
+  domain-name: {}
+  domain-search: { kind: list }
+  name-server: { name: name_servers, kind: list }
+  time-zone: {}
+  static-host-mapping/host-name:
+    name: static_host_mapping
+    attributes:
+      alias: { name: aliases }
+      inet: { name: addresses, required: true }

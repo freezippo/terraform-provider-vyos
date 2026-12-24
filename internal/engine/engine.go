@@ -172,6 +172,9 @@ func (e *Engine) Read(ctx context.Context, def *schema.Definition, base []string
 	}
 	result.Exists = true
 	result.Managed, result.Unmanaged = Split(def, result.full)
+	if def.Partial { // the other nodes of the path belong to other resources
+		result.Exists, result.Unmanaged = len(result.Managed.Children) > 0, &Tree{}
+	}
 	return result, nil
 }
 

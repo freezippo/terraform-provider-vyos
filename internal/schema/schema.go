@@ -34,6 +34,7 @@ type Definition struct {
 	Keep       [][]string            `json:"keep,omitempty"`    // paths that a destroy operation keeps
 	Preset     bool                  `json:"preset,omitempty"`  // VyOS makes the entry itself, for example "eth1"
 	Prune      []string              `json:"prune,omitempty"`   // a destroy operation removes this path if it has no other content
+	Partial    bool                  `json:"partial,omitempty"` // the path belongs to many resources. This one owns only its attributes.
 	Raw        bool                  `json:"-"`                 // the resource owns the full path (vyos_config)
 }
 

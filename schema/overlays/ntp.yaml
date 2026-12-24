@@ -1,0 +1,9 @@
+resource: vyos_ntp
+path: [service, ntp]
+attributes:
+  allow-client/address: { name: allow_clients }
+  interface: {}
+  leap-second: {}
+  listen-address: { name: listen_addresses }
+  server: { required: true, attributes: { noselect: {}, nts: {}, pool: {}, prefer: {} } }
+  vrf: {}

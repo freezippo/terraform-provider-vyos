@@ -1,6 +1,7 @@
 package engine
 
 import (
+	"errors"
 	"reflect"
 	"testing"
 
@@ -109,4 +110,34 @@ func TestSplitAndCompareObjects(t *testing.T) {
 	if got := secretValues(route(), eth, managed); !reflect.DeepEqual(got, []string{"1"}) {
 		t.Errorf("got %v", got)
 	}
+}
+
+func TestPartial(t *testing.T) {
+	base := []string{"system", "login"}
+	def := &schema.Definition{Partial: true, Attributes: map[string]*schema.Attribute{
+		"banner": {Node: []string{"banner", "pre-login"}, Kind: schema.String}, "timeout": {Node: []string{"timeout"}, Kind: schema.Int},
+	}}
+	s, e, _ := start(t)
+	s.Set(with(base, "user", "vyos")...)
+	s.Set(with(base, "banner", "post-login", "x")...)
+	result, err := e.Read(ctx, def, base)
+	noError(t, err)
+	if result.Exists {
+		t.Fatal("the nodes of other resources must not make this resource exist")
+	}
+	result, err = e.Create(ctx, def, base, tree(t, `{"timeout": "600", "banner": {"pre-login": "y"}}`))
+	noError(t, err)
+	if len(result.Unmanaged.Paths()) != 0 {
+		t.Errorf("unmanaged: %v", result.Unmanaged.Paths())
+	}
+	if _, err = e.Create(ctx, def, base, tree(t, `{"timeout": "700"}`)); !errors.Is(err, ErrExists) {
+		t.Errorf("got %v", err)
+	}
+	_, err = e.Delete(ctx, def, base)
+	noError(t, err)
+	if !s.Exists(with(base, "user", "vyos")...) || !s.Exists(with(base, "banner", "post-login", "x")...) ||
+		s.Exists(with(base, "timeout")...) || s.Exists(with(base, "banner", "pre-login")...) {
+		t.Error("incorrect content after the delete")
+	}
+	counts(t, s, 2, 2)
 }

@@ -132,7 +132,11 @@ func onlyManaged(l layout, path []string, node *Tree) bool {
 
 // Remove gives the commands for a destroy operation. The paths in Keep stay on the router.
 // If Preset is true, the entry stays and only its content is removed.
+// If Partial is true, only the managed nodes are removed.
 func Remove(def *schema.Definition, base []string, current *Tree) []client.Command {
+	if def.Partial {
+		return deletes(newLayout(def.Attributes), base, nil, current, nil)
+	}
 	keep := map[string]bool{}
 	for _, path := range def.Keep {
 		if current.Get(path...) == nil {

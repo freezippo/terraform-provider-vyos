@@ -291,6 +291,405 @@
   }
  },
  {
+  "name": "vyos_as_path_list",
+  "path": [
+   "policy",
+   "as-path-list",
+   "{name}"
+  ],
+  "help": "Add a BGP autonomous system path filter",
+  "keys": [
+   {
+    "name": "name",
+    "help": "Add a BGP autonomous system path filter",
+    "constraint": {}
+   }
+  ],
+  "attributes": {
+   "description": {
+    "node": [
+     "description"
+    ],
+    "kind": "string",
+    "help": "Description",
+    "constraint": {
+     "patterns": [
+      "^(?:.{0,255})$"
+     ],
+     "message": "Description too long (limit 255 characters)"
+    }
+   },
+   "rule": {
+    "node": [
+     "rule"
+    ],
+    "kind": "map",
+    "help": "Rule for this as-path-list",
+    "constraint": {},
+    "key": {
+     "ranges": [
+      [
+       1,
+       65535
+      ]
+     ]
+    },
+    "children": {
+     "action": {
+      "node": [
+       "action"
+      ],
+      "kind": "string",
+      "required": true,
+      "help": "Action to take on entries matching this rule",
+      "constraint": {
+       "patterns": [
+        "^(?:(permit|deny))$"
+       ]
+      }
+     },
+     "description": {
+      "node": [
+       "description"
+      ],
+      "kind": "string",
+      "help": "Description",
+      "constraint": {
+       "patterns": [
+        "^(?:.{0,255})$"
+       ],
+       "message": "Description too long (limit 255 characters)"
+      }
+     },
+     "regex": {
+      "node": [
+       "regex"
+      ],
+      "kind": "string",
+      "required": true,
+      "help": "Regular expression to match against an AS path",
+      "constraint": {}
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "vyos_bfd_peer",
+  "path": [
+   "protocols",
+   "bfd",
+   "peer",
+   "{address}"
+  ],
+  "help": "Configures BFD peer to listen and talk to",
+  "keys": [
+   {
+    "name": "address",
+    "help": "Configures BFD peer to listen and talk to",
+    "constraint": {
+     "validators": [
+      {
+       "name": "ip-address"
+      }
+     ]
+    }
+   }
+  ],
+  "attributes": {
+   "echo_mode": {
+    "node": [
+     "echo-mode"
+    ],
+    "kind": "flag",
+    "help": "Enables the echo transmission mode",
+    "constraint": {}
+   },
+   "interval_echo_interval": {
+    "node": [
+     "interval",
+     "echo-interval"
+    ],
+    "kind": "int",
+    "help": "Echo receive transmission interval",
+    "constraint": {
+     "ranges": [
+      [
+       10,
+       60000
+      ]
+     ]
+    }
+   },
+   "interval_multiplier": {
+    "node": [
+     "interval",
+     "multiplier"
+    ],
+    "kind": "int",
+    "help": "Multiplier to determine packet loss",
+    "default": "3",
+    "constraint": {
+     "ranges": [
+      [
+       2,
+       255
+      ]
+     ]
+    }
+   },
+   "interval_receive": {
+    "node": [
+     "interval",
+     "receive"
+    ],
+    "kind": "int",
+    "help": "Minimum interval of receiving control packets",
+    "default": "300",
+    "constraint": {
+     "ranges": [
+      [
+       10,
+       60000
+      ]
+     ]
+    }
+   },
+   "interval_transmit": {
+    "node": [
+     "interval",
+     "transmit"
+    ],
+    "kind": "int",
+    "help": "Minimum interval of transmitting control packets",
+    "default": "300",
+    "constraint": {
+     "ranges": [
+      [
+       10,
+       60000
+      ]
+     ]
+    }
+   },
+   "minimum_ttl": {
+    "node": [
+     "minimum-ttl"
+    ],
+    "kind": "int",
+    "help": "Expect packets with at least this TTL",
+    "constraint": {
+     "ranges": [
+      [
+       1,
+       254
+      ]
+     ]
+    }
+   },
+   "multihop": {
+    "node": [
+     "multihop"
+    ],
+    "kind": "flag",
+    "help": "Allow this BFD peer to not be directly connected",
+    "constraint": {}
+   },
+   "passive": {
+    "node": [
+     "passive"
+    ],
+    "kind": "flag",
+    "help": "Do not attempt to start sessions",
+    "constraint": {}
+   },
+   "profile": {
+    "node": [
+     "profile"
+    ],
+    "kind": "string",
+    "help": "Use settings from BFD profile",
+    "constraint": {}
+   },
+   "shutdown": {
+    "node": [
+     "shutdown"
+    ],
+    "kind": "flag",
+    "help": "Disable this peer",
+    "constraint": {}
+   },
+   "source_address": {
+    "node": [
+     "source",
+     "address"
+    ],
+    "kind": "string",
+    "help": "Local address to bind our peer listener to",
+    "constraint": {
+     "validators": [
+      {
+       "name": "ip-address"
+      }
+     ]
+    }
+   },
+   "source_interface": {
+    "node": [
+     "source",
+     "interface"
+    ],
+    "kind": "string",
+    "help": "Interface to use",
+    "constraint": {}
+   },
+   "vrf": {
+    "node": [
+     "vrf"
+    ],
+    "kind": "string",
+    "help": "VRF instance name",
+    "constraint": {
+     "validators": [
+      {
+       "name": "vrf-name"
+      }
+     ],
+     "message": "VRF instance name must be 15 characters or less and can not be named as regular network interfaces. A name must starts from a letter."
+    }
+   }
+  }
+ },
+ {
+  "name": "vyos_bfd_profile",
+  "path": [
+   "protocols",
+   "bfd",
+   "profile",
+   "{name}"
+  ],
+  "help": "Configure BFD profile used by individual peer",
+  "keys": [
+   {
+    "name": "name",
+    "help": "Configure BFD profile used by individual peer",
+    "constraint": {
+     "patterns": [
+      "^(?:[-_a-zA-Z0-9]{1,32})$"
+     ]
+    }
+   }
+  ],
+  "attributes": {
+   "echo_mode": {
+    "node": [
+     "echo-mode"
+    ],
+    "kind": "flag",
+    "help": "Enables the echo transmission mode",
+    "constraint": {}
+   },
+   "interval_echo_interval": {
+    "node": [
+     "interval",
+     "echo-interval"
+    ],
+    "kind": "int",
+    "help": "Echo receive transmission interval",
+    "constraint": {
+     "ranges": [
+      [
+       10,
+       60000
+      ]
+     ]
+    }
+   },
+   "interval_multiplier": {
+    "node": [
+     "interval",
+     "multiplier"
+    ],
+    "kind": "int",
+    "help": "Multiplier to determine packet loss",
+    "default": "3",
+    "constraint": {
+     "ranges": [
+      [
+       2,
+       255
+      ]
+     ]
+    }
+   },
+   "interval_receive": {
+    "node": [
+     "interval",
+     "receive"
+    ],
+    "kind": "int",
+    "help": "Minimum interval of receiving control packets",
+    "default": "300",
+    "constraint": {
+     "ranges": [
+      [
+       10,
+       60000
+      ]
+     ]
+    }
+   },
+   "interval_transmit": {
+    "node": [
+     "interval",
+     "transmit"
+    ],
+    "kind": "int",
+    "help": "Minimum interval of transmitting control packets",
+    "default": "300",
+    "constraint": {
+     "ranges": [
+      [
+       10,
+       60000
+      ]
+     ]
+    }
+   },
+   "minimum_ttl": {
+    "node": [
+     "minimum-ttl"
+    ],
+    "kind": "int",
+    "help": "Expect packets with at least this TTL",
+    "constraint": {
+     "ranges": [
+      [
+       1,
+       254
+      ]
+     ]
+    }
+   },
+   "passive": {
+    "node": [
+     "passive"
+    ],
+    "kind": "flag",
+    "help": "Do not attempt to start sessions",
+    "constraint": {}
+   },
+   "shutdown": {
+    "node": [
+     "shutdown"
+    ],
+    "kind": "flag",
+    "help": "Disable this peer",
+    "constraint": {}
+   }
+  }
+ },
+ {
   "name": "vyos_bgp",
   "path": [
    "protocols",
@@ -4454,6 +4853,90 @@
   }
  },
  {
+  "name": "vyos_community_list",
+  "path": [
+   "policy",
+   "community-list",
+   "{name}"
+  ],
+  "help": "Add a BGP community list entry",
+  "keys": [
+   {
+    "name": "name",
+    "help": "Add a BGP community list entry",
+    "constraint": {}
+   }
+  ],
+  "attributes": {
+   "description": {
+    "node": [
+     "description"
+    ],
+    "kind": "string",
+    "help": "Description",
+    "constraint": {
+     "patterns": [
+      "^(?:.{0,255})$"
+     ],
+     "message": "Description too long (limit 255 characters)"
+    }
+   },
+   "rule": {
+    "node": [
+     "rule"
+    ],
+    "kind": "map",
+    "help": "Rule for this BGP community list",
+    "constraint": {},
+    "key": {
+     "ranges": [
+      [
+       1,
+       65535
+      ]
+     ]
+    },
+    "children": {
+     "action": {
+      "node": [
+       "action"
+      ],
+      "kind": "string",
+      "required": true,
+      "help": "Action to take on entries matching this rule",
+      "constraint": {
+       "patterns": [
+        "^(?:(permit|deny))$"
+       ]
+      }
+     },
+     "description": {
+      "node": [
+       "description"
+      ],
+      "kind": "string",
+      "help": "Description",
+      "constraint": {
+       "patterns": [
+        "^(?:.{0,255})$"
+       ],
+       "message": "Description too long (limit 255 characters)"
+      }
+     },
+     "regex": {
+      "node": [
+       "regex"
+      ],
+      "kind": "string",
+      "required": true,
+      "help": "Regular expression to match against a community-list",
+      "constraint": {}
+     }
+    }
+   }
+  }
+ },
+ {
   "name": "vyos_dhcp_server_network",
   "path": [
    "service",
@@ -7096,6 +7579,95 @@
        60000
       ]
      ]
+    }
+   }
+  }
+ },
+ {
+  "name": "vyos_extcommunity_list",
+  "path": [
+   "policy",
+   "extcommunity-list",
+   "{name}"
+  ],
+  "help": "Add a BGP extended community list entry",
+  "keys": [
+   {
+    "name": "name",
+    "help": "Add a BGP extended community list entry",
+    "constraint": {
+     "patterns": [
+      "^(?:[-_a-zA-Z0-9]+)$"
+     ],
+     "message": "Should be an alphanumeric name"
+    }
+   }
+  ],
+  "attributes": {
+   "description": {
+    "node": [
+     "description"
+    ],
+    "kind": "string",
+    "help": "Description",
+    "constraint": {
+     "patterns": [
+      "^(?:.{0,255})$"
+     ],
+     "message": "Description too long (limit 255 characters)"
+    }
+   },
+   "rule": {
+    "node": [
+     "rule"
+    ],
+    "kind": "map",
+    "help": "Rule for this BGP extended community list",
+    "constraint": {},
+    "key": {
+     "ranges": [
+      [
+       1,
+       65535
+      ]
+     ]
+    },
+    "children": {
+     "action": {
+      "node": [
+       "action"
+      ],
+      "kind": "string",
+      "required": true,
+      "help": "Action to take on entries matching this rule",
+      "constraint": {
+       "patterns": [
+        "^(?:(permit|deny))$"
+       ]
+      }
+     },
+     "description": {
+      "node": [
+       "description"
+      ],
+      "kind": "string",
+      "help": "Description",
+      "constraint": {
+       "patterns": [
+        "^(?:.{0,255})$"
+       ],
+       "message": "Description too long (limit 255 characters)"
+      }
+     },
+     "regex": {
+      "node": [
+       "regex"
+      ],
+      "kind": "string",
+      "required": true,
+      "help": "Regular expression to match against an extended community list",
+      "constraint": {}
+     }
     }
    }
   }
@@ -11331,6 +11903,95 @@
   }
  },
  {
+  "name": "vyos_large_community_list",
+  "path": [
+   "policy",
+   "large-community-list",
+   "{name}"
+  ],
+  "help": "Add a BGP large community list entry",
+  "keys": [
+   {
+    "name": "name",
+    "help": "Add a BGP large community list entry",
+    "constraint": {
+     "patterns": [
+      "^(?:[-_a-zA-Z0-9]+)$"
+     ],
+     "message": "Should be an alphanumeric name"
+    }
+   }
+  ],
+  "attributes": {
+   "description": {
+    "node": [
+     "description"
+    ],
+    "kind": "string",
+    "help": "Description",
+    "constraint": {
+     "patterns": [
+      "^(?:.{0,255})$"
+     ],
+     "message": "Description too long (limit 255 characters)"
+    }
+   },
+   "rule": {
+    "node": [
+     "rule"
+    ],
+    "kind": "map",
+    "help": "Rule for this BGP extended community list",
+    "constraint": {},
+    "key": {
+     "ranges": [
+      [
+       1,
+       65535
+      ]
+     ]
+    },
+    "children": {
+     "action": {
+      "node": [
+       "action"
+      ],
+      "kind": "string",
+      "required": true,
+      "help": "Action to take on entries matching this rule",
+      "constraint": {
+       "patterns": [
+        "^(?:(permit|deny))$"
+       ]
+      }
+     },
+     "description": {
+      "node": [
+       "description"
+      ],
+      "kind": "string",
+      "help": "Description",
+      "constraint": {
+       "patterns": [
+        "^(?:.{0,255})$"
+       ],
+       "message": "Description too long (limit 255 characters)"
+      }
+     },
+     "regex": {
+      "node": [
+       "regex"
+      ],
+      "kind": "string",
+      "required": true,
+      "help": "Regular expression to match against a large community list",
+      "constraint": {}
+     }
+    }
+   }
+  }
+ },
+ {
   "name": "vyos_monitoring_blackbox_exporter",
   "path": [
    "service",
@@ -12585,6 +13246,123 @@
        "name": "ipv4-prefix"
       }
      ]
+    }
+   }
+  }
+ },
+ {
+  "name": "vyos_ntp",
+  "path": [
+   "service",
+   "ntp"
+  ],
+  "help": "Network Time Protocol (NTP) configuration",
+  "keys": [],
+  "attributes": {
+   "allow_clients": {
+    "node": [
+     "allow-client",
+     "address"
+    ],
+    "kind": "set",
+    "help": "Allowed IP client addresses",
+    "constraint": {}
+   },
+   "interface": {
+    "node": [
+     "interface"
+    ],
+    "kind": "string",
+    "help": "Interface to use",
+    "constraint": {}
+   },
+   "leap_second": {
+    "node": [
+     "leap-second"
+    ],
+    "kind": "string",
+    "help": "Leap second behavior",
+    "default": "timezone",
+    "constraint": {
+     "patterns": [
+      "^(?:(ignore|smear|system|timezone))$"
+     ]
+    }
+   },
+   "listen_addresses": {
+    "node": [
+     "listen-address"
+    ],
+    "kind": "set",
+    "help": "Local IP addresses to listen on",
+    "constraint": {}
+   },
+   "server": {
+    "node": [
+     "server"
+    ],
+    "kind": "map",
+    "required": true,
+    "help": "Network Time Protocol (NTP) server",
+    "constraint": {},
+    "key": {
+     "validators": [
+      {
+       "name": "ip-address"
+      },
+      {
+       "name": "fqdn"
+      }
+     ]
+    },
+    "children": {
+     "noselect": {
+      "node": [
+       "noselect"
+      ],
+      "kind": "flag",
+      "help": "Marks the server as unused",
+      "constraint": {}
+     },
+     "nts": {
+      "node": [
+       "nts"
+      ],
+      "kind": "flag",
+      "help": "Enable Network Time Security (NTS) for the server",
+      "constraint": {}
+     },
+     "pool": {
+      "node": [
+       "pool"
+      ],
+      "kind": "flag",
+      "help": "Associate with a number of remote servers",
+      "constraint": {}
+     },
+     "prefer": {
+      "node": [
+       "prefer"
+      ],
+      "kind": "flag",
+      "help": "Marks the server as preferred",
+      "constraint": {}
+     }
+    }
+   },
+   "vrf": {
+    "node": [
+     "vrf"
+    ],
+    "kind": "string",
+    "help": "VRF instance name",
+    "constraint": {
+     "validators": [
+      {
+       "name": "vrf-name"
+      }
+     ],
+     "message": "VRF instance name must be 15 characters or less and can not be named as regular network interfaces. A name must starts from a letter."
     }
    }
   }
@@ -13896,6 +14674,350 @@
   }
  },
  {
+  "name": "vyos_ssh",
+  "path": [
+   "service",
+   "ssh"
+  ],
+  "help": "Secure Shell (SSH)",
+  "keys": [],
+  "attributes": {
+   "allow_groups": {
+    "node": [
+     "access-control",
+     "allow",
+     "group"
+    ],
+    "kind": "set",
+    "help": "Allow members of a group to login",
+    "constraint": {
+     "patterns": [
+      "^(?:[a-z_][a-z0-9_-]{1,31}[$]?)$"
+     ],
+     "message": "illegal characters or more than 32 characters"
+    }
+   },
+   "allow_users": {
+    "node": [
+     "access-control",
+     "allow",
+     "user"
+    ],
+    "kind": "set",
+    "help": "Allow specific users to login",
+    "constraint": {
+     "patterns": [
+      "^(?:[-_a-zA-Z0-9.]{1,100})$"
+     ],
+     "message": "Illegal characters or more than 100 characters"
+    }
+   },
+   "ciphers": {
+    "node": [
+     "cipher"
+    ],
+    "kind": "set",
+    "help": "Allowed ciphers",
+    "constraint": {}
+   },
+   "client_keepalive_interval": {
+    "node": [
+     "client-keepalive-interval"
+    ],
+    "kind": "int",
+    "help": "Enable transmission of keepalives from server to client",
+    "constraint": {
+     "ranges": [
+      [
+       1,
+       65535
+      ]
+     ]
+    }
+   },
+   "deny_groups": {
+    "node": [
+     "access-control",
+     "deny",
+     "group"
+    ],
+    "kind": "set",
+    "help": "Allow members of a group to login",
+    "constraint": {
+     "patterns": [
+      "^(?:[a-z_][a-z0-9_-]{1,31}[$]?)$"
+     ],
+     "message": "illegal characters or more than 32 characters"
+    }
+   },
+   "deny_users": {
+    "node": [
+     "access-control",
+     "deny",
+     "user"
+    ],
+    "kind": "set",
+    "help": "Allow specific users to login",
+    "constraint": {
+     "patterns": [
+      "^(?:[-_a-zA-Z0-9.]{1,100})$"
+     ],
+     "message": "Illegal characters or more than 100 characters"
+    }
+   },
+   "disable_host_validation": {
+    "node": [
+     "disable-host-validation"
+    ],
+    "kind": "flag",
+    "help": "Disable IP Address to Hostname lookup",
+    "constraint": {}
+   },
+   "disable_password_authentication": {
+    "node": [
+     "disable-password-authentication"
+    ],
+    "kind": "flag",
+    "help": "Disable password-based authentication",
+    "constraint": {}
+   },
+   "dynamic_protection": {
+    "node": [
+     "dynamic-protection"
+    ],
+    "kind": "object",
+    "help": "Allow dynamic protection",
+    "constraint": {},
+    "children": {
+     "allow_from": {
+      "node": [
+       "allow-from"
+      ],
+      "kind": "set",
+      "help": "Always allow inbound connections from these systems",
+      "constraint": {
+       "validators": [
+        {
+         "name": "ip-address"
+        },
+        {
+         "name": "ip-prefix"
+        }
+       ]
+      }
+     },
+     "block_time": {
+      "node": [
+       "block-time"
+      ],
+      "kind": "int",
+      "help": "Block source IP in seconds. Subsequent blocks increase by a factor of 1.5",
+      "default": "120",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         65535
+        ]
+       ]
+      }
+     },
+     "detect_time": {
+      "node": [
+       "detect-time"
+      ],
+      "kind": "int",
+      "help": "Remember source IP in seconds before reset their score",
+      "default": "1800",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         65535
+        ]
+       ]
+      }
+     },
+     "threshold": {
+      "node": [
+       "threshold"
+      ],
+      "kind": "int",
+      "help": "Block source IP when their cumulative attack score exceeds threshold",
+      "default": "30",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         65535
+        ]
+       ]
+      }
+     }
+    }
+   },
+   "fido_pin_required": {
+    "node": [
+     "fido",
+     "pin-required"
+    ],
+    "kind": "flag",
+    "help": "A FIDO key must ask for its PIN",
+    "constraint": {}
+   },
+   "fido_touch_required": {
+    "node": [
+     "fido",
+     "touch-required"
+    ],
+    "kind": "flag",
+    "help": "A person must touch the FIDO key",
+    "constraint": {}
+   },
+   "hostkey_algorithms": {
+    "node": [
+     "hostkey-algorithm"
+    ],
+    "kind": "set",
+    "help": "Allowed host key signature algorithms",
+    "constraint": {
+     "patterns": [
+      "^(?:(ssh-ed25519|ssh-ed25519-cert-v01@openssh.com|sk-ssh-ed25519@openssh.com|sk-ssh-ed25519-cert-v01@openssh.com|ssh-rsa|rsa-sha2-256|rsa-sha2-512|ssh-dss|ecdsa-sha2-nistp256|ecdsa-sha2-nistp384|ecdsa-sha2-nistp521|sk-ecdsa-sha2-nistp256@openssh.com|webauthn-sk-ecdsa-sha2-nistp256@openssh.com|ssh-rsa-cert-v01@openssh.com|rsa-sha2-256-cert-v01@openssh.com|rsa-sha2-512-cert-v01@openssh.com|ssh-dss-cert-v01@openssh.com|ecdsa-sha2-nistp256-cert-v01@openssh.com|ecdsa-sha2-nistp384-cert-v01@openssh.com|ecdsa-sha2-nistp521-cert-v01@openssh.com|sk-ecdsa-sha2-nistp256-cert-v01@openssh.com))$"
+     ]
+    }
+   },
+   "key_exchanges": {
+    "node": [
+     "key-exchange"
+    ],
+    "kind": "set",
+    "help": "Allowed key exchange (KEX) algorithms",
+    "constraint": {
+     "patterns": [
+      "^(?:(diffie-hellman-group1-sha1|diffie-hellman-group14-sha1|diffie-hellman-group14-sha256|diffie-hellman-group16-sha512|diffie-hellman-group18-sha512|diffie-hellman-group-exchange-sha1|diffie-hellman-group-exchange-sha256|ecdh-sha2-nistp256|ecdh-sha2-nistp384|ecdh-sha2-nistp521|curve25519-sha256|curve25519-sha256@libssh.org))$"
+     ]
+    }
+   },
+   "listen_addresses": {
+    "node": [
+     "listen-address"
+    ],
+    "kind": "set",
+    "help": "Local IP addresses to listen on",
+    "constraint": {}
+   },
+   "loglevel": {
+    "node": [
+     "loglevel"
+    ],
+    "kind": "string",
+    "help": "Log level",
+    "default": "info",
+    "constraint": {
+     "patterns": [
+      "^(?:(quiet|fatal|error|info|verbose))$"
+     ]
+    }
+   },
+   "macs": {
+    "node": [
+     "mac"
+    ],
+    "kind": "set",
+    "help": "Allowed message authentication code (MAC) algorithms",
+    "constraint": {
+     "patterns": [
+      "^(?:(hmac-sha1|hmac-sha1-96|hmac-sha2-256|hmac-sha2-512|hmac-md5|hmac-md5-96|umac-64@openssh.com|umac-128@openssh.com|hmac-sha1-etm@openssh.com|hmac-sha1-96-etm@openssh.com|hmac-sha2-256-etm@openssh.com|hmac-sha2-512-etm@openssh.com|hmac-md5-etm@openssh.com|hmac-md5-96-etm@openssh.com|umac-64-etm@openssh.com|umac-128-etm@openssh.com))$"
+     ]
+    }
+   },
+   "ports": {
+    "node": [
+     "port"
+    ],
+    "kind": "set",
+    "help": "Port for SSH service",
+    "default": "22",
+    "constraint": {
+     "ranges": [
+      [
+       1,
+       65535
+      ]
+     ]
+    }
+   },
+   "pubkey_accepted_algorithms": {
+    "node": [
+     "pubkey-accepted-algorithm"
+    ],
+    "kind": "set",
+    "help": "Allowed pubkey signature algorithms",
+    "constraint": {
+     "patterns": [
+      "^(?:(ssh-ed25519|ssh-ed25519-cert-v01@openssh.com|sk-ssh-ed25519@openssh.com|sk-ssh-ed25519-cert-v01@openssh.com|ecdsa-sha2-nistp256|ecdsa-sha2-nistp256-cert-v01@openssh.com|ecdsa-sha2-nistp384|ecdsa-sha2-nistp384-cert-v01@openssh.com|ecdsa-sha2-nistp521|ecdsa-sha2-nistp521-cert-v01@openssh.com|sk-ecdsa-sha2-nistp256@openssh.com|sk-ecdsa-sha2-nistp256-cert-v01@openssh.com|webauthn-sk-ecdsa-sha2-nistp256@openssh.com|ssh-dss|ssh-dss-cert-v01@openssh.com|ssh-rsa|ssh-rsa-cert-v01@openssh.com|rsa-sha2-256|rsa-sha2-256-cert-v01@openssh.com|rsa-sha2-512|rsa-sha2-512-cert-v01@openssh.com))$"
+     ]
+    }
+   },
+   "rekey_data": {
+    "node": [
+     "rekey",
+     "data"
+    ],
+    "kind": "int",
+    "help": "Threshold data in megabytes",
+    "constraint": {
+     "ranges": [
+      [
+       1,
+       65535
+      ]
+     ]
+    }
+   },
+   "rekey_time": {
+    "node": [
+     "rekey",
+     "time"
+    ],
+    "kind": "int",
+    "help": "Threshold time in minutes",
+    "constraint": {
+     "ranges": [
+      [
+       1,
+       65535
+      ]
+     ]
+    }
+   },
+   "trusted_user_ca": {
+    "node": [
+     "trusted-user-ca"
+    ],
+    "kind": "string",
+    "help": "Name of the PKI OpenSSH certificate authority for user certificates",
+    "constraint": {}
+   },
+   "vrfs": {
+    "node": [
+     "vrf"
+    ],
+    "kind": "set",
+    "help": "VRF instance name",
+    "default": "default",
+    "constraint": {
+     "validators": [
+      {
+       "name": "vrf-name"
+      }
+     ],
+     "message": "VRF instance name must be 15 characters or less and can not be named as regular network interfaces. A name must starts from a letter."
+    }
+   }
+  }
+ },
+ {
   "name": "vyos_static_route",
   "path": [
    "protocols",
@@ -14426,6 +15548,851 @@
   }
  },
  {
+  "name": "vyos_system",
+  "path": [
+   "system"
+  ],
+  "help": "System parameters",
+  "keys": [],
+  "attributes": {
+   "domain_name": {
+    "node": [
+     "domain-name"
+    ],
+    "kind": "string",
+    "help": "System domain name",
+    "constraint": {
+     "validators": [
+      {
+       "name": "fqdn"
+      }
+     ]
+    }
+   },
+   "domain_search": {
+    "node": [
+     "domain-search"
+    ],
+    "kind": "list",
+    "help": "Domain Name Server (DNS) domain completion order",
+    "constraint": {
+     "validators": [
+      {
+       "name": "fqdn"
+      }
+     ],
+     "message": "Invalid domain name (RFC 1123 section 2). May only contain letters, numbers and period."
+    }
+   },
+   "host_name": {
+    "node": [
+     "host-name"
+    ],
+    "kind": "string",
+    "required": true,
+    "help": "System host name (default: vyos)",
+    "constraint": {
+     "patterns": [
+      "^(?:[A-Za-z0-9][-.A-Za-z0-9]*[A-Za-z0-9])$"
+     ]
+    }
+   },
+   "name_servers": {
+    "node": [
+     "name-server"
+    ],
+    "kind": "list",
+    "help": "System Domain Name Servers (DNS)",
+    "constraint": {}
+   },
+   "static_host_mapping": {
+    "node": [
+     "static-host-mapping",
+     "host-name"
+    ],
+    "kind": "map",
+    "help": "Host name for static address mapping",
+    "constraint": {},
+    "key": {
+     "patterns": [
+      "^(?:[A-Za-z0-9][-.A-Za-z0-9]*[A-Za-z0-9])$"
+     ],
+     "message": "Host-name must be alphanumeric and can contain hyphens"
+    },
+    "children": {
+     "addresses": {
+      "node": [
+       "inet"
+      ],
+      "kind": "set",
+      "required": true,
+      "help": "IP Address",
+      "constraint": {
+       "validators": [
+        {
+         "name": "ip-address"
+        }
+       ]
+      }
+     },
+     "aliases": {
+      "node": [
+       "alias"
+      ],
+      "kind": "set",
+      "help": "Alias for this address",
+      "constraint": {
+       "patterns": [
+        "^(?:.{1,63})$"
+       ],
+       "message": "invalid alias hostname, needs to be between 1 and 63 charactes"
+      }
+     }
+    }
+   },
+   "time_zone": {
+    "node": [
+     "time-zone"
+    ],
+    "kind": "string",
+    "help": "Local time zone (default UTC)",
+    "constraint": {}
+   }
+  },
+  "partial": true
+ },
+ {
+  "name": "vyos_system_login",
+  "path": [
+   "system",
+   "login"
+  ],
+  "help": "System User Login Configuration",
+  "keys": [],
+  "attributes": {
+   "banner_post_login": {
+    "node": [
+     "banner",
+     "post-login"
+    ],
+    "kind": "string",
+    "help": "A system banner after the user logs in",
+    "constraint": {}
+   },
+   "banner_pre_login": {
+    "node": [
+     "banner",
+     "pre-login"
+    ],
+    "kind": "string",
+    "help": "A system banner before the user logs in",
+    "constraint": {}
+   },
+   "max_login_session": {
+    "node": [
+     "max-login-session"
+    ],
+    "kind": "int",
+    "help": "Maximum number of all login sessions",
+    "constraint": {
+     "ranges": [
+      [
+       1,
+       65536
+      ]
+     ],
+     "message": "Maximum logins must be between 1 and 65536"
+    }
+   },
+   "radius_security_mode": {
+    "node": [
+     "radius",
+     "security-mode"
+    ],
+    "kind": "string",
+    "help": "Security mode for RADIUS authentication",
+    "default": "optional",
+    "constraint": {
+     "patterns": [
+      "^(?:(mandatory|optional))$"
+     ]
+    }
+   },
+   "radius_server": {
+    "node": [
+     "radius",
+     "server"
+    ],
+    "kind": "map",
+    "help": "RADIUS server configuration",
+    "constraint": {},
+    "key": {
+     "validators": [
+      {
+       "name": "ip-address"
+      }
+     ]
+    },
+    "children": {
+     "disable": {
+      "node": [
+       "disable"
+      ],
+      "kind": "flag",
+      "help": "Disable instance",
+      "constraint": {}
+     },
+     "key": {
+      "node": [
+       "key"
+      ],
+      "kind": "string",
+      "required": true,
+      "sensitive": true,
+      "help": "Shared secret key",
+      "constraint": {
+       "patterns": [
+        "^(?:[[:ascii:]]{1,128})$"
+       ],
+       "message": "Password must be less then 128 characters"
+      }
+     },
+     "port": {
+      "node": [
+       "port"
+      ],
+      "kind": "int",
+      "help": "Port number used by connection",
+      "default": "1812",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         65535
+        ]
+       ],
+       "message": "Port number must be in range 1 to 65535"
+      }
+     },
+     "priority": {
+      "node": [
+       "priority"
+      ],
+      "kind": "int",
+      "help": "Server priority",
+      "default": "255",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         255
+        ]
+       ]
+      }
+     },
+     "timeout": {
+      "node": [
+       "timeout"
+      ],
+      "kind": "int",
+      "help": "Session timeout",
+      "default": "2",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         240
+        ]
+       ],
+       "message": "Timeout must be between 1 and 240 seconds"
+      }
+     }
+    }
+   },
+   "radius_source_addresses": {
+    "node": [
+     "radius",
+     "source-address"
+    ],
+    "kind": "set",
+    "help": "Source IP address used to initiate connection",
+    "constraint": {
+     "validators": [
+      {
+       "name": "ip-address"
+      }
+     ]
+    }
+   },
+   "radius_vrf": {
+    "node": [
+     "radius",
+     "vrf"
+    ],
+    "kind": "string",
+    "help": "VRF instance name",
+    "constraint": {
+     "validators": [
+      {
+       "name": "vrf-name"
+      }
+     ],
+     "message": "VRF instance name must be 15 characters or less and can not be named as regular network interfaces. A name must starts from a letter."
+    }
+   },
+   "tacacs_security_mode": {
+    "node": [
+     "tacacs",
+     "security-mode"
+    ],
+    "kind": "string",
+    "help": "Security mode for TACACS+ authentication",
+    "default": "optional",
+    "constraint": {
+     "patterns": [
+      "^(?:(mandatory|optional))$"
+     ]
+    }
+   },
+   "tacacs_server": {
+    "node": [
+     "tacacs",
+     "server"
+    ],
+    "kind": "map",
+    "help": "TACACS+ server configuration",
+    "constraint": {},
+    "key": {
+     "validators": [
+      {
+       "name": "ipv4-address"
+      }
+     ]
+    },
+    "children": {
+     "disable": {
+      "node": [
+       "disable"
+      ],
+      "kind": "flag",
+      "help": "Disable instance",
+      "constraint": {}
+     },
+     "key": {
+      "node": [
+       "key"
+      ],
+      "kind": "string",
+      "required": true,
+      "sensitive": true,
+      "help": "Shared secret key",
+      "constraint": {
+       "patterns": [
+        "^(?:[[:ascii:]]{1,128})$"
+       ],
+       "message": "Password must be less then 128 characters"
+      }
+     },
+     "port": {
+      "node": [
+       "port"
+      ],
+      "kind": "int",
+      "help": "Port number used by connection",
+      "default": "49",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         65535
+        ]
+       ],
+       "message": "Port number must be in range 1 to 65535"
+      }
+     }
+    }
+   },
+   "tacacs_source_address": {
+    "node": [
+     "tacacs",
+     "source-address"
+    ],
+    "kind": "string",
+    "help": "IPv4 source address used to initiate connection",
+    "constraint": {
+     "validators": [
+      {
+       "name": "ipv4-address"
+      }
+     ]
+    }
+   },
+   "tacacs_timeout": {
+    "node": [
+     "tacacs",
+     "timeout"
+    ],
+    "kind": "int",
+    "help": "Session timeout",
+    "default": "2",
+    "constraint": {
+     "ranges": [
+      [
+       1,
+       240
+      ]
+     ],
+     "message": "Timeout must be between 1 and 240 seconds"
+    }
+   },
+   "tacacs_vrf": {
+    "node": [
+     "tacacs",
+     "vrf"
+    ],
+    "kind": "string",
+    "help": "VRF instance name",
+    "constraint": {
+     "validators": [
+      {
+       "name": "vrf-name"
+      }
+     ],
+     "message": "VRF instance name must be 15 characters or less and can not be named as regular network interfaces. A name must starts from a letter."
+    }
+   },
+   "timeout": {
+    "node": [
+     "timeout"
+    ],
+    "kind": "int",
+    "help": "Session timeout",
+    "constraint": {
+     "ranges": [
+      [
+       5,
+       604800
+      ]
+     ],
+     "message": "Timeout must be between 5 and 604800 seconds"
+    }
+   }
+  },
+  "partial": true
+ },
+ {
+  "name": "vyos_system_login_user",
+  "path": [
+   "system",
+   "login",
+   "user",
+   "{name}"
+  ],
+  "help": "Local user account information",
+  "keys": [
+   {
+    "name": "name",
+    "help": "Local user account information",
+    "constraint": {
+     "patterns": [
+      "^(?:[-_a-zA-Z0-9.]{1,100})$"
+     ],
+     "message": "Username contains illegal characters or exceeds 100 character limitation."
+    }
+   }
+  ],
+  "attributes": {
+   "disable": {
+    "node": [
+     "disable"
+    ],
+    "kind": "flag",
+    "help": "Disable instance",
+    "constraint": {}
+   },
+   "encrypted_password": {
+    "node": [
+     "authentication",
+     "encrypted-password"
+    ],
+    "kind": "string",
+    "sensitive": true,
+    "help": "Encrypted password",
+    "default": "!",
+    "constraint": {
+     "patterns": [
+      "^(?:(\\*|\\!))$",
+      "^(?:[a-zA-Z0-9\\.\\/]{13})$",
+      "^(?:\\$1\\$[a-zA-Z0-9\\./]*\\$[a-zA-Z0-9\\./]{22})$",
+      "^(?:\\$5\\$(rounds=[0-9]+\\$)?[a-zA-Z0-9\\./]*\\$[a-zA-Z0-9\\./]{43})$",
+      "^(?:\\$6\\$(rounds=[0-9]+\\$)?[a-zA-Z0-9\\./]*\\$[a-zA-Z0-9\\./]{86})$"
+     ],
+     "message": "Invalid encrypted password for $VAR(../../@)."
+    }
+   },
+   "full_name": {
+    "node": [
+     "full-name"
+    ],
+    "kind": "string",
+    "help": "Full name of the user (use quotes for names with spaces)",
+    "constraint": {
+     "patterns": [
+      "^(?:[^:]*)$"
+     ],
+     "message": "Cannot use ':' in full name"
+    }
+   },
+   "home_directory": {
+    "node": [
+     "home-directory"
+    ],
+    "kind": "string",
+    "help": "Home directory",
+    "constraint": {
+     "patterns": [
+      "^(?:\\/$|(\\/[a-zA-Z_0-9-.]+)+)$"
+     ]
+    }
+   },
+   "otp_key": {
+    "node": [
+     "authentication",
+     "otp",
+     "key"
+    ],
+    "kind": "string",
+    "sensitive": true,
+    "help": "Key/secret the token algorithm (see RFC4226)",
+    "constraint": {}
+   },
+   "otp_rate_limit": {
+    "node": [
+     "authentication",
+     "otp",
+     "rate-limit"
+    ],
+    "kind": "int",
+    "help": "Limit number of logins (rate-limit) per rate-time",
+    "default": "3",
+    "constraint": {
+     "ranges": [
+      [
+       1,
+       10
+      ]
+     ],
+     "message": "Number of login attempts must me between 1 and 10"
+    }
+   },
+   "otp_rate_time": {
+    "node": [
+     "authentication",
+     "otp",
+     "rate-time"
+    ],
+    "kind": "int",
+    "help": "Limit number of logins (rate-limit) per rate-time",
+    "default": "30",
+    "constraint": {
+     "ranges": [
+      [
+       15,
+       600
+      ]
+     ],
+     "message": "Rate limit time interval must be between 15 and 600 seconds"
+    }
+   },
+   "otp_window_size": {
+    "node": [
+     "authentication",
+     "otp",
+     "window-size"
+    ],
+    "kind": "int",
+    "help": "Set window of concurrently valid codes",
+    "default": "3",
+    "constraint": {
+     "ranges": [
+      [
+       1,
+       21
+      ]
+     ],
+     "message": "Window of concurrently valid codes must be between 1 and 21"
+    }
+   },
+   "principals": {
+    "node": [
+     "authentication",
+     "principal"
+    ],
+    "kind": "set",
+    "help": "Principals that a user certificate can contain",
+    "constraint": {}
+   },
+   "public_keys": {
+    "node": [
+     "authentication",
+     "public-keys"
+    ],
+    "kind": "map",
+    "help": "Remote access public keys",
+    "constraint": {},
+    "key": {},
+    "children": {
+     "key": {
+      "node": [
+       "key"
+      ],
+      "kind": "string",
+      "required": true,
+      "help": "Public key value (Base64 encoded)",
+      "constraint": {}
+     },
+     "options": {
+      "node": [
+       "options"
+      ],
+      "kind": "string",
+      "help": "Optional public key options",
+      "constraint": {}
+     },
+     "type": {
+      "node": [
+       "type"
+      ],
+      "kind": "string",
+      "required": true,
+      "help": "SSH public key type",
+      "constraint": {
+       "patterns": [
+        "^(?:(ssh-dss|ssh-rsa|ecdsa-sha2-nistp256|ecdsa-sha2-nistp384|ecdsa-sha2-nistp521|ssh-ed25519|sk-ecdsa-sha2-nistp256@openssh.com|sk-ssh-ed25519@openssh.com))$"
+       ]
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "vyos_system_syslog",
+  "path": [
+   "system",
+   "syslog"
+  ],
+  "help": "System logging",
+  "keys": [],
+  "attributes": {
+   "console_facility": {
+    "node": [
+     "console",
+     "facility"
+    ],
+    "kind": "map",
+    "help": "Facility for logging",
+    "constraint": {},
+    "key": {
+     "patterns": [
+      "^(?:(auth|authpriv|cron|daemon|kern|lpr|mail|mark|news|syslog|user|uucp|local0|local1|local2|local3|local4|local5|local6|local7|all))$"
+     ],
+     "message": "Invalid facility type"
+    },
+    "children": {
+     "level": {
+      "node": [
+       "level"
+      ],
+      "kind": "string",
+      "help": "Logging level",
+      "default": "err",
+      "constraint": {
+       "patterns": [
+        "^(?:(emerg|alert|crit|err|warning|notice|info|debug|all))$"
+       ],
+       "message": "Invalid loglevel"
+      }
+     }
+    }
+   },
+   "local_facility": {
+    "node": [
+     "local",
+     "facility"
+    ],
+    "kind": "map",
+    "help": "",
+    "constraint": {},
+    "key": {},
+    "children": {
+     "level": {
+      "node": [
+       "level"
+      ],
+      "kind": "string",
+      "help": "Lowest severity of the messages, for example info, err or debug",
+      "default": "err",
+      "constraint": {}
+     }
+    }
+   },
+   "marker_disable": {
+    "node": [
+     "marker",
+     "disable"
+    ],
+    "kind": "flag",
+    "help": "Do not write marker messages",
+    "constraint": {}
+   },
+   "marker_interval": {
+    "node": [
+     "marker",
+     "interval"
+    ],
+    "kind": "int",
+    "help": "Time between two marker messages in seconds",
+    "default": "1200",
+    "constraint": {}
+   },
+   "preserve_fqdn": {
+    "node": [
+     "preserve-fqdn"
+    ],
+    "kind": "flag",
+    "help": "Write the full domain name of the host in the messages",
+    "constraint": {}
+   },
+   "remote": {
+    "node": [
+     "remote"
+    ],
+    "kind": "map",
+    "help": "",
+    "constraint": {},
+    "key": {},
+    "children": {
+     "facility": {
+      "node": [
+       "facility"
+      ],
+      "kind": "map",
+      "help": "",
+      "constraint": {},
+      "key": {},
+      "children": {
+       "level": {
+        "node": [
+         "level"
+        ],
+        "kind": "string",
+        "help": "Lowest severity of the messages, for example info, err or debug",
+        "default": "err",
+        "constraint": {}
+       }
+      }
+     },
+     "format_include_timezone": {
+      "node": [
+       "format",
+       "include-timezone"
+      ],
+      "kind": "flag",
+      "help": "Write the time zone in the messages",
+      "constraint": {}
+     },
+     "format_octet_counted": {
+      "node": [
+       "format",
+       "octet-counted"
+      ],
+      "kind": "flag",
+      "help": "Send the length of each message. This lets a message contain line breaks",
+      "constraint": {}
+     },
+     "port": {
+      "node": [
+       "port"
+      ],
+      "kind": "int",
+      "help": "Port of the server",
+      "default": "514",
+      "constraint": {}
+     },
+     "protocol": {
+      "node": [
+       "protocol"
+      ],
+      "kind": "string",
+      "help": "Protocol: udp or tcp",
+      "default": "udp",
+      "constraint": {}
+     },
+     "source_address": {
+      "node": [
+       "source-address"
+      ],
+      "kind": "string",
+      "help": "Source address of the messages",
+      "constraint": {}
+     },
+     "tls": {
+      "node": [
+       "tls"
+      ],
+      "kind": "object",
+      "help": "",
+      "constraint": {},
+      "children": {
+       "auth_mode": {
+        "node": [
+         "auth-mode"
+        ],
+        "kind": "string",
+        "help": "Authentication of the server: anon, fingerprint, certvalid or name",
+        "default": "anon",
+        "constraint": {}
+       },
+       "ca_certificate": {
+        "node": [
+         "ca-certificate"
+        ],
+        "kind": "string",
+        "help": "Name of the PKI certificate authority",
+        "constraint": {}
+       },
+       "certificate": {
+        "node": [
+         "certificate"
+        ],
+        "kind": "string",
+        "help": "Name of the PKI certificate of this router",
+        "constraint": {}
+       },
+       "permitted_peers": {
+        "node": [
+         "permitted-peer"
+        ],
+        "kind": "set",
+        "help": "Fingerprints or names of the permitted servers",
+        "constraint": {}
+       }
+      }
+     },
+     "vrf": {
+      "node": [
+       "vrf"
+      ],
+      "kind": "string",
+      "help": "VRF of the connection",
+      "constraint": {}
+     }
+    }
+   }
+  }
+ },
+ {
   "name": "vyos_vrrp_group",
   "path": [
    "high-availability",
@@ -14845,6 +16812,119 @@
   },
   "prune": [
    "high-availability"
+  ]
+ },
+ {
+  "name": "vyos_vrrp_sync_group",
+  "path": [
+   "high-availability",
+   "vrrp",
+   "sync-group",
+   "{name}"
+  ],
+  "help": "VRRP sync group",
+  "keys": [
+   {
+    "name": "name",
+    "help": "VRRP sync group",
+    "constraint": {}
+   }
+  ],
+  "attributes": {
+   "health_check_failure_count": {
+    "node": [
+     "health-check",
+     "failure-count"
+    ],
+    "kind": "string",
+    "help": "Health check failure count required for transition to fault",
+    "default": "3",
+    "constraint": {}
+   },
+   "health_check_interval": {
+    "node": [
+     "health-check",
+     "interval"
+    ],
+    "kind": "string",
+    "help": "Health check execution interval in seconds",
+    "default": "60",
+    "constraint": {}
+   },
+   "health_check_ping": {
+    "node": [
+     "health-check",
+     "ping"
+    ],
+    "kind": "string",
+    "help": "ICMP ping health check",
+    "constraint": {
+     "validators": [
+      {
+       "name": "ip-address"
+      }
+     ]
+    }
+   },
+   "health_check_script": {
+    "node": [
+     "health-check",
+     "script"
+    ],
+    "kind": "string",
+    "help": "Health check script file",
+    "constraint": {}
+   },
+   "members": {
+    "node": [
+     "member"
+    ],
+    "kind": "set",
+    "required": true,
+    "help": "Sync group member",
+    "constraint": {}
+   },
+   "transition_script_backup": {
+    "node": [
+     "transition-script",
+     "backup"
+    ],
+    "kind": "string",
+    "help": "Script to run on VRRP state transition to backup",
+    "constraint": {}
+   },
+   "transition_script_fault": {
+    "node": [
+     "transition-script",
+     "fault"
+    ],
+    "kind": "string",
+    "help": "Script to run on VRRP state transition to fault",
+    "constraint": {}
+   },
+   "transition_script_master": {
+    "node": [
+     "transition-script",
+     "master"
+    ],
+    "kind": "string",
+    "help": "Script to run on VRRP state transition to master",
+    "constraint": {}
+   },
+   "transition_script_stop": {
+    "node": [
+     "transition-script",
+     "stop"
+    ],
+    "kind": "string",
+    "help": "Script to run on VRRP state transition to stop",
+    "constraint": {}
+   }
+  },
+  "prune": [
+   "high-availability",
+   "vrrp",
+   "sync-group"
   ]
  }
 ]

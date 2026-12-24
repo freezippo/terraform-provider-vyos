@@ -137,3 +137,43 @@ func TestAccBonding(t *testing.T) {
 	b.vlans("bonding", "bond900", [][]string{{"interfaces", "bonding", "bond900"}},
 		`members = ["eth2", "eth3"]`, `mode = "802.3ad"`, `hash_policy = "layer3+4"`, `min_links = 1`)
 }
+
+// systemParts gives access to the basic settings. The tests remove them, thus use a temporary router.
+func systemParts(t *testing.T) bench {
+	t.Helper()
+	if os.Getenv("VYOS_TEST_SYSTEM") != "1" {
+		t.Skip("set VYOS_TEST_SYSTEM=1 to change and remove the host name, NTP, SSH, syslog and login settings of a temporary router")
+	}
+	return acceptance(t)
+}
+
+func TestAccSystem(t *testing.T) { systemParts(t).system() }
+
+func TestAccSystemServices(t *testing.T) { systemParts(t).systemServices() }
+
+func TestAccLogin(t *testing.T) {
+	absent(systemParts(t), []string{"system", "login", "user", "tf-test"}, []string{"system", "login", "banner"},
+		[]string{"system", "login", "radius"}, []string{"system", "login", "timeout"}).login()
+}
+
+func policies(t *testing.T) bench {
+	t.Helper()
+	if os.Getenv("VYOS_TEST_POLICIES") != "1" {
+		t.Skip("set VYOS_TEST_POLICIES=1 to add and remove protocols bfd and the policy lists on the test router")
+	}
+	return acceptance(t)
+}
+
+func TestAccLists(t *testing.T) {
+	absent(policies(t), []string{"policy", "as-path-list", "tf-test"}, []string{"policy", "community-list", "150"},
+		[]string{"policy", "extcommunity-list", "tf-test"}, []string{"policy", "large-community-list", "tf-test"}).lists()
+}
+
+func TestAccBFD(t *testing.T) { absent(policies(t), []string{"protocols", "bfd"}).bfd() }
+
+func TestAccSyncGroup(t *testing.T) {
+	if os.Getenv("VYOS_TEST_VRRP") != "1" {
+		t.Skip("set VYOS_TEST_VRRP=1 to add and remove high-availability on the test router")
+	}
+	absent(acceptance(t), []string{"high-availability"}).syncGroup("dum989")
+}

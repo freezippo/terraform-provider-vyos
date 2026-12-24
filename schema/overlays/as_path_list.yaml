@@ -1,0 +1,9 @@
+resource: vyos_as_path_list
+path: [policy, as-path-list, "{name}"]
+attributes:
+  description: {}
+  rule:
+    attributes:
+      action: { required: true }
+      description: {}
+      regex: { required: true }

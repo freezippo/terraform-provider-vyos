@@ -1,0 +1,16 @@
+resource: vyos_bfd_peer
+path: [protocols, bfd, peer, "{address}"]
+attributes:
+  echo-mode: {}
+  interval/echo-interval: {}
+  interval/multiplier: {}
+  interval/receive: {}
+  interval/transmit: {}
+  minimum-ttl: {}
+  passive: {}
+  shutdown: {}
+  multihop: {}
+  profile: {}
+  source/address: {}
+  source/interface: {}
+  vrf: {}

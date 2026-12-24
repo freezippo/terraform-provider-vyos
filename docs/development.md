@@ -58,7 +58,7 @@ This document tells you how to build, install and test the provider.
 
 ## Run the acceptance tests
 
-**Warning:** Use a test router only. The tests add and remove the interfaces from `dum900` to `dum999`. If `VYOS_TEST_PORTS=1` is set, they also change and remove the configuration of `lo`, `eth1`, `eth2`, `eth3` and `bond900`. If `VYOS_TEST_NAT=1` is set, they add and remove NAT rules, the firewall groups `tf-test` and `tf-test2`, `policy access-list 150` and `policy access-list6 tf-test`. If `VYOS_TEST_MONITORING=1` is set, they add and remove telegraf and the exporters below `service monitoring`. If `VYOS_TEST_VRRP=1` is set, they add and remove `high-availability`. If `VYOS_TEST_IPSEC=1` is set, they add and remove the names `tf-test` below `vpn ipsec`. If `VYOS_TEST_BGP=1` is set, they add and remove `protocols bgp` and the policies with the name `tf-test`. If `VYOS_TEST_SERVICES=1` is set, they add and remove `service dhcp-server` and `service dns forwarding`. If `VYOS_TEST_ROUTES=1` is set, they add and remove the static routes `198.51.100.0/24` and `2001:db8:100::/48`.
+**Warning:** Use a test router only. The tests add and remove the interfaces from `dum900` to `dum999`. If `VYOS_TEST_PORTS=1` is set, they also change and remove the configuration of `lo`, `eth1`, `eth2`, `eth3` and `bond900`. If `VYOS_TEST_NAT=1` is set, they add and remove NAT rules, the firewall groups `tf-test` and `tf-test2`, `policy access-list 150` and `policy access-list6 tf-test`. If `VYOS_TEST_MONITORING=1` is set, they add and remove telegraf and the exporters below `service monitoring`. If `VYOS_TEST_SYSTEM=1` is set, they change and then **remove** the host name, the DNS servers, `service ntp`, `service ssh` and `system syslog`, and they add and remove the user `tf-test` and the login settings. If `VYOS_TEST_POLICIES=1` is set, they add and remove `protocols bfd`, the policy lists with the name `tf-test` and `policy community-list 150`. If `VYOS_TEST_VRRP=1` is set, they add and remove `high-availability`. If `VYOS_TEST_IPSEC=1` is set, they add and remove the names `tf-test` below `vpn ipsec`. If `VYOS_TEST_BGP=1` is set, they add and remove `protocols bgp` and the policies with the name `tf-test`. If `VYOS_TEST_SERVICES=1` is set, they add and remove `service dhcp-server` and `service dns forwarding`. If `VYOS_TEST_ROUTES=1` is set, they add and remove the static routes `198.51.100.0/24` and `2001:db8:100::/48`.
 
 1. Open an SSH tunnel to the API of the test router. Replace the values in angle brackets:
 
@@ -99,6 +99,7 @@ This document tells you how to build, install and test the provider.
 | `kind: list` | Many values with a sequence, for example DNS servers. The default for many values is a set. |
 | `kind: int` | A number that has no constraint in the XML. |
 | `help` | The help text of a node that is not in the XML. |
+| `partial: true` | The path belongs to many resources, for example `system`. The resource reads, changes and removes only its attributes. |
 | `keep` | Paths that the provider never removes, for example `hw-id`. |
 | `exclude` | Paths that a different resource type manages. |
 
@@ -111,18 +112,18 @@ This document tells you how to build, install and test the provider.
 Use `vyos_config` for a path that has no typed resource:
 
 ```hcl
-resource "vyos_config" "ntp" {
-  path = ["service", "ntp"]
+resource "vyos_config" "snmp" {
+  path = ["service", "snmp"]
   config = jsonencode({
-    server         = { "time1.vyos.net" = {}, "192.0.2.5" = { pool = {} } }
-    "allow-client" = { address = ["192.0.2.0/24"] }
+    location         = "Rack 1"
+    "listen-address" = { "192.0.2.1" = { port = "161" } }
   })
 }
 ```
 
 - Write `{}` for a node without a value. Do not write `true`.
 - The sequence of the values in a list is not important: a different sequence makes no change.
-- Import ID: the path with spaces, for example `tofu import vyos_config.ntp 'service ntp'`. If an item contains a space, use a JSON list.
+- Import ID: the path with spaces, for example `tofu import vyos_config.snmp 'service snmp'`. If an item contains a space, use a JSON list.
 
 **Caution:** This resource removes each node below the path that is not in `config`. Use the longest possible path.
 

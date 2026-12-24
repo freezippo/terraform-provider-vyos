@@ -3,6 +3,8 @@ package provider
 import (
 	"context"
 	"errors"
+	"maps"
+	"slices"
 	"strings"
 
 	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
@@ -18,6 +20,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/hashicorp/terraform-plugin-go/tftypes"
 
 	"local/terraform-provider-vyos/internal/engine"
 	"local/terraform-provider-vyos/internal/schema"
@@ -143,6 +146,17 @@ func (r *commonResource) Configure(_ context.Context, req resource.ConfigureRequ
 }
 
 func (r *commonResource) ValidateConfig(ctx context.Context, req resource.ValidateConfigRequest, resp *resource.ValidateConfigResponse) {
+	if r.def.Partial {
+		// Without an attribute, the resource has no content on the router and the provider cannot find it.
+		var values map[string]tftypes.Value
+		if err := req.Config.Raw.As(&values); err != nil {
+			addError(&resp.Diagnostics, "Internal error", err)
+			return
+		}
+		if !slices.ContainsFunc(slices.Collect(maps.Keys(r.def.Attributes)), func(name string) bool { return !values[name].IsNull() }) {
+			resp.Diagnostics.AddError(emptySummary, emptyDetail)
+		}
+	}
 	if f := hooks[r.def.Name].validate; f != nil {
 		resp.Diagnostics.Append(f(ctx, req.Config)...)
 	}
@@ -257,6 +271,9 @@ func (r *commonResource) plan(ctx context.Context, plan tfsdk.Plan) ([]string, *
 	base, diags := basePath(ctx, r.def, plan)
 	want, d := toTree(ctx, r.def, plan)
 	diags.Append(d...)
+	if r.def.Partial && !diags.HasError() && len(want.Children) == 0 { // for example, a flag with the value false
+		diags.AddError(emptySummary, emptyDetail)
+	}
 	if f := hooks[r.def.Name].beforeWrite; f != nil && !diags.HasError() {
 		addError(&diags, "Incorrect configuration", f(want))
 	}
@@ -275,6 +292,11 @@ func addError(diags *diag.Diagnostics, summary string, err error) {
 		diags.AddError(summary, err.Error())
 	}
 }
+
+const (
+	emptySummary = "The resource has no content"
+	emptyDetail  = "Set a minimum of one attribute. A flag must have the value true."
+)
 
 const saveSummary = "The router did not save the configuration"
 

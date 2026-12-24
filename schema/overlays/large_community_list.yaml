@@ -1,0 +1,9 @@
+resource: vyos_large_community_list
+path: [policy, large-community-list, "{name}"]
+attributes:
+  description: {}
+  rule:
+    attributes:
+      action: { required: true }
+      description: {}
+      regex: { required: true }

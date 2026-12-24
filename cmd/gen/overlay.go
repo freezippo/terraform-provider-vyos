@@ -24,6 +24,7 @@ type overlay struct {
 	Keep       []string                    `yaml:"keep"`
 	Preset     bool                        `yaml:"preset"`
 	Prune      string                      `yaml:"prune"`
+	Partial    bool                        `yaml:"partial"`
 	Common     map[string]overlayAttribute `yaml:"common"` // only for a YAML anchor
 }
 
@@ -63,7 +64,7 @@ func (g *generator) definition(text []byte) (*schema.Definition, error) {
 	fail := func(format string, args ...any) error {
 		return fmt.Errorf("%s: %w", o.Resource, fmt.Errorf(format, args...))
 	}
-	def := &schema.Definition{Name: o.Resource, Path: o.Path, Preset: o.Preset, Keys: []schema.Key{}}
+	def := &schema.Definition{Name: o.Resource, Path: o.Path, Preset: o.Preset, Partial: o.Partial, Keys: []schema.Key{}}
 
 	names := map[string]string{} // attribute name to its source
 	var base []string            // the path without the keys
@@ -92,6 +93,10 @@ func (g *generator) definition(text []byte) (*schema.Definition, error) {
 	def.Help = g.info[strings.Join(base, "/")].Help
 	if _, ok := schema.KeyName(o.Path[len(o.Path)-1]); o.Preset && !ok {
 		return nil, fail("preset is possible only if the path ends with a key")
+	}
+
+	if o.Partial && (o.Preset || o.Prune != "" || o.Keep != nil || o.Exclude != nil) {
+		return nil, fail("partial is not possible together with preset, prune, keep or exclude")
 	}
 
 	if o.Prune != "" {

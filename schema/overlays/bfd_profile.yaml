@@ -1,0 +1,11 @@
+resource: vyos_bfd_profile
+path: [protocols, bfd, profile, "{name}"]
+attributes:
+  echo-mode: {}
+  interval/echo-interval: {}
+  interval/multiplier: {}
+  interval/receive: {}
+  interval/transmit: {}
+  minimum-ttl: {}
+  passive: {}
+  shutdown: {}

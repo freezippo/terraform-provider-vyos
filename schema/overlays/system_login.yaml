@@ -1,0 +1,28 @@
+resource: vyos_system_login
+path: [system, login]
+# The path also contains the users.
+partial: true
+attributes:
+  banner/post-login: {}
+  banner/pre-login: {}
+  max-login-session: {}
+  timeout: {}
+  radius/security-mode: {}
+  radius/source-address: { name: radius_source_addresses }
+  radius/vrf: {}
+  radius/server:
+    attributes:
+      disable: {}
+      key: { required: true, sensitive: true }
+      port: {}
+      priority: {}
+      timeout: {}
+  tacacs/security-mode: {}
+  tacacs/source-address: {}
+  tacacs/timeout: {}
+  tacacs/vrf: {}
+  tacacs/server:
+    attributes:
+      disable: {}
+      key: { required: true, sensitive: true }
+      port: {}

@@ -1,0 +1,19 @@
+resource: vyos_system_login_user
+path: [system, login, user, "{name}"]
+# VyOS changes plaintext-password to encrypted-password during the commit. Thus it is not an attribute.
+attributes:
+  authentication/encrypted-password: { name: encrypted_password, sensitive: true }
+  authentication/otp/key: { name: otp_key, sensitive: true }
+  authentication/otp/rate-limit: { name: otp_rate_limit }
+  authentication/otp/rate-time: { name: otp_rate_time }
+  authentication/otp/window-size: { name: otp_window_size }
+  authentication/principal: { name: principals, help: Principals that a user certificate can contain }
+  authentication/public-keys:
+    name: public_keys
+    attributes:
+      key: { required: true, sensitive: false }
+      options: {}
+      type: { required: true }
+  disable: {}
+  full-name: {}
+  home-directory: {}

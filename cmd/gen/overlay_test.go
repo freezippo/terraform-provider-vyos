@@ -254,6 +254,7 @@ func TestIncorrectOverlays(t *testing.T) {
 		"list of one value":  {dummy + "attributes: { mtu: { kind: list } }", "cannot become list"},
 		"prune, not a start": {route + "prune: protocols/bgp", "the start of the path"},
 		"prune, full path":   {"resource: r\npath: [service, dns, forwarding]\nprune: service/dns/forwarding", "the start of the path"},
+		"partial and prune":  {"resource: r\npath: [system, login]\npartial: true\nprune: system", "partial is not possible"},
 		"prune and preset":   {ethernet + "preset: true\nprune: interfaces", "together with preset"},
 		"preset, no key":     {"resource: r\npath: [interfaces]\npreset: true", "preset"},
 		"reserved kind":      {dummy + "attributes: { mtu: { kind: map } }", "map"},
