@@ -11365,7 +11365,7 @@
        "preferred-ip-protocol"
       ],
       "kind": "string",
-      "help": "Preferred IP protocol, ip4 or ip6",
+      "help": "Preferred IP protocol, ipv4 or ipv6",
       "default": "ip6",
       "constraint": {}
      },
@@ -11422,7 +11422,7 @@
        "preferred-ip-protocol"
       ],
       "kind": "string",
-      "help": "Preferred IP protocol, ip4 or ip6",
+      "help": "Preferred IP protocol, ipv4 or ipv6",
       "default": "ip6",
       "constraint": {}
      },

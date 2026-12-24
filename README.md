@@ -111,7 +111,8 @@ Each document contains the attributes and the import ID.
 - If a path exists on the router, import it. A create operation does not change it.
 - A new VyOS installation writes `offload` settings for each ethernet port. Thus import `vyos_interface_ethernet` first. Write the offload attributes in the configuration to keep them.
 - Each NAT rule is one resource. The provider cannot see a rule that a person adds on the router. Leave space between the rule numbers, for example 100, 110, 120.
-- Refer to a firewall group with `vyos_firewall_port_group.web.name`. VyOS rejects a rule if the group is absent, and rejects the removal of a group that is in use.
+- Refer to a firewall group with `vyos_firewall_port_group.web.name`. VyOS rejects a rule if the group is absent, and rejects the removal of a group that is in use. To change the name of a group, a prefix list or a route map that is in use, set `lifecycle { create_before_destroy = true }` in it.
+- VyOS 1.5 accepts only InfluxDB tokens with 88 characters that end with `==`. The organization name must have 3 to 51 characters, start with a letter, and must not contain a space or the digit 0.
 - Write a reference or `depends_on` if VyOS needs a different resource first:
 
   | Resource | Needs |

@@ -80,6 +80,14 @@ func TestAccNAT(t *testing.T) {
 	absent(acceptance(t), []string{"nat"}, []string{"firewall"}).nat("dum987")
 }
 
+func TestAccRenameGroup(t *testing.T) {
+	if os.Getenv("VYOS_TEST_NAT") != "1" {
+		t.Skip("set VYOS_TEST_NAT=1 to add and remove NAT rules and firewall groups on the test router")
+	}
+	groups := []string{"firewall", "group", "address-group"}
+	absent(acceptance(t), append(groups[:3:3], "tf-test"), append(groups[:3:3], "tf-test2"), []string{"nat", "destination", "rule"}).renameGroup()
+}
+
 func TestAccMonitoring(t *testing.T) {
 	if os.Getenv("VYOS_TEST_MONITORING") != "1" {
 		t.Skip("set VYOS_TEST_MONITORING=1 to add and remove telegraf and the exporters on the test router")

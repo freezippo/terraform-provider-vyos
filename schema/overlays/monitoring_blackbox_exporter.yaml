@@ -6,7 +6,7 @@ attributes:
   vrf: { help: VRF instance name }
   modules/dns/name:
     name: dns_modules
-    attributes: { query-name: { required: true, help: Name to resolve }, query-type: { help: DNS record type }, preferred-ip-protocol: { help: "Preferred IP protocol, ip4 or ip6" }, ip-protocol-fallback: { help: Permit the other IP protocol }, timeout: { kind: int, help: Timeout in seconds } }
+    attributes: { query-name: { required: true, help: Name to resolve }, query-type: { help: DNS record type }, preferred-ip-protocol: { help: "Preferred IP protocol, ipv4 or ipv6" }, ip-protocol-fallback: { help: Permit the other IP protocol }, timeout: { kind: int, help: Timeout in seconds } }
   modules/icmp/name:
     name: icmp_modules
-    attributes: { preferred-ip-protocol: { help: "Preferred IP protocol, ip4 or ip6" }, ip-protocol-fallback: { help: Permit the other IP protocol }, timeout: { kind: int, help: Timeout in seconds } }
+    attributes: { preferred-ip-protocol: { help: "Preferred IP protocol, ipv4 or ipv6" }, ip-protocol-fallback: { help: Permit the other IP protocol }, timeout: { kind: int, help: Timeout in seconds } }

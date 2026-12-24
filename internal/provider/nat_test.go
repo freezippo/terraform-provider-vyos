@@ -170,3 +170,22 @@ func TestNATRuleExists(t *testing.T) {
 		t.Error("the provider changed the router")
 	}
 }
+
+// VyOS rejects the removal of a group that is in use. Thus a new name needs create_before_destroy.
+func (b bench) renameGroup() {
+	b.t.Helper()
+	config := func(name string) string {
+		return b.config(block("firewall_address_group", "test", fmt.Sprintf("name = %q", name), `addresses = ["192.0.2.9"]`, "lifecycle { create_before_destroy = true }"),
+			block("nat_destination_rule", "test", "rule = 100", "destination_group_address_group = vyos_firewall_address_group.test.name", `translation_address = "198.51.100.1"`))
+	}
+	groups := []string{"firewall", "group", "address-group"}
+	b.testPaths([][]string{append(groups[:3:3], "tf-test"), append(groups[:3:3], "tf-test2"), {"nat", "destination", "rule"}},
+		resource.TestStep{Config: config("tf-test"), Check: b.on(groups, "tf-test")},
+		resource.TestStep{Config: config("tf-test2"), Check: b.on(groups, "tf-test2", "!tf-test")},
+	)
+}
+
+func TestRenameGroup(t *testing.T) {
+	_, b := simulated(t)
+	b.renameGroup()
+}
