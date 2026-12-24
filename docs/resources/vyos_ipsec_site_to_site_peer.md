@@ -30,7 +30,7 @@ tofu import vyos_ipsec_site_to_site_peer.example '<name>'
 | `authentication_x509_certificate` | string | Certificate in PKI configuration. |
 | `authentication_x509_passphrase` | string, sensitive | Private key passphrase. |
 | `childless` | string |  |
-| `connection_type` | string | Connection type. Rule: the pattern ^(?:(initiate\|respond\|none))$. |
+| `connection_type` | string | Connection type. |
 | `default_esp_group` | string | Defult ESP group name. |
 | `description` | string | Description. Rule: Description too long (limit 255 characters). |
 | `dhcp_interface` | string | DHCP interface supplying next-hop IP address. |

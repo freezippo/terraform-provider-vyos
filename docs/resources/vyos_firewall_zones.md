@@ -1,22 +1,29 @@
-# vyos_firewall_zone
+# vyos_firewall_zones
 
 <!-- cmd/gen makes this file. Do not change it. -->
 
-Zone-policy.
+Firewall.
 
-VyOS path: `firewall zone {name}`
+VyOS path: `firewall`
+
+This resource manages only the attributes below. It ignores all other nodes of the path. The destroy operation removes only these attributes.
 
 ## Import
 
 ```bash
-tofu import vyos_firewall_zone.example '<name>'
+tofu import vyos_firewall_zones.example 'firewall'
 ```
 
 ## Attributes
 
 | Attribute | Type | Description |
 |---|---|---|
-| `name` | string, required | Zone-policy. A change replaces the resource. Rule: the pattern ^(?:[a-zA-Z0-9][\w\-\.]\*)$. |
+| `zones` | map of objects, required | Zone-policy. Key rule: the pattern ^(?:[a-zA-Z0-9][\w\-\.]\*)$. See the section below. |
+
+### `zones.<key>`
+
+| Attribute | Type | Description |
+|---|---|---|
 | `default_action` | string | Default-action for traffic coming into this zone. Rule: the pattern ^(?:(drop\|reject))$. VyOS default: `drop`. |
 | `default_log` | bool | Log packets hitting default-action. |
 | `description` | string | Description. Rule: Description too long (limit 255 characters). |
@@ -28,7 +35,7 @@ tofu import vyos_firewall_zone.example '<name>'
 | `local_zone` | bool | Zone to be local-zone. |
 | `vrfs` | set of string | VRFs in this zone. |
 
-### `from.<key>`
+### `zones.<key>.from.<key>`
 
 | Attribute | Type | Description |
 |---|---|---|

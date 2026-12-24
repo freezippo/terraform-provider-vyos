@@ -29,10 +29,10 @@ tofu import vyos_bgp_neighbor.example '<address>'
 | `enforce_first_as` | bool | Ensure the first AS in the AS path matches the peer AS. |
 | `graceful_restart` | string | BGP graceful restart functionality. Rule: the pattern ^(?:(enable\|disable\|restart-helper))$. |
 | `interface_peer_group` | string | Peer group for this peer. |
-| `interface_remote_as` | string | Neighbor BGP AS number. Rule: Invalid AS number. |
+| `interface_remote_as` | string | Neighbor BGP AS number. |
 | `interface_source_interface` | string | Interface used to establish connection. |
 | `interface_v6only_peer_group` | string | Peer group for this peer. |
-| `interface_v6only_remote_as` | string | Neighbor BGP AS number. Rule: Invalid AS number. |
+| `interface_v6only_remote_as` | string | Neighbor BGP AS number. |
 | `ipv4_unicast` | object | IPv4 BGP neighbor parameters. See the section below. |
 | `ipv6_unicast` | object | IPv6 BGP neighbor parameters. See the section below. |
 | `local_as` | map of objects | Specify alternate ASN for this BGP process. Key rule: the range 1 to 4294967294. See the section below. |
@@ -44,7 +44,7 @@ tofu import vyos_bgp_neighbor.example '<address>'
 | `path_attribute_treat_as_withdraw` | number | Treat-as-withdraw any incoming BGP UPDATE messages that contain the specified attribute. Rule: the range 1 to 255. |
 | `peer_group` | string | Peer group for this peer. |
 | `port` | number | Port number used by connection. Rule: Port number must be in range 1 to 65535. |
-| `remote_as` | string | Neighbor BGP AS number. Rule: Invalid AS number. |
+| `remote_as` | string | Neighbor BGP AS number. |
 | `shutdown` | bool | Administratively shutdown this neighbor. |
 | `solo` | bool | Do not send back prefixes learned from the neighbor. |
 | `strict_capability_match` | bool | Enable strict capability negotiation. |

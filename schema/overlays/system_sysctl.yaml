@@ -1,0 +1,8 @@
+resource: vyos_system_sysctl
+path: [system, sysctl]
+attributes:
+  parameter:
+    name: parameters
+    required: true
+    attributes:
+      value: { required: true }

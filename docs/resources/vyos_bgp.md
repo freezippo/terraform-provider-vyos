@@ -309,7 +309,7 @@ tofu import vyos_bgp.example 'protocols bgp'
 | `path_attribute_discard` | set of string | Drop specified attributes from incoming UPDATE messages. Rule: the range 1 to 255. |
 | `path_attribute_treat_as_withdraw` | number | Treat-as-withdraw any incoming BGP UPDATE messages that contain the specified attribute. Rule: the range 1 to 255. |
 | `port` | number | Port number used by connection. Rule: Port number must be in range 1 to 65535. |
-| `remote_as` | string | Neighbor BGP AS number. Rule: Invalid AS number. |
+| `remote_as` | string | Neighbor BGP AS number. |
 | `shutdown` | bool | Administratively shutdown this neighbor. |
 | `solo` | bool |  |
 | `ttl_security_hops` | number | Number of the maximum number of hops to the BGP peer. Rule: the range 1 to 254. |

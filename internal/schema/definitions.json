@@ -3409,18 +3409,7 @@
       ],
       "kind": "string",
       "help": "Neighbor BGP AS number",
-      "constraint": {
-       "patterns": [
-        "^(?:(external|internal))$"
-       ],
-       "ranges": [
-        [
-         1,
-         4294967294
-        ]
-       ],
-       "message": "Invalid AS number"
-      }
+      "constraint": {}
      },
      "shutdown": {
       "node": [
@@ -3684,18 +3673,7 @@
     ],
     "kind": "string",
     "help": "Neighbor BGP AS number",
-    "constraint": {
-     "patterns": [
-      "^(?:(external|internal))$"
-     ],
-     "ranges": [
-      [
-       1,
-       4294967294
-      ]
-     ],
-     "message": "Invalid AS number"
-    }
+    "constraint": {}
    },
    "interface_source_interface": {
     "node": [
@@ -3724,18 +3702,7 @@
     ],
     "kind": "string",
     "help": "Neighbor BGP AS number",
-    "constraint": {
-     "patterns": [
-      "^(?:(external|internal))$"
-     ],
-     "ranges": [
-      [
-       1,
-       4294967294
-      ]
-     ],
-     "message": "Invalid AS number"
-    }
+    "constraint": {}
    },
    "ipv4_unicast": {
     "node": [
@@ -4741,18 +4708,7 @@
     ],
     "kind": "string",
     "help": "Neighbor BGP AS number",
-    "constraint": {
-     "patterns": [
-      "^(?:(external|internal))$"
-     ],
-     "ranges": [
-      [
-       1,
-       4294967294
-      ]
-     ],
-     "message": "Invalid AS number"
-    }
+    "constraint": {}
    },
    "shutdown": {
     "node": [
@@ -19021,70 +18977,115 @@
   }
  },
  {
-  "name": "vyos_firewall_zone",
+  "name": "vyos_firewall_zones",
   "path": [
-   "firewall",
-   "zone",
-   "{name}"
+   "firewall"
   ],
-  "help": "Zone-policy",
-  "keys": [
-   {
-    "name": "name",
+  "help": "Firewall",
+  "keys": [],
+  "attributes": {
+   "zones": {
+    "node": [
+     "zone"
+    ],
+    "kind": "map",
+    "required": true,
     "help": "Zone-policy",
-    "constraint": {
+    "constraint": {},
+    "key": {
      "patterns": [
       "^(?:[a-zA-Z0-9][\\w\\-\\.]*)$"
      ]
-    }
-   }
-  ],
-  "attributes": {
-   "default_action": {
-    "node": [
-     "default-action"
-    ],
-    "kind": "string",
-    "help": "Default-action for traffic coming into this zone",
-    "default": "drop",
-    "constraint": {
-     "patterns": [
-      "^(?:(drop|reject))$"
-     ]
-    }
-   },
-   "default_log": {
-    "node": [
-     "default-log"
-    ],
-    "kind": "flag",
-    "help": "Log packets hitting default-action",
-    "constraint": {}
-   },
-   "description": {
-    "node": [
-     "description"
-    ],
-    "kind": "string",
-    "help": "Description",
-    "constraint": {
-     "patterns": [
-      "^(?:.{0,255})$"
-     ],
-     "message": "Description too long (limit 255 characters)"
-    }
-   },
-   "from": {
-    "node": [
-     "from"
-    ],
-    "kind": "map",
-    "help": "Zone from which to filter traffic",
-    "constraint": {},
-    "key": {},
+    },
     "children": {
-     "ipv4_ruleset": {
+     "default_action": {
       "node": [
+       "default-action"
+      ],
+      "kind": "string",
+      "help": "Default-action for traffic coming into this zone",
+      "default": "drop",
+      "constraint": {
+       "patterns": [
+        "^(?:(drop|reject))$"
+       ]
+      }
+     },
+     "default_log": {
+      "node": [
+       "default-log"
+      ],
+      "kind": "flag",
+      "help": "Log packets hitting default-action",
+      "constraint": {}
+     },
+     "description": {
+      "node": [
+       "description"
+      ],
+      "kind": "string",
+      "help": "Description",
+      "constraint": {
+       "patterns": [
+        "^(?:.{0,255})$"
+       ],
+       "message": "Description too long (limit 255 characters)"
+      }
+     },
+     "from": {
+      "node": [
+       "from"
+      ],
+      "kind": "map",
+      "help": "Zone from which to filter traffic",
+      "constraint": {},
+      "key": {},
+      "children": {
+       "ipv4_ruleset": {
+        "node": [
+         "firewall",
+         "name"
+        ],
+        "kind": "string",
+        "help": "IPv4 firewall ruleset",
+        "constraint": {}
+       },
+       "ipv6_ruleset": {
+        "node": [
+         "firewall",
+         "ipv6-name"
+        ],
+        "kind": "string",
+        "help": "IPv6 firewall ruleset",
+        "constraint": {}
+       }
+      }
+     },
+     "interfaces": {
+      "node": [
+       "member",
+       "interface"
+      ],
+      "kind": "set",
+      "help": "Interfaces in this zone",
+      "constraint": {}
+     },
+     "intra_zone_action": {
+      "node": [
+       "intra-zone-filtering",
+       "action"
+      ],
+      "kind": "string",
+      "help": "Action for intra-zone traffic",
+      "constraint": {
+       "patterns": [
+        "^(?:(accept|drop))$"
+       ]
+      }
+     },
+     "intra_zone_ipv4_ruleset": {
+      "node": [
+       "intra-zone-filtering",
        "firewall",
        "name"
       ],
@@ -19092,77 +19093,37 @@
       "help": "IPv4 firewall ruleset",
       "constraint": {}
      },
-     "ipv6_ruleset": {
+     "intra_zone_ipv6_ruleset": {
       "node": [
+       "intra-zone-filtering",
        "firewall",
        "ipv6-name"
       ],
       "kind": "string",
       "help": "IPv6 firewall ruleset",
       "constraint": {}
+     },
+     "local_zone": {
+      "node": [
+       "local-zone"
+      ],
+      "kind": "flag",
+      "help": "Zone to be local-zone",
+      "constraint": {}
+     },
+     "vrfs": {
+      "node": [
+       "member",
+       "vrf"
+      ],
+      "kind": "set",
+      "help": "VRFs in this zone",
+      "constraint": {}
      }
     }
-   },
-   "interfaces": {
-    "node": [
-     "member",
-     "interface"
-    ],
-    "kind": "set",
-    "help": "Interfaces in this zone",
-    "constraint": {}
-   },
-   "intra_zone_action": {
-    "node": [
-     "intra-zone-filtering",
-     "action"
-    ],
-    "kind": "string",
-    "help": "Action for intra-zone traffic",
-    "constraint": {
-     "patterns": [
-      "^(?:(accept|drop))$"
-     ]
-    }
-   },
-   "intra_zone_ipv4_ruleset": {
-    "node": [
-     "intra-zone-filtering",
-     "firewall",
-     "name"
-    ],
-    "kind": "string",
-    "help": "IPv4 firewall ruleset",
-    "constraint": {}
-   },
-   "intra_zone_ipv6_ruleset": {
-    "node": [
-     "intra-zone-filtering",
-     "firewall",
-     "ipv6-name"
-    ],
-    "kind": "string",
-    "help": "IPv6 firewall ruleset",
-    "constraint": {}
-   },
-   "local_zone": {
-    "node": [
-     "local-zone"
-    ],
-    "kind": "flag",
-    "help": "Zone to be local-zone",
-    "constraint": {}
-   },
-   "vrfs": {
-    "node": [
-     "member",
-     "vrf"
-    ],
-    "kind": "set",
-    "help": "VRFs in this zone",
-    "constraint": {}
    }
-  }
+  },
+  "partial": true
  },
  {
   "name": "vyos_interface_bonding",
@@ -25900,11 +25861,7 @@
     ],
     "kind": "string",
     "help": "Connection type",
-    "constraint": {
-     "patterns": [
-      "^(?:(initiate|respond|none))$"
-     ]
-    }
+    "constraint": {}
    },
    "default_esp_group": {
     "node": [
@@ -33099,6 +33056,1478 @@
   "partial": true
  },
  {
+  "name": "vyos_system_conntrack",
+  "path": [
+   "system",
+   "conntrack"
+  ],
+  "help": "Connection Tracking Engine Options",
+  "keys": [],
+  "attributes": {
+   "expect_table_size": {
+    "node": [
+     "expect-table-size"
+    ],
+    "kind": "int",
+    "help": "Size of connection tracking expect table",
+    "default": "2048",
+    "constraint": {
+     "ranges": [
+      [
+       1,
+       50000000
+      ]
+     ]
+    }
+   },
+   "flow_accounting": {
+    "node": [
+     "flow-accounting"
+    ],
+    "kind": "flag",
+    "help": "Enable connection tracking flow accounting",
+    "constraint": {}
+   },
+   "hash_size": {
+    "node": [
+     "hash-size"
+    ],
+    "kind": "int",
+    "help": "Hash size for connection tracking table",
+    "default": "65536",
+    "constraint": {
+     "ranges": [
+      [
+       1,
+       50000000
+      ]
+     ]
+    }
+   },
+   "ignore_ipv4_rules": {
+    "node": [
+     "ignore",
+     "ipv4",
+     "rule"
+    ],
+    "kind": "map",
+    "help": "Rule number",
+    "constraint": {},
+    "key": {
+     "ranges": [
+      [
+       1,
+       999999
+      ]
+     ],
+     "message": "Ignore rule number must be between 1 and 999999"
+    },
+    "children": {
+     "description": {
+      "node": [
+       "description"
+      ],
+      "kind": "string",
+      "help": "Description",
+      "constraint": {
+       "patterns": [
+        "^(?:.{0,255})$"
+       ],
+       "message": "Description too long (limit 255 characters)"
+      }
+     },
+     "destination_address": {
+      "node": [
+       "destination",
+       "address"
+      ],
+      "kind": "string",
+      "help": "IP address, subnet, or range",
+      "constraint": {}
+     },
+     "destination_group_address_group": {
+      "node": [
+       "destination",
+       "group",
+       "address-group"
+      ],
+      "kind": "string",
+      "help": "Group of addresses",
+      "constraint": {}
+     },
+     "destination_group_domain_group": {
+      "node": [
+       "destination",
+       "group",
+       "domain-group"
+      ],
+      "kind": "string",
+      "help": "Group of domains",
+      "constraint": {}
+     },
+     "destination_group_network_group": {
+      "node": [
+       "destination",
+       "group",
+       "network-group"
+      ],
+      "kind": "string",
+      "help": "Group of networks",
+      "constraint": {}
+     },
+     "destination_group_port_group": {
+      "node": [
+       "destination",
+       "group",
+       "port-group"
+      ],
+      "kind": "string",
+      "help": "Group of ports",
+      "constraint": {}
+     },
+     "destination_port": {
+      "node": [
+       "destination",
+       "port"
+      ],
+      "kind": "string",
+      "help": "Port number",
+      "constraint": {}
+     },
+     "inbound_interface": {
+      "node": [
+       "inbound-interface"
+      ],
+      "kind": "string",
+      "help": "Interface to ignore connections tracking on",
+      "constraint": {}
+     },
+     "protocol": {
+      "node": [
+       "protocol"
+      ],
+      "kind": "string",
+      "help": "Protocol",
+      "constraint": {}
+     },
+     "source_address": {
+      "node": [
+       "source",
+       "address"
+      ],
+      "kind": "string",
+      "help": "IP address, subnet, or range",
+      "constraint": {}
+     },
+     "source_group_address_group": {
+      "node": [
+       "source",
+       "group",
+       "address-group"
+      ],
+      "kind": "string",
+      "help": "Group of addresses",
+      "constraint": {}
+     },
+     "source_group_domain_group": {
+      "node": [
+       "source",
+       "group",
+       "domain-group"
+      ],
+      "kind": "string",
+      "help": "Group of domains",
+      "constraint": {}
+     },
+     "source_group_network_group": {
+      "node": [
+       "source",
+       "group",
+       "network-group"
+      ],
+      "kind": "string",
+      "help": "Group of networks",
+      "constraint": {}
+     },
+     "source_group_port_group": {
+      "node": [
+       "source",
+       "group",
+       "port-group"
+      ],
+      "kind": "string",
+      "help": "Group of ports",
+      "constraint": {}
+     },
+     "source_port": {
+      "node": [
+       "source",
+       "port"
+      ],
+      "kind": "string",
+      "help": "Port number",
+      "constraint": {}
+     },
+     "tcp_flags_ack": {
+      "node": [
+       "tcp",
+       "flags",
+       "ack"
+      ],
+      "kind": "flag",
+      "help": "Acknowledge flag",
+      "constraint": {}
+     },
+     "tcp_flags_cwr": {
+      "node": [
+       "tcp",
+       "flags",
+       "cwr"
+      ],
+      "kind": "flag",
+      "help": "Congestion Window Reduced flag",
+      "constraint": {}
+     },
+     "tcp_flags_ecn": {
+      "node": [
+       "tcp",
+       "flags",
+       "ecn"
+      ],
+      "kind": "flag",
+      "help": "Explicit Congestion Notification flag",
+      "constraint": {}
+     },
+     "tcp_flags_fin": {
+      "node": [
+       "tcp",
+       "flags",
+       "fin"
+      ],
+      "kind": "flag",
+      "help": "Finish flag",
+      "constraint": {}
+     },
+     "tcp_flags_not_ack": {
+      "node": [
+       "tcp",
+       "flags",
+       "not",
+       "ack"
+      ],
+      "kind": "flag",
+      "help": "Acknowledge flag",
+      "constraint": {}
+     },
+     "tcp_flags_not_cwr": {
+      "node": [
+       "tcp",
+       "flags",
+       "not",
+       "cwr"
+      ],
+      "kind": "flag",
+      "help": "Congestion Window Reduced flag",
+      "constraint": {}
+     },
+     "tcp_flags_not_ecn": {
+      "node": [
+       "tcp",
+       "flags",
+       "not",
+       "ecn"
+      ],
+      "kind": "flag",
+      "help": "Explicit Congestion Notification flag",
+      "constraint": {}
+     },
+     "tcp_flags_not_fin": {
+      "node": [
+       "tcp",
+       "flags",
+       "not",
+       "fin"
+      ],
+      "kind": "flag",
+      "help": "Finish flag",
+      "constraint": {}
+     },
+     "tcp_flags_not_psh": {
+      "node": [
+       "tcp",
+       "flags",
+       "not",
+       "psh"
+      ],
+      "kind": "flag",
+      "help": "Push flag",
+      "constraint": {}
+     },
+     "tcp_flags_not_rst": {
+      "node": [
+       "tcp",
+       "flags",
+       "not",
+       "rst"
+      ],
+      "kind": "flag",
+      "help": "Reset flag",
+      "constraint": {}
+     },
+     "tcp_flags_not_syn": {
+      "node": [
+       "tcp",
+       "flags",
+       "not",
+       "syn"
+      ],
+      "kind": "flag",
+      "help": "Synchronise flag",
+      "constraint": {}
+     },
+     "tcp_flags_not_urg": {
+      "node": [
+       "tcp",
+       "flags",
+       "not",
+       "urg"
+      ],
+      "kind": "flag",
+      "help": "Urgent flag",
+      "constraint": {}
+     },
+     "tcp_flags_psh": {
+      "node": [
+       "tcp",
+       "flags",
+       "psh"
+      ],
+      "kind": "flag",
+      "help": "Push flag",
+      "constraint": {}
+     },
+     "tcp_flags_rst": {
+      "node": [
+       "tcp",
+       "flags",
+       "rst"
+      ],
+      "kind": "flag",
+      "help": "Reset flag",
+      "constraint": {}
+     },
+     "tcp_flags_syn": {
+      "node": [
+       "tcp",
+       "flags",
+       "syn"
+      ],
+      "kind": "flag",
+      "help": "Synchronise flag",
+      "constraint": {}
+     },
+     "tcp_flags_urg": {
+      "node": [
+       "tcp",
+       "flags",
+       "urg"
+      ],
+      "kind": "flag",
+      "help": "Urgent flag",
+      "constraint": {}
+     }
+    }
+   },
+   "ignore_ipv6_rules": {
+    "node": [
+     "ignore",
+     "ipv6",
+     "rule"
+    ],
+    "kind": "map",
+    "help": "Rule number",
+    "constraint": {},
+    "key": {
+     "ranges": [
+      [
+       1,
+       999999
+      ]
+     ],
+     "message": "Ignore rule number must be between 1 and 999999"
+    },
+    "children": {
+     "description": {
+      "node": [
+       "description"
+      ],
+      "kind": "string",
+      "help": "Description",
+      "constraint": {
+       "patterns": [
+        "^(?:.{0,255})$"
+       ],
+       "message": "Description too long (limit 255 characters)"
+      }
+     },
+     "destination_address": {
+      "node": [
+       "destination",
+       "address"
+      ],
+      "kind": "string",
+      "help": "IP address, subnet, or range",
+      "constraint": {}
+     },
+     "destination_group_address_group": {
+      "node": [
+       "destination",
+       "group",
+       "address-group"
+      ],
+      "kind": "string",
+      "help": "Group of addresses",
+      "constraint": {}
+     },
+     "destination_group_network_group": {
+      "node": [
+       "destination",
+       "group",
+       "network-group"
+      ],
+      "kind": "string",
+      "help": "Group of networks",
+      "constraint": {}
+     },
+     "destination_port": {
+      "node": [
+       "destination",
+       "port"
+      ],
+      "kind": "string",
+      "help": "Port number",
+      "constraint": {}
+     },
+     "inbound_interface": {
+      "node": [
+       "inbound-interface"
+      ],
+      "kind": "string",
+      "help": "Interface to ignore connections tracking on",
+      "constraint": {}
+     },
+     "protocol": {
+      "node": [
+       "protocol"
+      ],
+      "kind": "string",
+      "help": "Protocol",
+      "constraint": {}
+     },
+     "source_address": {
+      "node": [
+       "source",
+       "address"
+      ],
+      "kind": "string",
+      "help": "IP address, subnet, or range",
+      "constraint": {}
+     },
+     "source_group_address_group": {
+      "node": [
+       "source",
+       "group",
+       "address-group"
+      ],
+      "kind": "string",
+      "help": "Group of addresses",
+      "constraint": {}
+     },
+     "source_group_network_group": {
+      "node": [
+       "source",
+       "group",
+       "network-group"
+      ],
+      "kind": "string",
+      "help": "Group of networks",
+      "constraint": {}
+     },
+     "source_port": {
+      "node": [
+       "source",
+       "port"
+      ],
+      "kind": "string",
+      "help": "Port number",
+      "constraint": {}
+     },
+     "tcp_flags_ack": {
+      "node": [
+       "tcp",
+       "flags",
+       "ack"
+      ],
+      "kind": "flag",
+      "help": "Acknowledge flag",
+      "constraint": {}
+     },
+     "tcp_flags_cwr": {
+      "node": [
+       "tcp",
+       "flags",
+       "cwr"
+      ],
+      "kind": "flag",
+      "help": "Congestion Window Reduced flag",
+      "constraint": {}
+     },
+     "tcp_flags_ecn": {
+      "node": [
+       "tcp",
+       "flags",
+       "ecn"
+      ],
+      "kind": "flag",
+      "help": "Explicit Congestion Notification flag",
+      "constraint": {}
+     },
+     "tcp_flags_fin": {
+      "node": [
+       "tcp",
+       "flags",
+       "fin"
+      ],
+      "kind": "flag",
+      "help": "Finish flag",
+      "constraint": {}
+     },
+     "tcp_flags_not_ack": {
+      "node": [
+       "tcp",
+       "flags",
+       "not",
+       "ack"
+      ],
+      "kind": "flag",
+      "help": "Acknowledge flag",
+      "constraint": {}
+     },
+     "tcp_flags_not_cwr": {
+      "node": [
+       "tcp",
+       "flags",
+       "not",
+       "cwr"
+      ],
+      "kind": "flag",
+      "help": "Congestion Window Reduced flag",
+      "constraint": {}
+     },
+     "tcp_flags_not_ecn": {
+      "node": [
+       "tcp",
+       "flags",
+       "not",
+       "ecn"
+      ],
+      "kind": "flag",
+      "help": "Explicit Congestion Notification flag",
+      "constraint": {}
+     },
+     "tcp_flags_not_fin": {
+      "node": [
+       "tcp",
+       "flags",
+       "not",
+       "fin"
+      ],
+      "kind": "flag",
+      "help": "Finish flag",
+      "constraint": {}
+     },
+     "tcp_flags_not_psh": {
+      "node": [
+       "tcp",
+       "flags",
+       "not",
+       "psh"
+      ],
+      "kind": "flag",
+      "help": "Push flag",
+      "constraint": {}
+     },
+     "tcp_flags_not_rst": {
+      "node": [
+       "tcp",
+       "flags",
+       "not",
+       "rst"
+      ],
+      "kind": "flag",
+      "help": "Reset flag",
+      "constraint": {}
+     },
+     "tcp_flags_not_syn": {
+      "node": [
+       "tcp",
+       "flags",
+       "not",
+       "syn"
+      ],
+      "kind": "flag",
+      "help": "Synchronise flag",
+      "constraint": {}
+     },
+     "tcp_flags_not_urg": {
+      "node": [
+       "tcp",
+       "flags",
+       "not",
+       "urg"
+      ],
+      "kind": "flag",
+      "help": "Urgent flag",
+      "constraint": {}
+     },
+     "tcp_flags_psh": {
+      "node": [
+       "tcp",
+       "flags",
+       "psh"
+      ],
+      "kind": "flag",
+      "help": "Push flag",
+      "constraint": {}
+     },
+     "tcp_flags_rst": {
+      "node": [
+       "tcp",
+       "flags",
+       "rst"
+      ],
+      "kind": "flag",
+      "help": "Reset flag",
+      "constraint": {}
+     },
+     "tcp_flags_syn": {
+      "node": [
+       "tcp",
+       "flags",
+       "syn"
+      ],
+      "kind": "flag",
+      "help": "Synchronise flag",
+      "constraint": {}
+     },
+     "tcp_flags_urg": {
+      "node": [
+       "tcp",
+       "flags",
+       "urg"
+      ],
+      "kind": "flag",
+      "help": "Urgent flag",
+      "constraint": {}
+     }
+    }
+   },
+   "log_event_destroy_icmp": {
+    "node": [
+     "log",
+     "event",
+     "destroy",
+     "icmp"
+    ],
+    "kind": "flag",
+    "help": "Log the deletion of ICMP connections",
+    "constraint": {}
+   },
+   "log_event_destroy_other": {
+    "node": [
+     "log",
+     "event",
+     "destroy",
+     "other"
+    ],
+    "kind": "flag",
+    "help": "Log the deletion of other connections",
+    "constraint": {}
+   },
+   "log_event_destroy_tcp": {
+    "node": [
+     "log",
+     "event",
+     "destroy",
+     "tcp"
+    ],
+    "kind": "flag",
+    "help": "Log the deletion of TCP connections",
+    "constraint": {}
+   },
+   "log_event_destroy_udp": {
+    "node": [
+     "log",
+     "event",
+     "destroy",
+     "udp"
+    ],
+    "kind": "flag",
+    "help": "Log the deletion of UDP connections",
+    "constraint": {}
+   },
+   "log_event_new_icmp": {
+    "node": [
+     "log",
+     "event",
+     "new",
+     "icmp"
+    ],
+    "kind": "flag",
+    "help": "Log the creation of ICMP connections",
+    "constraint": {}
+   },
+   "log_event_new_other": {
+    "node": [
+     "log",
+     "event",
+     "new",
+     "other"
+    ],
+    "kind": "flag",
+    "help": "Log the creation of other connections",
+    "constraint": {}
+   },
+   "log_event_new_tcp": {
+    "node": [
+     "log",
+     "event",
+     "new",
+     "tcp"
+    ],
+    "kind": "flag",
+    "help": "Log the creation of TCP connections",
+    "constraint": {}
+   },
+   "log_event_new_udp": {
+    "node": [
+     "log",
+     "event",
+     "new",
+     "udp"
+    ],
+    "kind": "flag",
+    "help": "Log the creation of UDP connections",
+    "constraint": {}
+   },
+   "log_event_update_icmp": {
+    "node": [
+     "log",
+     "event",
+     "update",
+     "icmp"
+    ],
+    "kind": "flag",
+    "help": "Log the update of ICMP connections",
+    "constraint": {}
+   },
+   "log_event_update_other": {
+    "node": [
+     "log",
+     "event",
+     "update",
+     "other"
+    ],
+    "kind": "flag",
+    "help": "Log the update of other connections",
+    "constraint": {}
+   },
+   "log_event_update_tcp": {
+    "node": [
+     "log",
+     "event",
+     "update",
+     "tcp"
+    ],
+    "kind": "flag",
+    "help": "Log the update of TCP connections",
+    "constraint": {}
+   },
+   "log_event_update_udp": {
+    "node": [
+     "log",
+     "event",
+     "update",
+     "udp"
+    ],
+    "kind": "flag",
+    "help": "Log the update of UDP connections",
+    "constraint": {}
+   },
+   "log_level": {
+    "node": [
+     "log",
+     "log-level"
+    ],
+    "kind": "string",
+    "help": "Log level: info or debug",
+    "constraint": {}
+   },
+   "log_queue_size": {
+    "node": [
+     "log",
+     "queue-size"
+    ],
+    "kind": "int",
+    "help": "Size of the internal message queue",
+    "constraint": {}
+   },
+   "log_timestamp": {
+    "node": [
+     "log",
+     "timestamp"
+    ],
+    "kind": "flag",
+    "help": "Add timestamps to the logged connections",
+    "constraint": {}
+   },
+   "modules_ftp": {
+    "node": [
+     "modules",
+     "ftp"
+    ],
+    "kind": "flag",
+    "help": "FTP connection tracking",
+    "constraint": {}
+   },
+   "modules_h323": {
+    "node": [
+     "modules",
+     "h323"
+    ],
+    "kind": "flag",
+    "help": "H.323 connection tracking",
+    "constraint": {}
+   },
+   "modules_nfs": {
+    "node": [
+     "modules",
+     "nfs"
+    ],
+    "kind": "flag",
+    "help": "NFS connection tracking",
+    "constraint": {}
+   },
+   "modules_pptp": {
+    "node": [
+     "modules",
+     "pptp"
+    ],
+    "kind": "flag",
+    "help": "PPTP connection tracking",
+    "constraint": {}
+   },
+   "modules_rtsp": {
+    "node": [
+     "modules",
+     "rtsp"
+    ],
+    "kind": "flag",
+    "help": "RTSP connection tracking",
+    "constraint": {}
+   },
+   "modules_sip": {
+    "node": [
+     "modules",
+     "sip"
+    ],
+    "kind": "flag",
+    "help": "SIP connection tracking",
+    "constraint": {}
+   },
+   "modules_sqlnet": {
+    "node": [
+     "modules",
+     "sqlnet"
+    ],
+    "kind": "flag",
+    "help": "SQLnet connection tracking",
+    "constraint": {}
+   },
+   "modules_tftp": {
+    "node": [
+     "modules",
+     "tftp"
+    ],
+    "kind": "flag",
+    "help": "TFTP connection tracking",
+    "constraint": {}
+   },
+   "table_size": {
+    "node": [
+     "table-size"
+    ],
+    "kind": "int",
+    "help": "Size of connection tracking table",
+    "default": "262144",
+    "constraint": {
+     "ranges": [
+      [
+       1,
+       50000000
+      ]
+     ]
+    }
+   },
+   "tcp_half_open_connections": {
+    "node": [
+     "tcp",
+     "half-open-connections"
+    ],
+    "kind": "int",
+    "help": "Maximum number of TCP half-open connections",
+    "default": "512",
+    "constraint": {
+     "ranges": [
+      [
+       1,
+       2147483647
+      ]
+     ]
+    }
+   },
+   "tcp_loose": {
+    "node": [
+     "tcp",
+     "loose"
+    ],
+    "kind": "string",
+    "help": "Policy to track previously established connections",
+    "default": "enable",
+    "constraint": {
+     "patterns": [
+      "^(?:(enable|disable))$"
+     ]
+    }
+   },
+   "tcp_max_retrans": {
+    "node": [
+     "tcp",
+     "max-retrans"
+    ],
+    "kind": "int",
+    "help": "Maximum number of packets that can be retransmitted without received an ACK",
+    "default": "3",
+    "constraint": {
+     "ranges": [
+      [
+       1,
+       255
+      ]
+     ]
+    }
+   },
+   "timeout_ipv4_rules": {
+    "node": [
+     "timeout",
+     "custom",
+     "ipv4",
+     "rule"
+    ],
+    "kind": "map",
+    "help": "Rule number",
+    "constraint": {},
+    "key": {
+     "ranges": [
+      [
+       1,
+       999999
+      ]
+     ],
+     "message": "Timeout rule number must be between 1 and 999999"
+    },
+    "children": {
+     "description": {
+      "node": [
+       "description"
+      ],
+      "kind": "string",
+      "help": "Description",
+      "constraint": {
+       "patterns": [
+        "^(?:.{0,255})$"
+       ],
+       "message": "Description too long (limit 255 characters)"
+      }
+     },
+     "destination_address": {
+      "node": [
+       "destination",
+       "address"
+      ],
+      "kind": "string",
+      "help": "IP address, subnet, or range",
+      "constraint": {}
+     },
+     "destination_port": {
+      "node": [
+       "destination",
+       "port"
+      ],
+      "kind": "string",
+      "help": "Port number",
+      "constraint": {}
+     },
+     "inbound_interface": {
+      "node": [
+       "inbound-interface"
+      ],
+      "kind": "string",
+      "help": "Interface to apply custom connection timers on",
+      "constraint": {}
+     },
+     "protocol_tcp_close": {
+      "node": [
+       "protocol",
+       "tcp",
+       "close"
+      ],
+      "kind": "int",
+      "help": "TCP CLOSE timeout in seconds",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         21474836
+        ]
+       ]
+      }
+     },
+     "protocol_tcp_close_wait": {
+      "node": [
+       "protocol",
+       "tcp",
+       "close-wait"
+      ],
+      "kind": "int",
+      "help": "TCP CLOSE-WAIT timeout in seconds",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         21474836
+        ]
+       ]
+      }
+     },
+     "protocol_tcp_established": {
+      "node": [
+       "protocol",
+       "tcp",
+       "established"
+      ],
+      "kind": "int",
+      "help": "TCP ESTABLISHED timeout in seconds",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         21474836
+        ]
+       ]
+      }
+     },
+     "protocol_tcp_fin_wait": {
+      "node": [
+       "protocol",
+       "tcp",
+       "fin-wait"
+      ],
+      "kind": "int",
+      "help": "TCP FIN-WAIT timeout in seconds",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         21474836
+        ]
+       ]
+      }
+     },
+     "protocol_tcp_last_ack": {
+      "node": [
+       "protocol",
+       "tcp",
+       "last-ack"
+      ],
+      "kind": "int",
+      "help": "TCP LAST-ACK timeout in seconds",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         21474836
+        ]
+       ]
+      }
+     },
+     "protocol_tcp_syn_recv": {
+      "node": [
+       "protocol",
+       "tcp",
+       "syn-recv"
+      ],
+      "kind": "int",
+      "help": "TCP SYN-RECEIVED timeout in seconds",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         21474836
+        ]
+       ]
+      }
+     },
+     "protocol_tcp_syn_sent": {
+      "node": [
+       "protocol",
+       "tcp",
+       "syn-sent"
+      ],
+      "kind": "int",
+      "help": "TCP SYN-SENT timeout in seconds",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         21474836
+        ]
+       ]
+      }
+     },
+     "protocol_tcp_time_wait": {
+      "node": [
+       "protocol",
+       "tcp",
+       "time-wait"
+      ],
+      "kind": "int",
+      "help": "TCP TIME-WAIT timeout in seconds",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         21474836
+        ]
+       ]
+      }
+     },
+     "protocol_udp_replied": {
+      "node": [
+       "protocol",
+       "udp",
+       "replied"
+      ],
+      "kind": "int",
+      "help": "Timeout for UDP connection seen in both directions",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         21474836
+        ]
+       ]
+      }
+     },
+     "protocol_udp_unreplied": {
+      "node": [
+       "protocol",
+       "udp",
+       "unreplied"
+      ],
+      "kind": "int",
+      "help": "Timeout for unreplied UDP",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         21474836
+        ]
+       ]
+      }
+     },
+     "source_address": {
+      "node": [
+       "source",
+       "address"
+      ],
+      "kind": "string",
+      "help": "IP address, subnet, or range",
+      "constraint": {}
+     },
+     "source_port": {
+      "node": [
+       "source",
+       "port"
+      ],
+      "kind": "string",
+      "help": "Port number",
+      "constraint": {}
+     }
+    }
+   },
+   "timeout_ipv6_rules": {
+    "node": [
+     "timeout",
+     "custom",
+     "ipv6",
+     "rule"
+    ],
+    "kind": "map",
+    "help": "Rule number",
+    "constraint": {},
+    "key": {
+     "ranges": [
+      [
+       1,
+       999999
+      ]
+     ],
+     "message": "Timeout rule number must be between 1 and 999999"
+    },
+    "children": {
+     "description": {
+      "node": [
+       "description"
+      ],
+      "kind": "string",
+      "help": "Description",
+      "constraint": {
+       "patterns": [
+        "^(?:.{0,255})$"
+       ],
+       "message": "Description too long (limit 255 characters)"
+      }
+     },
+     "destination_address": {
+      "node": [
+       "destination",
+       "address"
+      ],
+      "kind": "string",
+      "help": "IP address, subnet, or range",
+      "constraint": {}
+     },
+     "destination_port": {
+      "node": [
+       "destination",
+       "port"
+      ],
+      "kind": "string",
+      "help": "Port number",
+      "constraint": {}
+     },
+     "inbound_interface": {
+      "node": [
+       "inbound-interface"
+      ],
+      "kind": "string",
+      "help": "Interface to apply custom connection timers on",
+      "constraint": {}
+     },
+     "protocol_tcp_close": {
+      "node": [
+       "protocol",
+       "tcp",
+       "close"
+      ],
+      "kind": "int",
+      "help": "TCP CLOSE timeout in seconds",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         21474836
+        ]
+       ]
+      }
+     },
+     "protocol_tcp_close_wait": {
+      "node": [
+       "protocol",
+       "tcp",
+       "close-wait"
+      ],
+      "kind": "int",
+      "help": "TCP CLOSE-WAIT timeout in seconds",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         21474836
+        ]
+       ]
+      }
+     },
+     "protocol_tcp_established": {
+      "node": [
+       "protocol",
+       "tcp",
+       "established"
+      ],
+      "kind": "int",
+      "help": "TCP ESTABLISHED timeout in seconds",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         21474836
+        ]
+       ]
+      }
+     },
+     "protocol_tcp_fin_wait": {
+      "node": [
+       "protocol",
+       "tcp",
+       "fin-wait"
+      ],
+      "kind": "int",
+      "help": "TCP FIN-WAIT timeout in seconds",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         21474836
+        ]
+       ]
+      }
+     },
+     "protocol_tcp_last_ack": {
+      "node": [
+       "protocol",
+       "tcp",
+       "last-ack"
+      ],
+      "kind": "int",
+      "help": "TCP LAST-ACK timeout in seconds",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         21474836
+        ]
+       ]
+      }
+     },
+     "protocol_tcp_syn_recv": {
+      "node": [
+       "protocol",
+       "tcp",
+       "syn-recv"
+      ],
+      "kind": "int",
+      "help": "TCP SYN-RECEIVED timeout in seconds",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         21474836
+        ]
+       ]
+      }
+     },
+     "protocol_tcp_syn_sent": {
+      "node": [
+       "protocol",
+       "tcp",
+       "syn-sent"
+      ],
+      "kind": "int",
+      "help": "TCP SYN-SENT timeout in seconds",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         21474836
+        ]
+       ]
+      }
+     },
+     "protocol_tcp_time_wait": {
+      "node": [
+       "protocol",
+       "tcp",
+       "time-wait"
+      ],
+      "kind": "int",
+      "help": "TCP TIME-WAIT timeout in seconds",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         21474836
+        ]
+       ]
+      }
+     },
+     "protocol_udp_replied": {
+      "node": [
+       "protocol",
+       "udp",
+       "replied"
+      ],
+      "kind": "int",
+      "help": "Timeout for UDP connection seen in both directions",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         21474836
+        ]
+       ]
+      }
+     },
+     "protocol_udp_unreplied": {
+      "node": [
+       "protocol",
+       "udp",
+       "unreplied"
+      ],
+      "kind": "int",
+      "help": "Timeout for unreplied UDP",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         21474836
+        ]
+       ]
+      }
+     },
+     "source_address": {
+      "node": [
+       "source",
+       "address"
+      ],
+      "kind": "string",
+      "help": "IP address, subnet, or range",
+      "constraint": {}
+     },
+     "source_port": {
+      "node": [
+       "source",
+       "port"
+      ],
+      "kind": "string",
+      "help": "Port number",
+      "constraint": {}
+     }
+    }
+   }
+  }
+ },
+ {
   "name": "vyos_system_login",
   "path": [
    "system",
@@ -33618,6 +35047,361 @@
     "plaintext-password"
    ]
   ]
+ },
+ {
+  "name": "vyos_system_option",
+  "path": [
+   "system",
+   "option"
+  ],
+  "help": "System Options",
+  "keys": [],
+  "attributes": {
+   "ctrl_alt_delete": {
+    "node": [
+     "ctrl-alt-delete"
+    ],
+    "kind": "string",
+    "help": "System action on Ctrl-Alt-Delete keystroke",
+    "constraint": {
+     "patterns": [
+      "^(?:(ignore|reboot|poweroff))$"
+     ],
+     "message": "Must be ignore, reboot, or poweroff"
+    }
+   },
+   "disable_usb_autosuspend": {
+    "node": [
+     "disable-usb-autosuspend"
+    ],
+    "kind": "flag",
+    "help": "Disable autosuspend for all USB devices",
+    "constraint": {}
+   },
+   "http_client_source_address": {
+    "node": [
+     "http-client",
+     "source-address"
+    ],
+    "kind": "string",
+    "help": "Source IP address used to initiate connection",
+    "constraint": {
+     "validators": [
+      {
+       "name": "ip-address"
+      }
+     ]
+    }
+   },
+   "http_client_source_interface": {
+    "node": [
+     "http-client",
+     "source-interface"
+    ],
+    "kind": "string",
+    "help": "Interface used to establish connection",
+    "constraint": {}
+   },
+   "kernel_amd_pstate_driver": {
+    "node": [
+     "kernel",
+     "amd-pstate-driver"
+    ],
+    "kind": "string",
+    "help": "Enables and configures pstate driver for AMD Ryzen and Epyc CPUs",
+    "constraint": {}
+   },
+   "kernel_cpu_disable_nmi_watchdog": {
+    "node": [
+     "kernel",
+     "cpu",
+     "disable-nmi-watchdog"
+    ],
+    "kind": "flag",
+    "help": "Disable the NMI watchdog, which finds hard CPU lockups",
+    "constraint": {}
+   },
+   "kernel_cpu_isolate_cpus": {
+    "node": [
+     "kernel",
+     "cpu",
+     "isolate-cpus"
+    ],
+    "kind": "string",
+    "help": "CPUs that the scheduler does not use, for example 1,2-5",
+    "constraint": {}
+   },
+   "kernel_cpu_nohz_full": {
+    "node": [
+     "kernel",
+     "cpu",
+     "nohz-full"
+    ],
+    "kind": "string",
+    "help": "CPUs in full tickless mode, for example 1,2-5",
+    "constraint": {}
+   },
+   "kernel_cpu_rcu_no_cbs": {
+    "node": [
+     "kernel",
+     "cpu",
+     "rcu-no-cbs"
+    ],
+    "kind": "string",
+    "help": "CPUs that do not process RCU callbacks, for example 1,2-5",
+    "constraint": {}
+   },
+   "kernel_debug_wireguard": {
+    "node": [
+     "kernel",
+     "debug",
+     "wireguard"
+    ],
+    "kind": "flag",
+    "help": "Dynamic debugging for Wireguard module",
+    "constraint": {}
+   },
+   "kernel_disable_hpet": {
+    "node": [
+     "kernel",
+     "disable-hpet"
+    ],
+    "kind": "flag",
+    "help": "Disable the High Precision Event Timer (HPET)",
+    "constraint": {}
+   },
+   "kernel_disable_mce": {
+    "node": [
+     "kernel",
+     "disable-mce"
+    ],
+    "kind": "flag",
+    "help": "Disable the Machine Check Exceptions (MCE)",
+    "constraint": {}
+   },
+   "kernel_disable_mitigations": {
+    "node": [
+     "kernel",
+     "disable-mitigations"
+    ],
+    "kind": "flag",
+    "help": "Disable all optional CPU mitigations",
+    "constraint": {}
+   },
+   "kernel_disable_power_saving": {
+    "node": [
+     "kernel",
+     "disable-power-saving"
+    ],
+    "kind": "flag",
+    "help": "Disable CPU power saving mechanisms also known as C states",
+    "constraint": {}
+   },
+   "kernel_disable_softlockup": {
+    "node": [
+     "kernel",
+     "disable-softlockup"
+    ],
+    "kind": "flag",
+    "help": "Disable the soft lockup detector for kernel threads",
+    "constraint": {}
+   },
+   "kernel_memory_default_hugepage_size": {
+    "node": [
+     "kernel",
+     "memory",
+     "default-hugepage-size"
+    ],
+    "kind": "string",
+    "help": "Default hugepage size: 2M or 1G",
+    "constraint": {}
+   },
+   "kernel_memory_disable_numa_balancing": {
+    "node": [
+     "kernel",
+     "memory",
+     "disable-numa-balancing"
+    ],
+    "kind": "flag",
+    "help": "Disable automatic NUMA memory balancing",
+    "constraint": {}
+   },
+   "kernel_memory_hugepages": {
+    "node": [
+     "kernel",
+     "memory",
+     "hugepage-size"
+    ],
+    "kind": "map",
+    "help": "",
+    "constraint": {},
+    "key": {},
+    "children": {
+     "hugepage_count": {
+      "node": [
+       "hugepage-count"
+      ],
+      "kind": "int",
+      "required": true,
+      "help": "Number of hugepages of this size",
+      "constraint": {}
+     }
+    }
+   },
+   "kernel_quiet": {
+    "node": [
+     "kernel",
+     "quiet"
+    ],
+    "kind": "flag",
+    "help": "Disable most kernel log messages",
+    "constraint": {}
+   },
+   "keyboard_layout": {
+    "node": [
+     "keyboard-layout"
+    ],
+    "kind": "string",
+    "help": "System keyboard layout, type ISO2",
+    "default": "us",
+    "constraint": {
+     "patterns": [
+      "^(?:(us|uk|fr|de|es|fi|it|jp106|no|dk|se-latin1|dvorak))$"
+     ],
+     "message": "Invalid keyboard layout"
+    }
+   },
+   "performance_profiles": {
+    "node": [
+     "performance"
+    ],
+    "kind": "list",
+    "help": "Tune system performance",
+    "constraint": {}
+   },
+   "reboot_on_panic": {
+    "node": [
+     "reboot-on-panic"
+    ],
+    "kind": "flag",
+    "help": "Reboot system on kernel panic",
+    "constraint": {}
+   },
+   "reboot_on_upgrade_failure": {
+    "node": [
+     "reboot-on-upgrade-failure"
+    ],
+    "kind": "int",
+    "help": "Minutes before a reboot into the previous image after an unsuccessful upgrade: 5 to 30",
+    "constraint": {}
+   },
+   "resource_limits_max_map_count": {
+    "node": [
+     "resource-limits",
+     "max-map-count"
+    ],
+    "kind": "string",
+    "help": "Maximum number of memory map areas of a process: auto, or 65530 to 2147483647",
+    "default": "auto",
+    "constraint": {}
+   },
+   "resource_limits_shmmax": {
+    "node": [
+     "resource-limits",
+     "shmmax"
+    ],
+    "kind": "string",
+    "help": "Maximum size of a shared memory segment in bytes: auto, or a minimum of 8589934592",
+    "default": "auto",
+    "constraint": {}
+   },
+   "root_partition_auto_resize": {
+    "node": [
+     "root-partition-auto-resize"
+    ],
+    "kind": "flag",
+    "help": "Enable root partition auto-extention on system boot",
+    "constraint": {}
+   },
+   "ssh_client_source_address": {
+    "node": [
+     "ssh-client",
+     "source-address"
+    ],
+    "kind": "string",
+    "help": "Source IP address used to initiate connection",
+    "constraint": {
+     "validators": [
+      {
+       "name": "ip-address"
+      }
+     ]
+    }
+   },
+   "ssh_client_source_interface": {
+    "node": [
+     "ssh-client",
+     "source-interface"
+    ],
+    "kind": "string",
+    "help": "Interface used to establish connection",
+    "constraint": {}
+   },
+   "startup_beep": {
+    "node": [
+     "startup-beep"
+    ],
+    "kind": "flag",
+    "help": "plays sound via system speaker when you can login",
+    "constraint": {}
+   },
+   "time_format": {
+    "node": [
+     "time-format"
+    ],
+    "kind": "string",
+    "help": "System time-format",
+    "default": "12-hour",
+    "constraint": {
+     "patterns": [
+      "^(?:(12-hour|24-hour))$"
+     ]
+    }
+   }
+  },
+  "partial": true
+ },
+ {
+  "name": "vyos_system_sysctl",
+  "path": [
+   "system",
+   "sysctl"
+  ],
+  "help": "Configure kernel parameters at runtime",
+  "keys": [],
+  "attributes": {
+   "parameters": {
+    "node": [
+     "parameter"
+    ],
+    "kind": "map",
+    "required": true,
+    "help": "Sysctl key name",
+    "constraint": {},
+    "key": {},
+    "children": {
+     "value": {
+      "node": [
+       "value"
+      ],
+      "kind": "string",
+      "required": true,
+      "help": "Sysctl configuration value",
+      "constraint": {}
+     }
+    }
+   }
+  }
  },
  {
   "name": "vyos_system_syslog",

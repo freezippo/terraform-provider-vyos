@@ -10,6 +10,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/mapvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/setvalidator"
+	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
@@ -256,6 +257,12 @@ func (r *commonResource) ImportState(ctx context.Context, req resource.ImportSta
 				resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root(name), int64(0))...)
 			case schema.String:
 				resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root(name), "")...)
+			case schema.Set, schema.List:
+				resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root(name), []string{})...)
+			case schema.Map:
+				if t, ok := resp.State.Schema.GetAttributes()[name].GetType().(types.MapType); ok {
+					resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root(name), types.MapValueMust(t.ElemType, map[string]attr.Value{}))...)
+				}
 			}
 		}
 		return

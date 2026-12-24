@@ -15,10 +15,10 @@ attributes:
   enforce-first-as: {}
   graceful-restart: {}
   interface/peer-group: {}
-  interface/remote-as: {}
+  interface/remote-as: { any_value: true }
   interface/source-interface: {}
   interface/v6only/peer-group: {}
-  interface/v6only/remote-as: {}
+  interface/v6only/remote-as: { any_value: true }
   override-capability: {}
   passive: {}
   password: { sensitive: true }
@@ -26,7 +26,7 @@ attributes:
   path-attribute/treat-as-withdraw: {}
   peer-group: {}
   port: {}
-  remote-as: {}
+  remote-as: { any_value: true }
   shutdown: {}
   solo: {}
   strict-capability-match: {}

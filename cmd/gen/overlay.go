@@ -35,6 +35,7 @@ type overlayAttribute struct {
 	Sensitive  *bool                       `yaml:"sensitive"`
 	Attributes map[string]overlayAttribute `yaml:"attributes"` // the nodes below an object, or in one entry of a tag node
 	Help       string                      `yaml:"help"`
+	AnyValue   bool                        `yaml:"any_value"` // the constraint in the XML is out of date
 }
 
 type generator struct {
@@ -195,6 +196,12 @@ func (g *generator) attribute(resource, where string, base []string, root *catal
 	} else if !ok {
 		g.note("%s %s: the node is not in the XML, thus it has no help text", resource, path)
 	}
+	if decision.AnyValue {
+		if len(info.Patterns)+len(info.Validators) == 0 {
+			return nil, fmt.Errorf("%s: the XML has no constraint. Remove any_value from the overlay", path)
+		}
+		info = Info{Help: info.Help}
+	}
 	c, onlyRanges := g.constraint(resource+" "+path, info)
 	a := &schema.Attribute{
 		Node:       parts,
@@ -245,8 +252,8 @@ func (g *generator) nestedAttribute(resource, path string, full, parts []string,
 	if len(decision.Attributes) == 0 {
 		return nil, fmt.Errorf("%s: write the nodes of the object, or of one entry of the tag node, in attributes", path)
 	}
-	if decision.Kind != "" || decision.Sensitive != nil {
-		return nil, fmt.Errorf("%s: kind and sensitive are not possible for a node that is not a leaf", path)
+	if decision.Kind != "" || decision.Sensitive != nil || decision.AnyValue {
+		return nil, fmt.Errorf("%s: kind, sensitive and any_value are not possible for a node that is not a leaf", path)
 	}
 	info := g.info[strings.Join(full, "/")]
 	children, err := g.attributes(resource, path+"/", full, node, decision.Attributes, map[string]string{})

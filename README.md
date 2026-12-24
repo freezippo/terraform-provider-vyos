@@ -116,6 +116,9 @@ Each document contains the attributes and the import ID.
 - [`vyos_monitoring_frr_exporter`](docs/resources/vyos_monitoring_frr_exporter.md)
 - [`vyos_monitoring_blackbox_exporter`](docs/resources/vyos_monitoring_blackbox_exporter.md)
 - [`vyos_system`](docs/resources/vyos_system.md)
+- [`vyos_system_option`](docs/resources/vyos_system_option.md)
+- [`vyos_system_sysctl`](docs/resources/vyos_system_sysctl.md)
+- [`vyos_system_conntrack`](docs/resources/vyos_system_conntrack.md)
 - [`vyos_system_login`](docs/resources/vyos_system_login.md)
 - [`vyos_system_login_user`](docs/resources/vyos_system_login_user.md)
 - [`vyos_system_syslog`](docs/resources/vyos_system_syslog.md)
@@ -138,7 +141,7 @@ Each document contains the attributes and the import ID.
 - [`vyos_firewall_ipv6_output`](docs/resources/vyos_firewall_ipv6_output.md)
 - [`vyos_firewall_ipv6_address_group`](docs/resources/vyos_firewall_ipv6_address_group.md)
 - [`vyos_firewall_ipv6_network_group`](docs/resources/vyos_firewall_ipv6_network_group.md)
-- [`vyos_firewall_zone`](docs/resources/vyos_firewall_zone.md)
+- [`vyos_firewall_zones`](docs/resources/vyos_firewall_zones.md)
 - [`vyos_firewall_global_options`](docs/resources/vyos_firewall_global_options.md)
 - [`vyos_interface_wireguard`](docs/resources/vyos_interface_wireguard.md)
 - [`vyos_interface_tunnel`](docs/resources/vyos_interface_tunnel.md)
@@ -163,6 +166,10 @@ Each document contains the attributes and the import ID.
 - If a path exists on the router, import it. A create operation does not change it.
 - A new VyOS installation writes `offload` settings for each ethernet port. Thus import `vyos_interface_ethernet` first. Write the offload attributes in the configuration to keep them.
 - A new VyOS installation also contains a host name, a user, `service ntp` and `system syslog`. Import these resources first. For example, `tofu import vyos_system.main system`.
+- A new VyOS installation contains `system option reboot-on-upgrade-failure`. Import `vyos_system_option` with the ID `system option`.
+- If you remove a parameter from `vyos_system_sysctl`, the kernel keeps the last value until the subsequent reboot. If the kernel rejects a value, VyOS gives no error. Examine the value on the router.
+- The `kernel_*` attributes of `vyos_system_option`, other than `kernel_debug_wireguard`, change the boot parameters. A reboot is necessary before they have an effect.
+- In `performance_profiles`, the sequence is important: VyOS applies the profiles one after the other.
 - `vyos_system` and `vyos_system_login` manage only their own attributes. The path `system` also contains the users and other parts, and the destroy operation does not remove them.
 - Set `encrypted_password` for a user, not a plain password: VyOS changes a plain password during the commit. To make the value, use `openssl passwd -6` (OpenSSL 1.1.1 or later, not the `openssl` of macOS). VyOS Stream 2026.03 rejects yescrypt hashes (`$y$`).
 - VyOS does not accept a line break in a value. For a banner with two lines, write `\\n` in the text, for example `"line 1\\nline 2"`.
@@ -172,10 +179,13 @@ Each document contains the attributes and the import ID.
 - To make a WireGuard key, use `wg genkey`. The provider does not make keys.
 - VyOS cannot change `table` of a VRF. Remove the VRF and make it again. For BGP, OSPF and other protocols in a VRF, use `vyos_config`.
 - For OSPF, use `networks` in an area or `area` in an interface. VyOS rejects a configuration that contains the two.
-- A PKI value is the text between the `BEGIN` and `END` lines of a PEM file, without line breaks. For a file with one certificate, use `replace(file("ca.pem"), "/-----[^-]+-----|\\s/", "")`.
-- Refer to a firewall group with `vyos_firewall_port_group.web.name`. VyOS rejects a rule if the group is absent, and rejects the removal of a group that is in use. To change the name of a group, a prefix list or a route map that is in use, set `lifecycle { create_before_destroy = true }` in it.
+- A PKI value is the text between the `BEGIN` and `END` lines of a PEM file, without line breaks. For a file with one certificate, use `replace(file("ca.pem"), "/-----[^-]+-----|\\s/", "")`. The file must not contain text outside of the `BEGIN` and `END` lines.
+- A private key for `vyos_pki_certificate`, `vyos_pki_ca` or `vyos_pki_key_pair` must have the PKCS#8 format (`BEGIN PRIVATE KEY`). VyOS rejects `BEGIN RSA PRIVATE KEY`. To change the format, use `openssl pkcs8 -topk8 -nocrypt`. For a key from the `tls` provider, use `private_key_pem_pkcs8`.
+- `vyos_firewall_zones` contains all zones, because two zones can refer to each other. Write the name of the other zone as text. The import ID is `firewall`.
+- Refer to a firewall group with `vyos_firewall_port_group.web.name`. VyOS rejects a rule if the group is absent, and rejects the removal of a group that is in use. To change the name of a group, a ruleset, a prefix list or a route map that is in use, set `lifecycle { create_before_destroy = true }` in it.
 - VyOS 1.5 accepts only InfluxDB tokens with 88 characters that end with `==`. The organization name must have 3 to 51 characters, start with a letter, and must not contain a space or the digit 0.
-- To remove a VRRP group that is a member of a sync group, set `lifecycle { create_before_destroy = true }` in the group. Apply this setting before the removal. Without it, OpenTofu removes the group first and VyOS rejects the commit. If this occurs, change `members` first, then remove the group in a second apply. The same is applicable if you remove a BFD profile, a policy list or a firewall group together with the reference to it.
+- To remove a VRRP group that is a member of a sync group, set `lifecycle { create_before_destroy = true }` in the group. Apply this setting before the removal. Without it, OpenTofu removes the group first and VyOS rejects the commit. If this occurs, change `members` first, then remove the group in a second apply. The same is applicable if you remove a BFD profile, a policy list, a firewall group, a firewall ruleset or a VRF together with the reference to it.
+- To change the name of a VRF, first remove `vrf` from the interfaces and apply. Then change the name. `create_before_destroy` operates only if the new VRF has a different `table`.
 - `create_before_destroy` cannot change the name of a VRRP group, because VyOS rejects two groups with the same VRID on one interface. Remove the old group first.
 - Write a reference or `depends_on` if VyOS needs a different resource first:
 
@@ -189,11 +199,22 @@ Each document contains the attributes and the import ID.
   | `vyos_interface_tunnel` | An interface with the source address |
   | `vyos_vrrp_sync_group` | The VRRP groups |
   | `vyos_bfd_peer` | The BFD profile |
-  | `vyos_vrf_static_route` | `vyos_vrf` |
+  | `vyos_vrf_static_route`, `vyos_vrf_static_route6` | `vyos_vrf` |
+  | An interface with `vrf` | `vyos_vrf` |
+  | `vyos_firewall_ipv4_*`, `vyos_firewall_ipv6_*` | The groups, and the ruleset in `jump_target` |
+  | `vyos_firewall_zones` | The interfaces and the rulesets |
+  | `vyos_ospf`, `vyos_ospfv3` | The interfaces, access lists and route maps |
 
-**Warning:** `vyos_firewall_ipv4_input` with `default_action = "drop"` can stop the access to the router, also for this provider. In the same resource, write a rule that accepts TCP port 443 from your management network. Examine the plan before you apply it. The destroy operation removes all rules of the chain, and VyOS then accepts the traffic.
+**Warning:** `vyos_firewall_ipv4_input` with `default_action = "drop"` can stop the access to the router, also for this provider. In the same resource, write a rule that accepts TCP port 443 from your management network. Examine the plan before you apply it. The destroy operation removes all rules of the chain. VyOS then accepts the traffic, if no local zone or state policy drops it.
 
-**Warning:** OpenTofu ignores an unknown attribute name in a map entry or an object. In a firewall rule, a condition with an incorrect name has no effect, and the rule can match too much traffic. The provider gives a warning only if a rule with the action `accept` has no condition. See [development.md](docs/development.md#attributes-in-maps-and-objects). Examine the plan.
+**Warning:** These settings can also stop the access to the router:
+
+- `local_zone = true` in `vyos_firewall_zones`. VyOS drops all traffic to and from the router that has no applicable ruleset in `from`. An accept rule in `vyos_firewall_ipv4_input` does not prevent this. In the same resource, permit the management traffic in the two directions.
+- `default_action = "drop"` in `vyos_firewall_ipv4_output`. It drops the replies of the router.
+- `default_action = "drop"` in `vyos_firewall_ipv6_input` or `vyos_firewall_ipv6_output`, if you use IPv6 for the management. Also accept ICMPv6, because neighbor discovery uses it.
+- A `state_policy_*_action` of `drop` or `reject` in `vyos_firewall_global_options`. VyOS applies it before the rules of each chain.
+
+**Warning:** OpenTofu ignores an unknown attribute name in a map entry or an object. In a firewall rule, a condition with an incorrect name has no effect, and the rule can match too much traffic. The provider gives a warning only if a firewall rule with the action `accept`, or an ignore rule in `vyos_system_conntrack`, has no condition. See [development.md](docs/development.md#attributes-in-maps-and-objects). Examine the plan.
 
 **Warning:** The destroy operation of `vyos_ssh` stops SSH access to the router. The destroy operation of `vyos_system_login_user` removes the account. Before you do this, make sure that you have a different access. To prevent a mistake, set `lifecycle { prevent_destroy = true }`.
 

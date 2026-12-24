@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"testing"
 
+	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
+	"github.com/hashicorp/terraform-plugin-go/tftypes"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 )
 
@@ -178,6 +180,45 @@ func (b bench) syncGroup(iface string) {
 	)
 }
 
+// tuning has the steps for the simulated server and for the test router. The router must have "reboot-on-upgrade-failure 5".
+func (b bench) tuning() {
+	b.t.Helper()
+	root := []string{"system"}
+	const sysctl = "parameter net.ipv4.igmp_max_memberships value"
+	b.testPaths([][]string{{"system", "sysctl"}, {"system", "conntrack"}, {"system", "option", "performance"}},
+		resource.TestStep{Config: b.config(block("system_option", "test", "reboot_on_upgrade_failure = 10")), ExpectError: matches("import it with this ID: system option")},
+		b.adopt(b.config(block("system_option", "test", "reboot_on_upgrade_failure = 10")), "vyos_system_option.test", "system option"),
+		resource.TestStep{
+			Config: b.config(
+				block("system_option", "test", "reboot_on_upgrade_failure = 10", `keyboard_layout = "de"`, `performance_profiles = ["virtual-guest", "network-latency"]`,
+					`time_format = "24-hour"`, `resource_limits_max_map_count = "auto"`, "reboot_on_panic = true"),
+				block("system_sysctl", "test", `parameters = { "net.ipv4.igmp_max_memberships" = { value = "30" }, "net.ipv4.tcp_rmem" = { value = "4096 131072 6291456" } }`),
+				block("system_conntrack", "test", "table_size = 300000", "modules_ftp = true", "tcp_half_open_connections = 1024", `log_level = "info"`,
+					"log_event_new_tcp = true",
+					`ignore_ipv4_rules = { 10 = { protocol = "udp", destination_port = "53", source_address = "192.0.2.0/24" } }`,
+					`timeout_ipv4_rules = { 10 = { protocol_tcp_established = 3600, destination_address = "198.51.100.0/24" } }`)),
+			Check: b.on(root, "option reboot-on-upgrade-failure 10", "option performance virtual-guest", "option performance network-latency", "option reboot-on-panic", "sysctl "+sysctl+" 30",
+				"conntrack table-size 300000", "conntrack modules ftp", "conntrack log event new tcp", "conntrack ignore ipv4 rule 10 destination port 53",
+				"conntrack timeout custom ipv4 rule 10 protocol tcp established 3600"),
+		},
+		b.importBy("vyos_system_sysctl.test", "system sysctl", "parameters.%"), b.importBy("vyos_system_conntrack.test", "system conntrack", "table_size"),
+		resource.TestStep{
+			Config: b.config(block("system_option", "test", "reboot_on_upgrade_failure = 5"),
+				block("system_sysctl", "test", `parameters = { "net.ipv4.igmp_max_memberships" = { value = "20" } }`),
+				block("system_conntrack", "test", "modules_sip = true")),
+			Check: b.on(root, "option reboot-on-upgrade-failure 5", "!option performance", "!option keyboard-layout", "sysctl "+sysctl+" 20",
+				"!sysctl parameter net.ipv4.tcp_rmem", "conntrack modules sip", "!conntrack modules ftp", "!conntrack table-size",
+				"!conntrack ignore ipv4 rule 10", "!conntrack timeout custom ipv4 rule 10"),
+		},
+	)
+}
+
+func TestTuning(t *testing.T) {
+	s, b := simulated(t)
+	s.Set("system", "option", "reboot-on-upgrade-failure", "5")
+	b.tuning()
+}
+
 func TestSystem(t *testing.T) {
 	s, b := simulated(t)
 	s.Set("system", "host-name", "vyos")
@@ -239,5 +280,29 @@ func TestInstallationUser(t *testing.T) {
 		b.adopt(config, "vyos_system_login_user.test", "vyos"), resource.TestStep{Config: config})
 	if s.Count("/configure") != 1 {
 		t.Error("only the destroy operation must change the router")
+	}
+}
+
+func TestIgnoreRuleWithoutCondition(t *testing.T) {
+	def := definition(t, "vyos_system_conntrack")
+	schema := emptyState(t, def).Schema
+	object := schema.Type().TerraformType(ctx).(tftypes.Object)
+	mapType := object.AttributeTypes["ignore_ipv6_rules"].(tftypes.Map)
+	ruleType := mapType.ElementType.(tftypes.Object)
+	for name, want := range map[string]int{"description": 1, "source_address": 0} {
+		rule := map[string]tftypes.Value{}
+		for attribute, kind := range ruleType.AttributeTypes {
+			rule[attribute] = tftypes.NewValue(kind, nil)
+		}
+		rule[name] = tftypes.NewValue(tftypes.String, "2001:db8::1")
+		values := map[string]tftypes.Value{}
+		for attribute, kind := range object.AttributeTypes {
+			values[attribute] = tftypes.NewValue(kind, nil)
+		}
+		values["ignore_ipv6_rules"] = tftypes.NewValue(mapType, map[string]tftypes.Value{"10": tftypes.NewValue(ruleType, rule)})
+		got := ignoresAll(ctx, tfsdk.Config{Raw: tftypes.NewValue(object, values), Schema: schema})
+		if got.WarningsCount() != want || got.HasError() {
+			t.Errorf("%s: got %v", name, got)
+		}
 	}
 }

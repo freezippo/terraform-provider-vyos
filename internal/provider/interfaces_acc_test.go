@@ -102,7 +102,8 @@ func TestAccMonitoring(t *testing.T) {
 	if os.Getenv("VYOS_TEST_MONITORING") != "1" {
 		t.Skip("set VYOS_TEST_MONITORING=1 to add and remove telegraf and the exporters on the test router")
 	}
-	absent(acceptance(t), []string{"service", "monitoring"}).monitoring("dum988")
+	absent(acceptance(t), []string{"service", "monitoring", "telegraf"}, []string{"service", "monitoring", "prometheus", "node-exporter"},
+		[]string{"service", "monitoring", "prometheus", "frr-exporter"}, []string{"service", "monitoring", "prometheus", "blackbox-exporter"}).monitoring("dum988")
 }
 
 func TestAccBGP(t *testing.T) {
@@ -157,10 +158,23 @@ func systemParts(t *testing.T) bench {
 	return acceptance(t)
 }
 
-func TestAccSystem(t *testing.T) { systemParts(t).system() }
+func TestAccSystem(t *testing.T) {
+	b := systemParts(t)
+	b.router.Set("system", "host-name", "vyos") // as in a new installation
+	b.system()
+}
+
+func TestAccTuning(t *testing.T) {
+	b := absent(systemParts(t), []string{"system", "sysctl"}, []string{"system", "conntrack"})
+	b.router.Set("system", "option", "reboot-on-upgrade-failure", "5") // as in a new installation
+	b.tuning()
+}
 
 func TestAccSystemServices(t *testing.T) {
-	absent(systemParts(t), []string{"service", "ssh"}).systemServices()
+	b := absent(systemParts(t), []string{"service", "ssh"})
+	b.router.Set("service", "ntp", "server", "time1.vyos.net") // as in a new installation
+	b.router.Set("system", "syslog", "local", "facility", "all", "level", "info")
+	b.systemServices()
 }
 
 func TestAccLogin(t *testing.T) {

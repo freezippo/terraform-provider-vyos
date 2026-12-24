@@ -1,0 +1,38 @@
+resource: vyos_system_option
+path: [system, option]
+# A new installation contains reboot-on-upgrade-failure.
+partial: true
+attributes:
+  ctrl-alt-delete: {}
+  disable-usb-autosuspend: {}
+  http-client/source-address: {}
+  http-client/source-interface: {}
+  kernel/amd-pstate-driver: {}
+  kernel/cpu/disable-nmi-watchdog: { help: "Disable the NMI watchdog, which finds hard CPU lockups" }
+  kernel/cpu/isolate-cpus: { help: "CPUs that the scheduler does not use, for example 1,2-5" }
+  kernel/cpu/nohz-full: { help: "CPUs in full tickless mode, for example 1,2-5" }
+  kernel/cpu/rcu-no-cbs: { help: "CPUs that do not process RCU callbacks, for example 1,2-5" }
+  kernel/debug/wireguard: {}
+  kernel/disable-hpet: { help: "Disable the High Precision Event Timer (HPET)" }
+  kernel/disable-mce: { help: "Disable the Machine Check Exceptions (MCE)" }
+  kernel/disable-mitigations: {}
+  kernel/disable-power-saving: {}
+  kernel/disable-softlockup: { help: "Disable the soft lockup detector for kernel threads" }
+  kernel/memory/default-hugepage-size: { help: "Default hugepage size: 2M or 1G" }
+  kernel/memory/disable-numa-balancing: { help: "Disable automatic NUMA memory balancing" }
+  kernel/memory/hugepage-size:
+    name: kernel_memory_hugepages
+    attributes:
+      hugepage-count: { kind: int, required: true, help: "Number of hugepages of this size" }
+  kernel/quiet: { help: "Disable most kernel log messages" }
+  keyboard-layout: { sensitive: false }
+  performance: { name: performance_profiles, kind: list, any_value: true }
+  reboot-on-panic: {}
+  reboot-on-upgrade-failure: { kind: int, help: "Minutes before a reboot into the previous image after an unsuccessful upgrade: 5 to 30" }
+  resource-limits/max-map-count: { help: "Maximum number of memory map areas of a process: auto, or 65530 to 2147483647" }
+  resource-limits/shmmax: { help: "Maximum size of a shared memory segment in bytes: auto, or a minimum of 8589934592" }
+  root-partition-auto-resize: {}
+  ssh-client/source-address: {}
+  ssh-client/source-interface: {}
+  startup-beep: {}
+  time-format: {}

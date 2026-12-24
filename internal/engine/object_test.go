@@ -156,7 +156,8 @@ func TestPruneWithKey(t *testing.T) {
 	base := with(static, "route", "192.0.2.0/24")
 	def := &schema.Definition{Prune: []string{"vrf", "name", "{vrf}", "protocols"},
 		Attributes: map[string]*schema.Attribute{"description": {Node: []string{"description"}, Kind: schema.String}}}
-	for name, other := range map[string][]string{"last route": nil, "other route": with(static, "route6", "2001:db8::/32")} {
+	for name, other := range map[string][]string{"last route": nil, "other route": with(static, "route6", "2001:db8::/32"),
+		"only a function": with(red, "protocols", "ospf", "redistribute", "connected")} {
 		t.Run(name, func(t *testing.T) {
 			s, e, _ := start(t)
 			s.Set(with(red, "table", "100")...)
@@ -170,5 +171,33 @@ func TestPruneWithKey(t *testing.T) {
 				t.Error("incorrect content after the delete")
 			}
 		})
+	}
+}
+
+// VyOS keeps an empty "protocols static" after the removal of the last route. It must not prevent the removal of the VRF.
+func TestHasContent(t *testing.T) {
+	empty := map[string]any{}
+	for name, tt := range map[string]struct {
+		tree any
+		want bool
+	}{
+		"empty":           {empty, false},
+		"empty value":     {"", false},
+		"empty static":    {map[string]any{"static": empty}, false},
+		"route":           {map[string]any{"static": map[string]any{"route": map[string]any{"192.0.2.0/24": empty}}}, true},
+		"empty protocol":  {map[string]any{"static": empty, "ospf": empty}, true},
+		"only a function": {map[string]any{"ospf": map[string]any{"redistribute": map[string]any{"connected": empty}}}, true},
+		"value":           {"x", true},
+	} {
+		t.Run(name, func(t *testing.T) {
+			tree, err := FromJSON(tt.tree)
+			noError(t, err)
+			if got := hasContent(tree); got != tt.want {
+				t.Errorf("got %v", got)
+			}
+		})
+	}
+	if hasContent(nil) {
+		t.Error("an absent node has content")
 	}
 }

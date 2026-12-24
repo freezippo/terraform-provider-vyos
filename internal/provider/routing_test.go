@@ -78,7 +78,7 @@ func (b bench) bgp() {
 		b.importStep("vyos_route_map.test", "tf-test"), b.importStep("vyos_prefix_list.test", "tf-test"),
 		resource.TestStep{
 			Config: b.config(policies, routeMap(300), bgp(`ipv4_unicast = { redistribute_connected = { metric = 5 } }`, "timers_holdtime = 30", "timers_keepalive = 10"),
-				neighbor(`remote_as = "internal"`, `description = "one two"`, "shutdown = true", `ipv4_unicast = { route_map_export = vyos_route_map.test.name }`)),
+				neighbor(`remote_as = "auto"`, `description = "one two"`, "shutdown = true", `ipv4_unicast = { route_map_export = vyos_route_map.test.name }`)),
 			Check: b.on(root, "!listen range", "!peer-group", "!address-family ipv4-unicast network", "address-family ipv4-unicast redistribute connected metric 5",
 				"!address-family ipv4-unicast redistribute static", "neighbor 192.0.2.250 shutdown", "!neighbor 192.0.2.250 password",
 				"!neighbor 192.0.2.250 address-family ipv6-unicast", "!neighbor 192.0.2.250 address-family ipv4-unicast nexthop-self"),
@@ -132,7 +132,7 @@ func (b bench) ipsec(iface string) {
 			groups(`dead_peer_detection = { action = "restart" }
   lifetime = 3600
   proposal = { 1 = { dh_group = 19, encryption = "aes256gcm128", hash = "sha256" } }`, `proposal = { 1 = { encryption = "aes256gcm128", hash = "sha256" } }`),
-			psk("tf-secret-2"), peer(`connection_type = "none"`, "disable = true", `tunnel = {
+			psk("tf-secret-2"), peer(`connection_type = "trap"`, "disable = true", `tunnel = {
 				0 = { local_prefixes = ["198.51.100.0/25"], remote_prefixes = ["198.51.100.128/25"] }
 			}`)),
 	)

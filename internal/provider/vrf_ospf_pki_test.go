@@ -27,6 +27,7 @@ func (b bench) vrf(iface string) {
 	route := func(lines ...string) string {
 		return block("vrf_static_route", "test", append([]string{"vrf = vyos_vrf.test.name", `prefix = "198.51.100.0/24"`}, lines...)...)
 	}
+	other := block("config", "test", `path = ["vrf", "name", vyos_vrf.test.name, "protocols", "ospf"]`, `config = jsonencode({ area = { "0" = { network = "192.0.2.0/24" } } })`)
 	route6 := block("vrf_static_route6", "test", "vrf = vyos_vrf.test.name", `prefix = "2001:db8:100::/48"`, "blackhole = {}")
 	b.testPaths([][]string{root, {"interfaces", "dummy", iface}},
 		resource.TestStep{
@@ -41,6 +42,10 @@ func (b bench) vrf(iface string) {
 				"!protocols static route 198.51.100.0/24 blackhole", "!protocols static route6 2001:db8:100::/48"),
 		},
 		resource.TestStep{Config: b.config(vrf(), dummy), Check: b.on(root, "table 1900", "!protocols")}, // the VRF stays
+		// The route goes first, then the other protocol. The empty nodes that stay must not prevent the removal of the VRF.
+		resource.TestStep{Config: b.config(vrf(), dummy, route("blackhole = {}"), other), Check: b.on(root, "protocols static route 198.51.100.0/24", "protocols ospf area 0")},
+		resource.TestStep{Config: b.config(vrf(), dummy, other), Check: b.on(root, "!protocols static route 198.51.100.0/24", "protocols ospf area 0")},
+		resource.TestStep{Config: b.config(vrf(), dummy), Check: b.on(root, "table 1900", "!protocols ospf area")},
 	)
 }
 

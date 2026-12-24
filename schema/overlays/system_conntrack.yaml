@@ -1,0 +1,136 @@
+resource: vyos_system_conntrack
+path: [system, conntrack]
+attributes:
+  expect-table-size: {}
+  flow-accounting: {}
+  hash-size: {}
+  ignore/ipv4/rule:
+    name: ignore_ipv4_rules
+    attributes:
+      description: {}
+      destination/address: {}
+      destination/group/address-group: {}
+      destination/group/domain-group: {}
+      destination/group/network-group: {}
+      destination/group/port-group: {}
+      destination/port: {}
+      inbound-interface: {}
+      protocol: {}
+      source/address: {}
+      source/group/address-group: {}
+      source/group/domain-group: {}
+      source/group/network-group: {}
+      source/group/port-group: {}
+      source/port: {}
+      tcp/flags/ack: {}
+      tcp/flags/cwr: {}
+      tcp/flags/ecn: {}
+      tcp/flags/fin: {}
+      tcp/flags/not/ack: {}
+      tcp/flags/not/cwr: {}
+      tcp/flags/not/ecn: {}
+      tcp/flags/not/fin: {}
+      tcp/flags/not/psh: {}
+      tcp/flags/not/rst: {}
+      tcp/flags/not/syn: {}
+      tcp/flags/not/urg: {}
+      tcp/flags/psh: {}
+      tcp/flags/rst: {}
+      tcp/flags/syn: {}
+      tcp/flags/urg: {}
+  ignore/ipv6/rule:
+    name: ignore_ipv6_rules
+    # VyOS 2026.03 rejects a domain-group and a port-group. It ignores a mac-group, and the rule then has no condition.
+    attributes:
+      description: {}
+      destination/address: {}
+      destination/group/address-group: {}
+      destination/group/network-group: {}
+      destination/port: {}
+      inbound-interface: {}
+      protocol: {}
+      source/address: {}
+      source/group/address-group: {}
+      source/group/network-group: {}
+      source/port: {}
+      tcp/flags/ack: {}
+      tcp/flags/cwr: {}
+      tcp/flags/ecn: {}
+      tcp/flags/fin: {}
+      tcp/flags/not/ack: {}
+      tcp/flags/not/cwr: {}
+      tcp/flags/not/ecn: {}
+      tcp/flags/not/fin: {}
+      tcp/flags/not/psh: {}
+      tcp/flags/not/rst: {}
+      tcp/flags/not/syn: {}
+      tcp/flags/not/urg: {}
+      tcp/flags/psh: {}
+      tcp/flags/rst: {}
+      tcp/flags/syn: {}
+      tcp/flags/urg: {}
+  log/event/destroy/icmp: { help: "Log the deletion of ICMP connections" }
+  log/event/destroy/other: { help: "Log the deletion of other connections" }
+  log/event/destroy/tcp: { help: "Log the deletion of TCP connections" }
+  log/event/destroy/udp: { help: "Log the deletion of UDP connections" }
+  log/event/new/icmp: { help: "Log the creation of ICMP connections" }
+  log/event/new/other: { help: "Log the creation of other connections" }
+  log/event/new/tcp: { help: "Log the creation of TCP connections" }
+  log/event/new/udp: { help: "Log the creation of UDP connections" }
+  log/event/update/icmp: { help: "Log the update of ICMP connections" }
+  log/event/update/other: { help: "Log the update of other connections" }
+  log/event/update/tcp: { help: "Log the update of TCP connections" }
+  log/event/update/udp: { help: "Log the update of UDP connections" }
+  log/log-level: { name: log_level, help: "Log level: info or debug" }
+  log/queue-size: { kind: int, help: "Size of the internal message queue" }
+  log/timestamp: { help: "Add timestamps to the logged connections" }
+  modules/ftp: {}
+  modules/h323: {}
+  modules/nfs: {}
+  modules/pptp: {}
+  modules/rtsp: {}
+  modules/sip: {}
+  modules/sqlnet: {}
+  modules/tftp: {}
+  table-size: {}
+  tcp/half-open-connections: {}
+  tcp/loose: {}
+  tcp/max-retrans: {}
+  timeout/custom/ipv4/rule:
+    name: timeout_ipv4_rules
+    attributes:
+      description: {}
+      destination/address: {}
+      destination/port: {}
+      inbound-interface: {}
+      protocol/tcp/close: {}
+      protocol/tcp/close-wait: {}
+      protocol/tcp/established: {}
+      protocol/tcp/fin-wait: {}
+      protocol/tcp/last-ack: {}
+      protocol/tcp/syn-recv: {}
+      protocol/tcp/syn-sent: {}
+      protocol/tcp/time-wait: {}
+      protocol/udp/replied: {}
+      protocol/udp/unreplied: {}
+      source/address: {}
+      source/port: {}
+  timeout/custom/ipv6/rule:
+    name: timeout_ipv6_rules
+    attributes:
+      description: {}
+      destination/address: {}
+      destination/port: {}
+      inbound-interface: {}
+      protocol/tcp/close: {}
+      protocol/tcp/close-wait: {}
+      protocol/tcp/established: {}
+      protocol/tcp/fin-wait: {}
+      protocol/tcp/last-ack: {}
+      protocol/tcp/syn-recv: {}
+      protocol/tcp/syn-sent: {}
+      protocol/tcp/time-wait: {}
+      protocol/udp/replied: {}
+      protocol/udp/unreplied: {}
+      source/address: {}
+      source/port: {}

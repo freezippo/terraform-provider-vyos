@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"slices"
+	"strings"
 
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/path"
@@ -31,35 +32,64 @@ var hooks = map[string]hook{
 	"vyos_firewall_ipv6_forward": {validate: acceptsAll},
 	"vyos_firewall_ipv6_input":   {validate: acceptsAll},
 	"vyos_firewall_ipv6_output":  {validate: acceptsAll},
+	"vyos_system_conntrack":      {validate: ignoresAll},
 }
 
 // noCondition contains the attributes of a firewall rule that do not select packets.
 var noCondition = []string{"action", "description", "log", "log_options_group", "log_options_level",
-	"log_options_queue_threshold", "log_options_snapshot_length"}
+	"log_options_queue_threshold", "log_options_snapshot_length", "source_address_mask", "destination_address_mask",
+	"source_geoip_inverse_match", "destination_geoip_inverse_match", "jump_target", "offload_target", "queue", "queue_options", "synproxy_tcp", "limit_burst"}
+
+// noConditionPrefix contains the start of the names of attributes that change a packet or a group.
+var noConditionPrefix = []string{"set_", "add_address_to_group_"}
+
+func selectsPackets(attribute string) bool {
+	return !slices.Contains(noCondition, attribute) &&
+		!slices.ContainsFunc(noConditionPrefix, func(prefix string) bool { return strings.HasPrefix(attribute, prefix) })
+}
 
 // acceptsAll gives a warning for a firewall rule that accepts all packets. OpenTofu ignores an unknown
 // attribute name in a map entry. Thus a rule with an incorrect name can lose its only condition.
 func acceptsAll(_ context.Context, config tfsdk.Config) diag.Diagnostics {
+	return withoutCondition(config, "rules", "The rule accepts all packets", func(rule map[string]tftypes.Value) bool {
+		return isText(rule["action"], "accept")
+	})
+}
+
+// ignoresAll gives the same warning for a rule that stops the connection tracking.
+func ignoresAll(_ context.Context, config tfsdk.Config) diag.Diagnostics {
+	all := func(map[string]tftypes.Value) bool { return true }
+	diags := withoutCondition(config, "ignore_ipv4_rules", "The rule stops the tracking of all IPv4 connections", all)
+	return append(diags, withoutCondition(config, "ignore_ipv6_rules", "The rule stops the tracking of all IPv6 connections", all)...)
+}
+
+func isText(v tftypes.Value, want string) bool {
+	var text string
+	return !v.IsNull() && v.IsKnown() && v.Type().Is(tftypes.String) && v.As(&text) == nil && text == want
+}
+
+// withoutCondition gives a warning for each applicable rule that does not select packets.
+func withoutCondition(config tfsdk.Config, attribute, summary string, applicable func(map[string]tftypes.Value) bool) diag.Diagnostics {
 	var diags diag.Diagnostics
 	var values, rules map[string]tftypes.Value
-	if err := config.Raw.As(&values); err != nil || !values["rules"].IsKnown() || values["rules"].As(&rules) != nil {
+	if err := config.Raw.As(&values); err != nil || !values[attribute].IsKnown() || values[attribute].As(&rules) != nil {
 		return diags // the framework examines the types
 	}
 	for number, value := range rules {
 		var rule map[string]tftypes.Value
-		var action string
-		if !value.IsKnown() || value.As(&rule) != nil || !rule["action"].IsKnown() || rule["action"].As(&action) != nil || action != "accept" {
+		if value.IsNull() || !value.IsKnown() || value.As(&rule) != nil || !applicable(rule) {
 			continue
 		}
 		conditional := false
 		for name, v := range rule {
 			var flag bool
 			isFalse := v.IsKnown() && v.As(&flag) == nil && !flag // also for null
-			conditional = conditional || !slices.Contains(noCondition, name) && !v.IsNull() && !(v.Type().Is(tftypes.Bool) && isFalse)
+			conditional = conditional || selectsPackets(name) && !v.IsNull() && !(v.Type().Is(tftypes.Bool) && isFalse) &&
+				!(name == "protocol" && isText(v, "all"))
 		}
 		if !conditional {
-			diags.AddAttributeWarning(path.Root("rules").AtMapKey(number), "The rule accepts all packets",
-				fmt.Sprintf("Rule %s has the action accept, but no condition. If this is not correct, examine the attribute names: "+
+			diags.AddAttributeWarning(path.Root(attribute).AtMapKey(number), summary,
+				fmt.Sprintf("Rule %s has no condition. If this is not correct, examine the attribute names: "+
 					"OpenTofu ignores an unknown name in a rule and gives no error.", number))
 		}
 	}

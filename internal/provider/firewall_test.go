@@ -2,6 +2,7 @@ package provider
 
 import (
 	"context"
+	"strings"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
@@ -74,20 +75,25 @@ func (b bench) zones(first, second string) {
 	shared := dummyConfig(first) + dummyConfig(second) +
 		block("firewall_ipv4_ruleset", "test", `name = "tf-zone"`, `default_action = "drop"`, `rules = { 10 = { action = "accept", states = ["established", "related"] } }`) +
 		block("firewall_ipv6_ruleset", "test", `name = "tf-zone6"`, `default_action = "drop"`)
+	const rulesets = "{ ipv4_ruleset = vyos_firewall_ipv4_ruleset.test.name, ipv6_ruleset = vyos_firewall_ipv6_ruleset.test.name }"
 	zone := func(name, iface string, lines ...string) string {
-		return block("firewall_zone", name, append([]string{`name = "` + name + `"`, "interfaces = [vyos_interface_dummy." + iface + ".name]"}, lines...)...)
+		return `"` + name + `" = {` + strings.Join(append([]string{"interfaces = [vyos_interface_dummy." + iface + ".name]"}, lines...), "\n") + "}\n"
+	}
+	zones := func(items ...string) string {
+		return block("firewall_zones", "test", "zones = {\n"+strings.Join(items, "")+"}")
 	}
 	b.testPaths([][]string{append(root[:2:2], "tf-lan"), append(root[:2:2], "tf-wan"), {"firewall", "ipv4", "name", "tf-zone"},
 		{"interfaces", "dummy", first}, {"interfaces", "dummy", second}},
-		resource.TestStep{
-			Config: b.config(shared, zone("tf-wan", second, `default_action = "drop"`), zone("tf-lan", first, `default_action = "reject"`, "default_log = true",
-				`intra_zone_action = "accept"`, `from = { (vyos_firewall_zone.tf-wan.name) = { ipv4_ruleset = vyos_firewall_ipv4_ruleset.test.name, ipv6_ruleset = vyos_firewall_ipv6_ruleset.test.name } }`)),
-			Check: b.on(root, "tf-lan from tf-wan firewall name tf-zone", "tf-lan from tf-wan firewall ipv6-name tf-zone6", "tf-lan member interface "+first, "tf-lan intra-zone-filtering action accept"),
+		resource.TestStep{ // the two zones refer to each other
+			Config: b.config(shared, zones(zone("tf-wan", second, `default_action = "drop"`, `from = { "tf-lan" = `+rulesets+` }`),
+				zone("tf-lan", first, `default_action = "reject"`, "default_log = true", `intra_zone_action = "accept"`, `from = { "tf-wan" = `+rulesets+` }`))),
+			Check: b.on(root, "tf-lan from tf-wan firewall name tf-zone", "tf-lan from tf-wan firewall ipv6-name tf-zone6", "tf-wan from tf-lan firewall name tf-zone",
+				"tf-lan member interface "+first, "tf-lan intra-zone-filtering action accept"),
 		},
-		b.importStep("vyos_firewall_zone.tf-lan", "tf-lan"),
+		b.importBy("vyos_firewall_zones.test", "firewall", "zones.%"),
 		resource.TestStep{
-			Config: b.config(shared, zone("tf-wan", second, `default_action = "drop"`), zone("tf-lan", first, `default_action = "drop"`, `description = "one two"`)),
-			Check:  b.on(root, "tf-lan default-action drop", "!tf-lan from tf-wan", "!tf-lan default-log", "!tf-lan intra-zone-filtering action"),
+			Config: b.config(shared, zones(zone("tf-lan", first, `default_action = "drop"`, `description = "one two"`))),
+			Check:  b.on(root, "tf-lan default-action drop", "!tf-wan", "!tf-lan from tf-wan", "!tf-lan default-log", "!tf-lan intra-zone-filtering action"),
 		},
 	)
 }
@@ -103,7 +109,7 @@ func TestZones(t *testing.T) {
 }
 
 func TestRuleThatAcceptsAll(t *testing.T) {
-	def := definition(t, "vyos_firewall_ipv4_input")
+	def := definition(t, "vyos_firewall_ipv4_forward")
 	schema := emptyState(t, def).Schema
 	object := schema.Type().TerraformType(ctx).(tftypes.Object)
 	ruleType := object.AttributeTypes["rules"].(tftypes.Map).ElementType.(tftypes.Object)
@@ -112,6 +118,10 @@ func TestRuleThatAcceptsAll(t *testing.T) {
 		want   int
 	}{
 		"no condition":      {map[string]tftypes.Value{"action": tftypes.NewValue(tftypes.String, "accept"), "log": tftypes.NewValue(tftypes.Bool, true)}, 1},
+		"changes a packet":  {map[string]tftypes.Value{"action": tftypes.NewValue(tftypes.String, "accept"), "set_mark": tftypes.NewValue(tftypes.String, "10")}, 1},
+		"only a mask":       {map[string]tftypes.Value{"action": tftypes.NewValue(tftypes.String, "accept"), "source_address_mask": tftypes.NewValue(tftypes.String, "0.0.0.255")}, 1},
+		"all protocols":     {map[string]tftypes.Value{"action": tftypes.NewValue(tftypes.String, "accept"), "protocol": tftypes.NewValue(tftypes.String, "all")}, 1},
+		"only a burst":      {map[string]tftypes.Value{"action": tftypes.NewValue(tftypes.String, "accept"), "limit_burst": tftypes.NewValue(tftypes.Number, 5)}, 1},
 		"false flag":        {map[string]tftypes.Value{"action": tftypes.NewValue(tftypes.String, "accept"), "tcp_flags_syn": tftypes.NewValue(tftypes.Bool, false)}, 1},
 		"condition":         {map[string]tftypes.Value{"action": tftypes.NewValue(tftypes.String, "accept"), "protocol": tftypes.NewValue(tftypes.String, "tcp")}, 0},
 		"unknown condition": {map[string]tftypes.Value{"action": tftypes.NewValue(tftypes.String, "accept"), "protocol": tftypes.NewValue(tftypes.String, tftypes.UnknownValue)}, 0},

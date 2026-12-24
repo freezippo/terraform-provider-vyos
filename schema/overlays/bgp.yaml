@@ -111,7 +111,7 @@ attributes:
       path-attribute/discard: {}
       path-attribute/treat-as-withdraw: {}
       port: {}
-      remote-as: {}
+      remote-as: { any_value: true }
       shutdown: {}
       solo: {}
       ttl-security/hops: {}

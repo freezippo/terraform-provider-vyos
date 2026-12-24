@@ -14,7 +14,7 @@ attributes:
   authentication/x509/certificate: {}
   authentication/x509/passphrase: { sensitive: true }
   childless: {}
-  connection-type: {}
+  connection-type: { any_value: true }
   default-esp-group: {}
   description: {}
   dhcp-interface: {}
