@@ -1,0 +1,20 @@
+resource: vyos_virtual_server
+path: [high-availability, virtual-server, "{name}"]
+# This also stops keepalived if no other content is there.
+prune: high-availability
+attributes:
+  address: {}
+  algorithm: {}
+  delay-loop: {}
+  forward-method: {}
+  fwmark: {}
+  persistence-timeout: {}
+  port: {}
+  protocol: {}
+  real-server:
+    name: real_servers
+    required: true
+    attributes:
+      connection-timeout: {}
+      health-check/script: {}
+      port: { required: true }

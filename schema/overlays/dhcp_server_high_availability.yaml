@@ -1,0 +1,11 @@
+# VyOS 2026.03 has newer constraints than the XML: these addresses can be IPv6.
+resource: vyos_dhcp_server_high_availability
+path: [service, dhcp-server, high-availability]
+attributes:
+  ca-certificate: {}
+  certificate: {}
+  mode: {}
+  name: { required: true }
+  remote: { required: true, any_value: true }
+  source-address: { required: true, any_value: true }
+  status: { required: true }

@@ -1,0 +1,37 @@
+resource: vyos_failover_route
+path: [protocols, failover, route, "{prefix}"]
+# VyOS rejects the failover protocol without a route.
+prune: protocols/failover
+attributes:
+  dhcp-interface:
+    name: dhcp_interfaces
+    attributes:
+      check/policy: { help: "Policy for check targets" }
+      check/port: { help: "Port number used by connection", kind: int }
+      check/target:
+        name: check_targets
+        required: true
+        attributes:
+          interface: { help: "Interface" }
+          vrf: { help: "VRF instance name" }
+      check/timeout: { help: "Timeout between checks", kind: int }
+      check/type: { help: "Check type" }
+      interface: { help: "Interface" }
+      metric: { help: "Route metric for this gateway", kind: int }
+      onlink: { help: "The next hop is directly connected to the interface, even if it does not match interface prefix" }
+  next-hop:
+    name: next_hops
+    attributes:
+      check/policy: {}
+      check/port: {}
+      check/target:
+        name: check_targets
+        required: true
+        attributes:
+          interface: { help: "Interface" }
+          vrf: { help: "VRF instance name" }
+      check/timeout: {}
+      check/type: {}
+      interface: { required: true }
+      metric: {}
+      onlink: {}

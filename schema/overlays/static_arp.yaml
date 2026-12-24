@@ -1,0 +1,10 @@
+resource: vyos_static_arp
+path: [protocols, static, arp, interface, "{interface}"]
+prune: protocols/static
+attributes:
+  address:
+    name: addresses
+    required: true
+    attributes:
+      description: {}
+      mac: { required: true }

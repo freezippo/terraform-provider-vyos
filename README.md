@@ -212,6 +212,17 @@ Each document contains the attributes and the import ID.
 - [`vyos_vrf_ospf`](docs/resources/vyos_vrf_ospf.md)
 - [`vyos_vrf_ospfv3`](docs/resources/vyos_vrf_ospfv3.md)
 - [`vyos_wan_load_balancing`](docs/resources/vyos_wan_load_balancing.md)
+- [`vyos_config_sync`](docs/resources/vyos_config_sync.md)
+- [`vyos_conntrack_sync`](docs/resources/vyos_conntrack_sync.md)
+- [`vyos_dhcp_server_high_availability`](docs/resources/vyos_dhcp_server_high_availability.md)
+- [`vyos_failover_route`](docs/resources/vyos_failover_route.md)
+- [`vyos_interface_pseudo_ethernet`](docs/resources/vyos_interface_pseudo_ethernet.md)
+- [`vyos_segment_routing`](docs/resources/vyos_segment_routing.md)
+- [`vyos_static_arp`](docs/resources/vyos_static_arp.md)
+- [`vyos_static_table`](docs/resources/vyos_static_table.md)
+- [`vyos_virtual_ethernets`](docs/resources/vyos_virtual_ethernets.md)
+- [`vyos_virtual_server`](docs/resources/vyos_virtual_server.md)
+- [`vyos_vrrp_global`](docs/resources/vyos_vrrp_global.md)
 - [`vyos_config`](docs/development.md#use-vyos_config): all other paths
 
 ## Rules
@@ -238,6 +249,11 @@ Each document contains the attributes and the import ID.
 - `vyos_firewall_zones` contains all zones, because two zones can refer to each other. Write the name of the other zone as text. The import ID is `firewall`.
 - `vyos_vrf_bgp` does not manage `rd`, `route-target`, the VPN import and export, and EVPN. The destroy operation removes them.
 - Use a different name for each QoS policy, also if the types are different. VyOS finds a conflict only when `vyos_qos_interface` exists.
+- `vyos_virtual_ethernets` contains all virtual Ethernet interfaces, because the two ends of a pair refer to each other. Write `peer_name` as text. The import ID is `interfaces`.
+- For a policy route with `set_table`, put the routes in `vyos_static_table`.
+- In `vyos_segment_routing`, the prefix length of a locator must be `block_len` + `node_len`. The default is 40 + 24, thus `/64`. The provider gives an error for a different length: VyOS accepts it, but then rejects each subsequent commit that changes the routing.
+- In `vyos_config_sync`, an empty section, for example `section_interfaces = {}`, synchronizes all of that section. **Caution:** VyOS sends the sections to the secondary router after each commit. With `mode = "load"`, it replaces them there. Do not manage the same sections of the secondary router with OpenTofu, and do not synchronize `interfaces` if the two routers have different addresses. A failed synchronization gives no error in OpenTofu: examine the log of the router.
+- `vyos_vrrp_global` with `disable = true` stops all VRRP groups and virtual servers.
 - `vyos_haproxy` contains all backends and services, and `vyos_wan_load_balancing` contains all health checks and rules, because VyOS examines them together. Write the names of the backends as text.
 - `vyos_snmp` accepts only encrypted SNMPv3 passwords, because VyOS changes a plain password during the commit. **Caution:** The names in `communities` are secrets, but they are map keys. OpenTofu shows them in the plan. For a secret access, use SNMPv3.
 - For VPN users, `authentication_local_users` contains the passwords. They are sensitive in the plan, but the state contains them.
@@ -271,6 +287,9 @@ Each document contains the attributes and the import ID.
   | `vyos_l2tp` with `ipsec_settings_*` | `vyos_ipsec`, and the IKE group, the ESP group or the PKI resources that it uses |
   | `vyos_haproxy` with SSL, `vyos_rpki` with SSH | The PKI resources |
   | `vyos_wan_load_balancing` | The interfaces and the firewall groups |
+  | `vyos_conntrack_sync` | The VRRP sync group, and the interfaces with an address |
+  | `vyos_dhcp_server_high_availability` | `vyos_dhcp_server_network`, the interface with the source address, and the PKI resources |
+  | `vyos_failover_route`, `vyos_static_arp` | The interfaces |
   | `vyos_ospf`, `vyos_ospfv3` | The interfaces, access lists and route maps |
 
 **Warning:** `vyos_firewall_ipv4_input` with `default_action = "drop"` can stop the access to the router, also for this provider. In the same resource, write a rule that accepts TCP port 443 from your management network. Examine the plan before you apply it. The destroy operation removes all rules of the chain. VyOS then accepts the traffic, if no local zone or state policy drops it.

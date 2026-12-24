@@ -1,0 +1,87 @@
+resource: vyos_config_sync
+# An empty section, for example "section interfaces", synchronizes all of its content.
+path: [service, config-sync]
+attributes:
+  mode: { required: true }
+  secondary/address: { required: true }
+  secondary/key: { required: true, sensitive: true }
+  secondary/port: {}
+  secondary/timeout: {}
+  section/firewall: {}
+  section/interfaces:
+    attributes:
+      bonding: {}
+      bridge: {}
+      dummy: {}
+      ethernet: {}
+      geneve: {}
+      input: {}
+      l2tpv3: {}
+      loopback: {}
+      macsec: {}
+      openvpn: {}
+      pppoe: {}
+      pseudo-ethernet: {}
+      sstpc: {}
+      tunnel: {}
+      virtual-ethernet: {}
+      vti: {}
+      vxlan: {}
+      wireguard: {}
+      wireless: {}
+      wwan: {}
+  section/nat: {}
+  section/nat66: {}
+  section/pki: {}
+  section/policy: {}
+  section/protocols:
+    attributes:
+      babel: {}
+      bfd: {}
+      bgp: {}
+      failover: {}
+      igmp-proxy: {}
+      isis: {}
+      mpls: {}
+      nhrp: {}
+      ospf: {}
+      ospfv3: {}
+      pim: {}
+      pim6: {}
+      rip: {}
+      ripng: {}
+      rpki: {}
+      segment-routing: {}
+      static: {}
+  section/qos:
+    attributes:
+      interface: {}
+      policy: {}
+  section/service:
+    attributes:
+      console-server: {}
+      dhcp-relay: {}
+      dhcp-server: {}
+      dhcpv6-relay: {}
+      dhcpv6-server: {}
+      dns: {}
+      lldp: {}
+      mdns: {}
+      monitoring: {}
+      ndp-proxy: {}
+      ntp: {}
+      snmp: {}
+      tftp-server: {}
+      webproxy: {}
+  section/system:
+    attributes:
+      conntrack: {}
+      flow-accounting: {}
+      login: { help: "System User Login" }
+      option: {}
+      sflow: {}
+      static-host-mapping: {}
+      sysctl: {}
+      time-zone: {}
+  section/vpn: {}
+  section/vrf: {}

@@ -3,6 +3,8 @@ package provider
 import (
 	"context"
 	"fmt"
+	"math/big"
+	"net/netip"
 	"slices"
 	"strings"
 
@@ -43,6 +45,7 @@ var hooks = map[string]hook{
 	"vyos_firewall_bridge_ruleset":      {validate: acceptsAll},
 	"vyos_policy_route":                 {validate: routesAll},
 	"vyos_policy_route6":                {validate: routesAll},
+	"vyos_segment_routing":              {validate: locatorLength},
 	"vyos_system_conntrack":             {validate: ignoresAll},
 }
 
@@ -77,6 +80,44 @@ func ignoresAll(_ context.Context, config tfsdk.Config) diag.Diagnostics {
 	all := func(map[string]tftypes.Value) bool { return true }
 	diags := withoutCondition(config, "ignore_ipv4_rules", "The rule stops the tracking of all IPv4 connections", all)
 	return append(diags, withoutCondition(config, "ignore_ipv6_rules", "The rule stops the tracking of all IPv6 connections", all)...)
+}
+
+// locatorLength examines the prefix length of the SRv6 locators. VyOS accepts an incorrect length, but FRR ignores the prefix and then
+// cannot read its own configuration. After this, VyOS rejects each commit that changes the routing.
+func locatorLength(_ context.Context, config tfsdk.Config) diag.Diagnostics {
+	var diags diag.Diagnostics
+	var values, locators map[string]tftypes.Value
+	if err := config.Raw.As(&values); err != nil || !values["srv6_locators"].IsKnown() || values["srv6_locators"].As(&locators) != nil {
+		return diags // the framework examines the types
+	}
+	for name, value := range locators {
+		var locator map[string]tftypes.Value
+		var text string
+		if value.IsNull() || !value.IsKnown() || value.As(&locator) != nil || !locator["prefix"].IsKnown() || locator["prefix"].As(&text) != nil {
+			continue
+		}
+		prefix, err := netip.ParsePrefix(text)
+		block, known := number(locator["block_len"], 40)
+		node, known2 := number(locator["node_len"], 24)
+		if err == nil && known && known2 && int64(prefix.Bits()) != block+node {
+			diags.AddAttributeError(path.Root("srv6_locators").AtMapKey(name).AtName("prefix"), "Incorrect prefix length",
+				fmt.Sprintf("The prefix length must be the sum of block_len (%d) and node_len (%d): /%d.", block, node, block+node))
+		}
+	}
+	return diags
+}
+
+// number gives the value, or the default value of VyOS for null. It gives false for an unknown value.
+func number(v tftypes.Value, byDefault int64) (int64, bool) {
+	if v.IsNull() {
+		return byDefault, true
+	}
+	var n big.Float
+	if !v.IsKnown() || v.As(&n) != nil {
+		return 0, false
+	}
+	i, _ := n.Int64()
+	return i, true
 }
 
 func isText(v tftypes.Value, want string) bool {

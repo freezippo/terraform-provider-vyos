@@ -1,0 +1,19 @@
+resource: vyos_segment_routing
+path: [protocols, segment-routing]
+attributes:
+  interface:
+    name: interfaces
+    attributes:
+      srv6:
+        attributes:
+          hmac: {}
+  srv6/encapsulation/source-address: { help: "IPv6 address used to initiate connection" }
+  srv6/locator:
+    name: srv6_locators
+    attributes:
+      behavior-usid: {}
+      block-len: {}
+      format: { help: "SRv6 SID format" }
+      func-bits: {}
+      node-len: {}
+      prefix: { required: true }

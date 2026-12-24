@@ -1,0 +1,95 @@
+resource: vyos_virtual_ethernets
+# One resource contains all virtual Ethernet interfaces. The two ends of a pair refer to each other, and VyOS must get them in one commit.
+path: [interfaces]
+partial: true
+# These attributes are the same for the interface and for a VLAN.
+common: &common
+  address: { name: addresses }
+  description: {}
+  disable: {}
+  disable-link-detect: {}
+  mtu: {}
+  mac: {}
+  vrf: {}
+  dhcp-options/client-id: {}
+  dhcp-options/default-route-distance: {}
+  dhcp-options/host-name: {}
+  dhcp-options/mtu: {}
+  dhcp-options/no-default-route: {}
+  dhcp-options/reject: {}
+  dhcp-options/user-class: {}
+  dhcp-options/vendor-class-id: {}
+  dhcpv6-options/duid: {}
+  dhcpv6-options/no-release: {}
+  dhcpv6-options/no-request-dns: {}
+  dhcpv6-options/no-request-domain-name: {}
+  dhcpv6-options/parameters-only: {}
+  dhcpv6-options/rapid-commit: {}
+  dhcpv6-options/temporary: {}
+  dhcpv6-options/pd:
+    attributes:
+      length: {}
+      interface:
+        attributes:
+          address: {}
+          sla-id: {}
+  ip/adjust-mss: {}
+  ip/arp-cache-timeout: {}
+  ip/disable-arp-filter: {}
+  ip/disable-forwarding: {}
+  ip/enable-arp-accept: {}
+  ip/enable-arp-announce: {}
+  ip/enable-arp-ignore: {}
+  ip/enable-directed-broadcast: {}
+  ip/enable-proxy-arp: {}
+  ip/proxy-arp-pvlan: {}
+  ip/source-validation: {}
+  ipv6/accept-dad: {}
+  ipv6/address/autoconf: {}
+  ipv6/address/eui64: {}
+  ipv6/address/interface-identifier: {}
+  ipv6/address/no-default-link-local: {}
+  ipv6/adjust-mss: {}
+  ipv6/base-reachable-time: {}
+  ipv6/disable-forwarding: {}
+  ipv6/dup-addr-detect-transmits: {}
+  ipv6/source-validation: {}
+attributes:
+  virtual-ethernet:
+    name: interfaces
+    required: true
+    attributes:
+      address: { name: addresses }
+      description: {}
+      disable: {}
+      mtu: {}
+      netns: {}
+      peer-name: { required: true }
+      vrf: {}
+      dhcp-options/client-id: {}
+      dhcp-options/default-route-distance: {}
+      dhcp-options/host-name: {}
+      dhcp-options/mtu: {}
+      dhcp-options/no-default-route: {}
+      dhcp-options/reject: {}
+      dhcp-options/user-class: {}
+      dhcp-options/vendor-class-id: {}
+      dhcpv6-options/duid: {}
+      dhcpv6-options/no-release: {}
+      dhcpv6-options/no-request-dns: {}
+      dhcpv6-options/no-request-domain-name: {}
+      dhcpv6-options/parameters-only: {}
+      dhcpv6-options/rapid-commit: {}
+      dhcpv6-options/temporary: {}
+      dhcpv6-options/pd:
+        attributes:
+          length: {}
+          interface:
+            attributes:
+              address: {}
+              sla-id: {}
+      vif:
+        attributes:
+          <<: *common
+          egress-qos: {}
+          ingress-qos: {}

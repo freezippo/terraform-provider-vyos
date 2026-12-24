@@ -39,6 +39,7 @@ tofu import vyos_vrf_static_route6.example '<vrf> <prefix>'
 |---|---|---|
 | `disable` | bool | Disable instance. |
 | `distance` | number | Distance for this route. Rule: the range 1 to 255. |
+| `segments` | string | SRv6 segments. |
 | `vrf` | string | VRF to leak route. Rule: the pattern ^(?:(default))$ or the VyOS format vrf-name. |
 
 ### `next_hop.<key>`
@@ -49,6 +50,7 @@ tofu import vyos_vrf_static_route6.example '<vrf> <prefix>'
 | `disable` | bool | Disable instance. |
 | `distance` | number | Distance for this route. Rule: the range 1 to 255. |
 | `interface` | string | Gateway interface name. |
+| `segments` | string | SRv6 segments. |
 | `vrf` | string | VRF to leak route. Rule: the pattern ^(?:(default))$ or the VyOS format vrf-name. |
 
 ### `next_hop.<key>.bfd`

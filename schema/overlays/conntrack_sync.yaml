@@ -1,0 +1,21 @@
+# VyOS 2026.03 has newer constraints than the XML: these addresses can be IPv6.
+resource: vyos_conntrack_sync
+path: [service, conntrack-sync]
+attributes:
+  accept-protocol: { name: accept_protocols }
+  disable-external-cache: {}
+  disable-syslog: {}
+  event-listen-queue-size: {}
+  expect-sync: { name: expect_sync }
+  failover-mechanism/vrrp/sync-group: { required: true }
+  ignore-address: { name: ignore_addresses }
+  interface:
+    name: interfaces
+    required: true
+    attributes:
+      peer: { any_value: true }
+      port: {}
+  listen-address: { name: listen_addresses, any_value: true }
+  mcast-group: { any_value: true }
+  startup-resync: {}
+  sync-queue-size: {}

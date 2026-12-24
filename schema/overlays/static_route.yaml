@@ -11,10 +11,12 @@ attributes:
       disable: {}
       distance: {}
       vrf: {}
+      segments: {}
   next-hop:
     attributes:
       disable: {}
       distance: {}
       vrf: {}
+      segments: {}
       interface: {}
       bfd: { attributes: { profile: {}, multi-hop/source-address: {} } }

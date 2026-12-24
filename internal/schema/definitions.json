@@ -4893,6 +4893,855 @@
   }
  },
  {
+  "name": "vyos_config_sync",
+  "path": [
+   "service",
+   "config-sync"
+  ],
+  "help": "Configuration synchronization",
+  "keys": [],
+  "attributes": {
+   "mode": {
+    "node": [
+     "mode"
+    ],
+    "kind": "string",
+    "required": true,
+    "help": "Synchronization mode",
+    "constraint": {
+     "patterns": [
+      "^(?:(load|set))$"
+     ]
+    }
+   },
+   "secondary_address": {
+    "node": [
+     "secondary",
+     "address"
+    ],
+    "kind": "string",
+    "required": true,
+    "help": "IP address",
+    "constraint": {
+     "validators": [
+      {
+       "name": "ipv4-address"
+      },
+      {
+       "name": "ipv6-address"
+      },
+      {
+       "name": "fqdn"
+      }
+     ]
+    }
+   },
+   "secondary_key": {
+    "node": [
+     "secondary",
+     "key"
+    ],
+    "kind": "string",
+    "required": true,
+    "sensitive": true,
+    "help": "HTTP API key",
+    "constraint": {}
+   },
+   "secondary_port": {
+    "node": [
+     "secondary",
+     "port"
+    ],
+    "kind": "int",
+    "help": "Port number used by connection",
+    "default": "443",
+    "constraint": {
+     "ranges": [
+      [
+       1,
+       65535
+      ]
+     ],
+     "message": "Port number must be in range 1 to 65535"
+    }
+   },
+   "secondary_timeout": {
+    "node": [
+     "secondary",
+     "timeout"
+    ],
+    "kind": "int",
+    "help": "Connection API timeout",
+    "default": "60",
+    "constraint": {
+     "ranges": [
+      [
+       1,
+       3600
+      ]
+     ]
+    }
+   },
+   "section_firewall": {
+    "node": [
+     "section",
+     "firewall"
+    ],
+    "kind": "flag",
+    "help": "Firewall",
+    "constraint": {}
+   },
+   "section_interfaces": {
+    "node": [
+     "section",
+     "interfaces"
+    ],
+    "kind": "object",
+    "help": "Interfaces",
+    "constraint": {},
+    "children": {
+     "bonding": {
+      "node": [
+       "bonding"
+      ],
+      "kind": "flag",
+      "help": "Bonding interface",
+      "constraint": {}
+     },
+     "bridge": {
+      "node": [
+       "bridge"
+      ],
+      "kind": "flag",
+      "help": "Bridge interface",
+      "constraint": {}
+     },
+     "dummy": {
+      "node": [
+       "dummy"
+      ],
+      "kind": "flag",
+      "help": "Dummy interface",
+      "constraint": {}
+     },
+     "ethernet": {
+      "node": [
+       "ethernet"
+      ],
+      "kind": "flag",
+      "help": "Ethernet interface",
+      "constraint": {}
+     },
+     "geneve": {
+      "node": [
+       "geneve"
+      ],
+      "kind": "flag",
+      "help": "GENEVE interface",
+      "constraint": {}
+     },
+     "input": {
+      "node": [
+       "input"
+      ],
+      "kind": "flag",
+      "help": "Input interface",
+      "constraint": {}
+     },
+     "l2tpv3": {
+      "node": [
+       "l2tpv3"
+      ],
+      "kind": "flag",
+      "help": "L2TPv3 interface",
+      "constraint": {}
+     },
+     "loopback": {
+      "node": [
+       "loopback"
+      ],
+      "kind": "flag",
+      "help": "Loopback interface",
+      "constraint": {}
+     },
+     "macsec": {
+      "node": [
+       "macsec"
+      ],
+      "kind": "flag",
+      "help": "MACsec interface",
+      "constraint": {}
+     },
+     "openvpn": {
+      "node": [
+       "openvpn"
+      ],
+      "kind": "flag",
+      "help": "OpenVPN interface",
+      "constraint": {}
+     },
+     "pppoe": {
+      "node": [
+       "pppoe"
+      ],
+      "kind": "flag",
+      "help": "PPPoE interface",
+      "constraint": {}
+     },
+     "pseudo_ethernet": {
+      "node": [
+       "pseudo-ethernet"
+      ],
+      "kind": "flag",
+      "help": "Pseudo-Ethernet interface",
+      "constraint": {}
+     },
+     "sstpc": {
+      "node": [
+       "sstpc"
+      ],
+      "kind": "flag",
+      "help": "SSTP client interface",
+      "constraint": {}
+     },
+     "tunnel": {
+      "node": [
+       "tunnel"
+      ],
+      "kind": "flag",
+      "help": "Tunnel interface",
+      "constraint": {}
+     },
+     "virtual_ethernet": {
+      "node": [
+       "virtual-ethernet"
+      ],
+      "kind": "flag",
+      "help": "Virtual Ethernet interface",
+      "constraint": {}
+     },
+     "vti": {
+      "node": [
+       "vti"
+      ],
+      "kind": "flag",
+      "help": "Virtual tunnel interface",
+      "constraint": {}
+     },
+     "vxlan": {
+      "node": [
+       "vxlan"
+      ],
+      "kind": "flag",
+      "help": "VXLAN interface",
+      "constraint": {}
+     },
+     "wireguard": {
+      "node": [
+       "wireguard"
+      ],
+      "kind": "flag",
+      "help": "Wireguard interface",
+      "constraint": {}
+     },
+     "wireless": {
+      "node": [
+       "wireless"
+      ],
+      "kind": "flag",
+      "help": "Wireless interface",
+      "constraint": {}
+     },
+     "wwan": {
+      "node": [
+       "wwan"
+      ],
+      "kind": "flag",
+      "help": "WWAN interface",
+      "constraint": {}
+     }
+    }
+   },
+   "section_nat": {
+    "node": [
+     "section",
+     "nat"
+    ],
+    "kind": "flag",
+    "help": "NAT",
+    "constraint": {}
+   },
+   "section_nat66": {
+    "node": [
+     "section",
+     "nat66"
+    ],
+    "kind": "flag",
+    "help": "NAT66",
+    "constraint": {}
+   },
+   "section_pki": {
+    "node": [
+     "section",
+     "pki"
+    ],
+    "kind": "flag",
+    "help": "Public key infrastructure (PKI)",
+    "constraint": {}
+   },
+   "section_policy": {
+    "node": [
+     "section",
+     "policy"
+    ],
+    "kind": "flag",
+    "help": "Routing policy",
+    "constraint": {}
+   },
+   "section_protocols": {
+    "node": [
+     "section",
+     "protocols"
+    ],
+    "kind": "object",
+    "help": "Routing protocols",
+    "constraint": {},
+    "children": {
+     "babel": {
+      "node": [
+       "babel"
+      ],
+      "kind": "flag",
+      "help": "Babel Routing Protocol",
+      "constraint": {}
+     },
+     "bfd": {
+      "node": [
+       "bfd"
+      ],
+      "kind": "flag",
+      "help": "Bidirectional Forwarding Detection (BFD)",
+      "constraint": {}
+     },
+     "bgp": {
+      "node": [
+       "bgp"
+      ],
+      "kind": "flag",
+      "help": "Border Gateway Protocol (BGP)",
+      "constraint": {}
+     },
+     "failover": {
+      "node": [
+       "failover"
+      ],
+      "kind": "flag",
+      "help": "Failover route",
+      "constraint": {}
+     },
+     "igmp_proxy": {
+      "node": [
+       "igmp-proxy"
+      ],
+      "kind": "flag",
+      "help": "Internet Group Management Protocol (IGMP) proxy",
+      "constraint": {}
+     },
+     "isis": {
+      "node": [
+       "isis"
+      ],
+      "kind": "flag",
+      "help": "Intermediate System to Intermediate System (IS-IS)",
+      "constraint": {}
+     },
+     "mpls": {
+      "node": [
+       "mpls"
+      ],
+      "kind": "flag",
+      "help": "Multiprotocol Label Switching (MPLS)",
+      "constraint": {}
+     },
+     "nhrp": {
+      "node": [
+       "nhrp"
+      ],
+      "kind": "flag",
+      "help": "Next Hop Resolution Protocol (NHRP) parameters",
+      "constraint": {}
+     },
+     "ospf": {
+      "node": [
+       "ospf"
+      ],
+      "kind": "flag",
+      "help": "Open Shortest Path First (OSPF)",
+      "constraint": {}
+     },
+     "ospfv3": {
+      "node": [
+       "ospfv3"
+      ],
+      "kind": "flag",
+      "help": "Open Shortest Path First (OSPF) for IPv6",
+      "constraint": {}
+     },
+     "pim": {
+      "node": [
+       "pim"
+      ],
+      "kind": "flag",
+      "help": "Protocol Independent Multicast (PIM) and IGMP",
+      "constraint": {}
+     },
+     "pim6": {
+      "node": [
+       "pim6"
+      ],
+      "kind": "flag",
+      "help": "Protocol Independent Multicast for IPv6 (PIMv6) and MLD",
+      "constraint": {}
+     },
+     "rip": {
+      "node": [
+       "rip"
+      ],
+      "kind": "flag",
+      "help": "Routing Information Protocol (RIP) parameters",
+      "constraint": {}
+     },
+     "ripng": {
+      "node": [
+       "ripng"
+      ],
+      "kind": "flag",
+      "help": "Routing Information Protocol (RIPng) parameters",
+      "constraint": {}
+     },
+     "rpki": {
+      "node": [
+       "rpki"
+      ],
+      "kind": "flag",
+      "help": "Resource Public Key Infrastructure (RPKI)",
+      "constraint": {}
+     },
+     "segment_routing": {
+      "node": [
+       "segment-routing"
+      ],
+      "kind": "flag",
+      "help": "Segment Routing",
+      "constraint": {}
+     },
+     "static": {
+      "node": [
+       "static"
+      ],
+      "kind": "flag",
+      "help": "Static Routing",
+      "constraint": {}
+     }
+    }
+   },
+   "section_qos": {
+    "node": [
+     "section",
+     "qos"
+    ],
+    "kind": "object",
+    "help": "Quality of Service (QoS)",
+    "constraint": {},
+    "children": {
+     "interface": {
+      "node": [
+       "interface"
+      ],
+      "kind": "flag",
+      "help": "Interface to apply QoS policy",
+      "constraint": {}
+     },
+     "policy": {
+      "node": [
+       "policy"
+      ],
+      "kind": "flag",
+      "help": "Service Policy definitions",
+      "constraint": {}
+     }
+    }
+   },
+   "section_service": {
+    "node": [
+     "section",
+     "service"
+    ],
+    "kind": "object",
+    "help": "System services",
+    "constraint": {},
+    "children": {
+     "console_server": {
+      "node": [
+       "console-server"
+      ],
+      "kind": "flag",
+      "help": "Serial Console Server",
+      "constraint": {}
+     },
+     "dhcp_relay": {
+      "node": [
+       "dhcp-relay"
+      ],
+      "kind": "flag",
+      "help": "Host Configuration Protocol (DHCP) relay agent",
+      "constraint": {}
+     },
+     "dhcp_server": {
+      "node": [
+       "dhcp-server"
+      ],
+      "kind": "flag",
+      "help": "Dynamic Host Configuration Protocol (DHCP) for DHCP server",
+      "constraint": {}
+     },
+     "dhcpv6_relay": {
+      "node": [
+       "dhcpv6-relay"
+      ],
+      "kind": "flag",
+      "help": "DHCPv6 Relay Agent parameters",
+      "constraint": {}
+     },
+     "dhcpv6_server": {
+      "node": [
+       "dhcpv6-server"
+      ],
+      "kind": "flag",
+      "help": "DHCP for IPv6 (DHCPv6) server",
+      "constraint": {}
+     },
+     "dns": {
+      "node": [
+       "dns"
+      ],
+      "kind": "flag",
+      "help": "Domain Name System (DNS) related services",
+      "constraint": {}
+     },
+     "lldp": {
+      "node": [
+       "lldp"
+      ],
+      "kind": "flag",
+      "help": "LLDP settings",
+      "constraint": {}
+     },
+     "mdns": {
+      "node": [
+       "mdns"
+      ],
+      "kind": "flag",
+      "help": "Multicast DNS (mDNS) parameters",
+      "constraint": {}
+     },
+     "monitoring": {
+      "node": [
+       "monitoring"
+      ],
+      "kind": "flag",
+      "help": "Monitoring services",
+      "constraint": {}
+     },
+     "ndp_proxy": {
+      "node": [
+       "ndp-proxy"
+      ],
+      "kind": "flag",
+      "help": "Neighbor Discovery Protocol (NDP) Proxy",
+      "constraint": {}
+     },
+     "ntp": {
+      "node": [
+       "ntp"
+      ],
+      "kind": "flag",
+      "help": "Network Time Protocol (NTP) configuration",
+      "constraint": {}
+     },
+     "snmp": {
+      "node": [
+       "snmp"
+      ],
+      "kind": "flag",
+      "help": "Simple Network Management Protocol (SNMP)",
+      "constraint": {}
+     },
+     "tftp_server": {
+      "node": [
+       "tftp-server"
+      ],
+      "kind": "flag",
+      "help": "Trivial File Transfer Protocol (TFTP) server",
+      "constraint": {}
+     },
+     "webproxy": {
+      "node": [
+       "webproxy"
+      ],
+      "kind": "flag",
+      "help": "Webproxy service settings",
+      "constraint": {}
+     }
+    }
+   },
+   "section_system": {
+    "node": [
+     "section",
+     "system"
+    ],
+    "kind": "object",
+    "help": "System parameters",
+    "constraint": {},
+    "children": {
+     "conntrack": {
+      "node": [
+       "conntrack"
+      ],
+      "kind": "flag",
+      "help": "Connection Tracking",
+      "constraint": {}
+     },
+     "flow_accounting": {
+      "node": [
+       "flow-accounting"
+      ],
+      "kind": "flag",
+      "help": "Flow accounting",
+      "constraint": {}
+     },
+     "login": {
+      "node": [
+       "login"
+      ],
+      "kind": "flag",
+      "help": "System User Login",
+      "constraint": {}
+     },
+     "option": {
+      "node": [
+       "option"
+      ],
+      "kind": "flag",
+      "help": "System Options",
+      "constraint": {}
+     },
+     "sflow": {
+      "node": [
+       "sflow"
+      ],
+      "kind": "flag",
+      "help": "sFlow",
+      "constraint": {}
+     },
+     "static_host_mapping": {
+      "node": [
+       "static-host-mapping"
+      ],
+      "kind": "flag",
+      "help": "Map host names to addresses",
+      "constraint": {}
+     },
+     "sysctl": {
+      "node": [
+       "sysctl"
+      ],
+      "kind": "flag",
+      "help": "Configure kernel parameters at runtime",
+      "constraint": {}
+     },
+     "time_zone": {
+      "node": [
+       "time-zone"
+      ],
+      "kind": "flag",
+      "help": "Local time zone",
+      "constraint": {}
+     }
+    }
+   },
+   "section_vpn": {
+    "node": [
+     "section",
+     "vpn"
+    ],
+    "kind": "flag",
+    "help": "Virtual Private Network (VPN)",
+    "constraint": {}
+   },
+   "section_vrf": {
+    "node": [
+     "section",
+     "vrf"
+    ],
+    "kind": "flag",
+    "help": "Virtual Routing and Forwarding",
+    "constraint": {}
+   }
+  }
+ },
+ {
+  "name": "vyos_conntrack_sync",
+  "path": [
+   "service",
+   "conntrack-sync"
+  ],
+  "help": "Connection tracking synchronization",
+  "keys": [],
+  "attributes": {
+   "accept_protocols": {
+    "node": [
+     "accept-protocol"
+    ],
+    "kind": "set",
+    "help": "Protocols for which local conntrack entries will be synced",
+    "constraint": {
+     "patterns": [
+      "^(?:(tcp|udp|icmp|icmp6|sctp|dccp))$"
+     ],
+     "message": "Allowed protocols: tcp udp icmp or sctp"
+    }
+   },
+   "disable_external_cache": {
+    "node": [
+     "disable-external-cache"
+    ],
+    "kind": "flag",
+    "help": "Directly injects the flow-states into the in-kernel Connection Tracking System of the backup firewall.",
+    "constraint": {}
+   },
+   "disable_syslog": {
+    "node": [
+     "disable-syslog"
+    ],
+    "kind": "flag",
+    "help": "Disable connection logging via Syslog",
+    "constraint": {}
+   },
+   "event_listen_queue_size": {
+    "node": [
+     "event-listen-queue-size"
+    ],
+    "kind": "string",
+    "help": "Queue size for local conntrack events",
+    "default": "8",
+    "constraint": {}
+   },
+   "expect_sync": {
+    "node": [
+     "expect-sync"
+    ],
+    "kind": "set",
+    "help": "Protocol for which expect entries need to be synchronized",
+    "constraint": {
+     "patterns": [
+      "^(?:(all|ftp|sip|h323|nfs|sqlnet))$"
+     ],
+     "message": "Invalid protocol"
+    }
+   },
+   "failover_mechanism_vrrp_sync_group": {
+    "node": [
+     "failover-mechanism",
+     "vrrp",
+     "sync-group"
+    ],
+    "kind": "string",
+    "required": true,
+    "help": "VRRP sync group",
+    "constraint": {}
+   },
+   "ignore_addresses": {
+    "node": [
+     "ignore-address"
+    ],
+    "kind": "set",
+    "help": "IP addresses for which local conntrack entries will not be synced",
+    "constraint": {}
+   },
+   "interfaces": {
+    "node": [
+     "interface"
+    ],
+    "kind": "map",
+    "required": true,
+    "help": "Interface to use for syncing conntrack entries",
+    "constraint": {},
+    "key": {},
+    "children": {
+     "peer": {
+      "node": [
+       "peer"
+      ],
+      "kind": "string",
+      "help": "IP address of the peer to send the UDP conntrack info too. This disable multicast.",
+      "constraint": {}
+     },
+     "port": {
+      "node": [
+       "port"
+      ],
+      "kind": "int",
+      "help": "Port number used by connection",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         65535
+        ]
+       ],
+       "message": "Port number must be in range 1 to 65535"
+      }
+     }
+    }
+   },
+   "listen_addresses": {
+    "node": [
+     "listen-address"
+    ],
+    "kind": "set",
+    "help": "Local IPv4 addresses to listen on",
+    "constraint": {}
+   },
+   "mcast_group": {
+    "node": [
+     "mcast-group"
+    ],
+    "kind": "string",
+    "help": "Multicast group to use for syncing conntrack entries",
+    "default": "225.0.0.50",
+    "constraint": {}
+   },
+   "startup_resync": {
+    "node": [
+     "startup-resync"
+    ],
+    "kind": "flag",
+    "help": "Order conntrackd to request a complete conntrack table resync against the other node at startup",
+    "constraint": {}
+   },
+   "sync_queue_size": {
+    "node": [
+     "sync-queue-size"
+    ],
+    "kind": "string",
+    "help": "Queue size for syncing conntrack entries",
+    "default": "1",
+    "constraint": {}
+   }
+  }
+ },
+ {
   "name": "vyos_dhcp_relay",
   "path": [
    "service",
@@ -4997,6 +5846,94 @@
     "kind": "set",
     "help": "Interface for DHCP Relay Agent forward requests out",
     "constraint": {}
+   }
+  }
+ },
+ {
+  "name": "vyos_dhcp_server_high_availability",
+  "path": [
+   "service",
+   "dhcp-server",
+   "high-availability"
+  ],
+  "help": "DHCP high availability configuration",
+  "keys": [],
+  "attributes": {
+   "ca_certificate": {
+    "node": [
+     "ca-certificate"
+    ],
+    "kind": "string",
+    "help": "Certificate Authority in PKI configuration",
+    "constraint": {}
+   },
+   "certificate": {
+    "node": [
+     "certificate"
+    ],
+    "kind": "string",
+    "help": "Certificate in PKI configuration",
+    "constraint": {}
+   },
+   "mode": {
+    "node": [
+     "mode"
+    ],
+    "kind": "string",
+    "help": "Configure high availability mode",
+    "default": "active-active",
+    "constraint": {
+     "patterns": [
+      "^(?:(active-active|active-passive))$"
+     ],
+     "message": "Invalid DHCP high availability mode"
+    }
+   },
+   "name": {
+    "node": [
+     "name"
+    ],
+    "kind": "string",
+    "required": true,
+    "help": "Peer name used to identify connection",
+    "constraint": {
+     "patterns": [
+      "^(?:[-_a-zA-Z0-9][\\w\\-\\.\\+]*)$"
+     ],
+     "message": "Invalid failover peer name. May only contain letters, numbers and .-_"
+    }
+   },
+   "remote": {
+    "node": [
+     "remote"
+    ],
+    "kind": "string",
+    "required": true,
+    "help": "IPv4 remote address used for connection",
+    "constraint": {}
+   },
+   "source_address": {
+    "node": [
+     "source-address"
+    ],
+    "kind": "string",
+    "required": true,
+    "help": "IPv4 source address used to initiate connection",
+    "constraint": {}
+   },
+   "status": {
+    "node": [
+     "status"
+    ],
+    "kind": "string",
+    "required": true,
+    "help": "High availability hierarchy",
+    "constraint": {
+     "patterns": [
+      "^(?:(primary|secondary))$"
+     ],
+     "message": "Invalid DHCP high availability peer status"
+    }
    }
   }
  },
@@ -7832,6 +8769,286 @@
     }
    }
   }
+ },
+ {
+  "name": "vyos_failover_route",
+  "path": [
+   "protocols",
+   "failover",
+   "route",
+   "{prefix}"
+  ],
+  "help": "Failover IPv4 route",
+  "keys": [
+   {
+    "name": "prefix",
+    "help": "Failover IPv4 route",
+    "constraint": {
+     "validators": [
+      {
+       "name": "ipv4-prefix"
+      }
+     ]
+    }
+   }
+  ],
+  "attributes": {
+   "dhcp_interfaces": {
+    "node": [
+     "dhcp-interface"
+    ],
+    "kind": "map",
+    "help": "",
+    "constraint": {},
+    "key": {},
+    "children": {
+     "check_policy": {
+      "node": [
+       "check",
+       "policy"
+      ],
+      "kind": "string",
+      "help": "Policy for check targets",
+      "default": "any-available",
+      "constraint": {}
+     },
+     "check_port": {
+      "node": [
+       "check",
+       "port"
+      ],
+      "kind": "int",
+      "help": "Port number used by connection",
+      "constraint": {}
+     },
+     "check_targets": {
+      "node": [
+       "check",
+       "target"
+      ],
+      "kind": "map",
+      "required": true,
+      "help": "",
+      "constraint": {},
+      "key": {},
+      "children": {
+       "interface": {
+        "node": [
+         "interface"
+        ],
+        "kind": "string",
+        "help": "Interface",
+        "constraint": {}
+       },
+       "vrf": {
+        "node": [
+         "vrf"
+        ],
+        "kind": "string",
+        "help": "VRF instance name",
+        "constraint": {}
+       }
+      }
+     },
+     "check_timeout": {
+      "node": [
+       "check",
+       "timeout"
+      ],
+      "kind": "int",
+      "help": "Timeout between checks",
+      "default": "10",
+      "constraint": {}
+     },
+     "check_type": {
+      "node": [
+       "check",
+       "type"
+      ],
+      "kind": "string",
+      "help": "Check type",
+      "default": "icmp",
+      "constraint": {}
+     },
+     "interface": {
+      "node": [
+       "interface"
+      ],
+      "kind": "string",
+      "help": "Interface",
+      "constraint": {}
+     },
+     "metric": {
+      "node": [
+       "metric"
+      ],
+      "kind": "int",
+      "help": "Route metric for this gateway",
+      "default": "1",
+      "constraint": {}
+     },
+     "onlink": {
+      "node": [
+       "onlink"
+      ],
+      "kind": "flag",
+      "help": "The next hop is directly connected to the interface, even if it does not match interface prefix",
+      "constraint": {}
+     }
+    }
+   },
+   "next_hops": {
+    "node": [
+     "next-hop"
+    ],
+    "kind": "map",
+    "help": "Next-hop IPv4 router address",
+    "constraint": {},
+    "key": {
+     "validators": [
+      {
+       "name": "ipv4-address"
+      }
+     ]
+    },
+    "children": {
+     "check_policy": {
+      "node": [
+       "check",
+       "policy"
+      ],
+      "kind": "string",
+      "help": "Policy for check targets",
+      "default": "any-available",
+      "constraint": {
+       "patterns": [
+        "^(?:(all-available|any-available))$"
+       ]
+      }
+     },
+     "check_port": {
+      "node": [
+       "check",
+       "port"
+      ],
+      "kind": "int",
+      "help": "Port number used by connection",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         65535
+        ]
+       ],
+       "message": "Port number must be in range 1 to 65535"
+      }
+     },
+     "check_targets": {
+      "node": [
+       "check",
+       "target"
+      ],
+      "kind": "map",
+      "required": true,
+      "help": "Check target address",
+      "constraint": {},
+      "key": {
+       "validators": [
+        {
+         "name": "ipv4-address"
+        }
+       ]
+      },
+      "children": {
+       "interface": {
+        "node": [
+         "interface"
+        ],
+        "kind": "string",
+        "help": "Interface",
+        "constraint": {}
+       },
+       "vrf": {
+        "node": [
+         "vrf"
+        ],
+        "kind": "string",
+        "help": "VRF instance name",
+        "constraint": {}
+       }
+      }
+     },
+     "check_timeout": {
+      "node": [
+       "check",
+       "timeout"
+      ],
+      "kind": "int",
+      "help": "Timeout between checks",
+      "default": "10",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         255
+        ]
+       ]
+      }
+     },
+     "check_type": {
+      "node": [
+       "check",
+       "type"
+      ],
+      "kind": "string",
+      "help": "Check type",
+      "default": "icmp",
+      "constraint": {
+       "patterns": [
+        "^(?:(arp|icmp|tcp))$"
+       ]
+      }
+     },
+     "interface": {
+      "node": [
+       "interface"
+      ],
+      "kind": "string",
+      "required": true,
+      "help": "Gateway interface name",
+      "constraint": {}
+     },
+     "metric": {
+      "node": [
+       "metric"
+      ],
+      "kind": "int",
+      "help": "Route metric for this gateway",
+      "default": "1",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         255
+        ]
+       ]
+      }
+     },
+     "onlink": {
+      "node": [
+       "onlink"
+      ],
+      "kind": "flag",
+      "help": "The next hop is directly connected to the interface, even if it does not match interface prefix",
+      "constraint": {}
+     }
+    }
+   }
+  },
+  "prune": [
+   "protocols",
+   "failover"
+  ]
  },
  {
   "name": "vyos_firewall_address_group",
@@ -35111,6 +36328,1295 @@
   }
  },
  {
+  "name": "vyos_interface_pseudo_ethernet",
+  "path": [
+   "interfaces",
+   "pseudo-ethernet",
+   "{name}"
+  ],
+  "help": "Pseudo Ethernet Interface (Macvlan)",
+  "keys": [
+   {
+    "name": "name",
+    "help": "Pseudo Ethernet Interface (Macvlan)",
+    "constraint": {
+     "patterns": [
+      "^(?:peth[0-9]+)$"
+     ],
+     "message": "Pseudo Ethernet interface must be named pethN"
+    }
+   }
+  ],
+  "attributes": {
+   "addresses": {
+    "node": [
+     "address"
+    ],
+    "kind": "set",
+    "help": "IP address",
+    "constraint": {
+     "patterns": [
+      "^(?:(dhcp|dhcpv6))$"
+     ],
+     "validators": [
+      {
+       "name": "ip-host"
+      }
+     ]
+    }
+   },
+   "description": {
+    "node": [
+     "description"
+    ],
+    "kind": "string",
+    "help": "Description",
+    "constraint": {
+     "patterns": [
+      "^(?:.{0,255})$"
+     ],
+     "message": "Description too long (limit 255 characters)"
+    }
+   },
+   "dhcp_options_client_id": {
+    "node": [
+     "dhcp-options",
+     "client-id"
+    ],
+    "kind": "string",
+    "help": "Identifier used by client to identify itself to the DHCP server",
+    "constraint": {
+     "patterns": [
+      "^(?:[-_a-zA-Z0-9.\\s]+)$",
+      "^(?:([a-fA-F0-9][a-fA-F0-9]:){2,}[a-fA-F0-9][a-fA-F0-9])$"
+     ]
+    }
+   },
+   "dhcp_options_default_route_distance": {
+    "node": [
+     "dhcp-options",
+     "default-route-distance"
+    ],
+    "kind": "int",
+    "help": "Distance for installed default route",
+    "default": "210",
+    "constraint": {
+     "ranges": [
+      [
+       1,
+       255
+      ]
+     ]
+    }
+   },
+   "dhcp_options_host_name": {
+    "node": [
+     "dhcp-options",
+     "host-name"
+    ],
+    "kind": "string",
+    "help": "Override system host-name sent to DHCP server",
+    "constraint": {
+     "patterns": [
+      "^(?:[A-Za-z0-9][-.A-Za-z0-9]*[A-Za-z0-9])$"
+     ],
+     "message": "Host-name must be alphanumeric and can contain hyphens"
+    }
+   },
+   "dhcp_options_mtu": {
+    "node": [
+     "dhcp-options",
+     "mtu"
+    ],
+    "kind": "flag",
+    "help": "Use MTU value from DHCP server - ignore interface setting",
+    "constraint": {}
+   },
+   "dhcp_options_no_default_route": {
+    "node": [
+     "dhcp-options",
+     "no-default-route"
+    ],
+    "kind": "flag",
+    "help": "Do not install default route to system",
+    "constraint": {}
+   },
+   "dhcp_options_reject": {
+    "node": [
+     "dhcp-options",
+     "reject"
+    ],
+    "kind": "set",
+    "help": "IP addresses or subnets from which to reject DHCP leases",
+    "constraint": {
+     "validators": [
+      {
+       "name": "ipv4-address"
+      },
+      {
+       "name": "ipv4-prefix"
+      }
+     ]
+    }
+   },
+   "dhcp_options_user_class": {
+    "node": [
+     "dhcp-options",
+     "user-class"
+    ],
+    "kind": "string",
+    "help": "Identify to the DHCP server, user configurable option",
+    "constraint": {
+     "patterns": [
+      "^(?:[-_a-zA-Z0-9.\\s]+)$",
+      "^(?:([a-fA-F0-9][a-fA-F0-9]:){2,}[a-fA-F0-9][a-fA-F0-9])$"
+     ]
+    }
+   },
+   "dhcp_options_vendor_class_id": {
+    "node": [
+     "dhcp-options",
+     "vendor-class-id"
+    ],
+    "kind": "string",
+    "help": "Identify the vendor client type to the DHCP server",
+    "constraint": {
+     "patterns": [
+      "^(?:[-_a-zA-Z0-9.\\s]+)$",
+      "^(?:([a-fA-F0-9][a-fA-F0-9]:){2,}[a-fA-F0-9][a-fA-F0-9])$"
+     ]
+    }
+   },
+   "dhcpv6_options_duid": {
+    "node": [
+     "dhcpv6-options",
+     "duid"
+    ],
+    "kind": "string",
+    "help": "DHCP unique identifier (DUID) to be sent by client",
+    "constraint": {
+     "patterns": [
+      "^(?:([0-9A-Fa-f]{2}:){0,127}([0-9A-Fa-f]{2}))$"
+     ],
+     "message": "Invalid DUID, must be in the format h[[:h]...]"
+    }
+   },
+   "dhcpv6_options_no_release": {
+    "node": [
+     "dhcpv6-options",
+     "no-release"
+    ],
+    "kind": "flag",
+    "help": "Do not send a release message on client exit",
+    "constraint": {}
+   },
+   "dhcpv6_options_no_request_dns": {
+    "node": [
+     "dhcpv6-options",
+     "no-request-dns"
+    ],
+    "kind": "flag",
+    "help": "",
+    "constraint": {}
+   },
+   "dhcpv6_options_no_request_domain_name": {
+    "node": [
+     "dhcpv6-options",
+     "no-request-domain-name"
+    ],
+    "kind": "flag",
+    "help": "",
+    "constraint": {}
+   },
+   "dhcpv6_options_parameters_only": {
+    "node": [
+     "dhcpv6-options",
+     "parameters-only"
+    ],
+    "kind": "flag",
+    "help": "Acquire only config parameters, no address",
+    "constraint": {}
+   },
+   "dhcpv6_options_pd": {
+    "node": [
+     "dhcpv6-options",
+     "pd"
+    ],
+    "kind": "map",
+    "help": "DHCPv6 prefix delegation interface statement",
+    "constraint": {},
+    "key": {
+     "ranges": [
+      [
+       0,
+       9223372036854775807
+      ]
+     ]
+    },
+    "children": {
+     "interface": {
+      "node": [
+       "interface"
+      ],
+      "kind": "map",
+      "help": "Delegate IPv6 prefix from provider to this interface",
+      "constraint": {},
+      "key": {},
+      "children": {
+       "address": {
+        "node": [
+         "address"
+        ],
+        "kind": "int",
+        "help": "Local interface address assigned to interface (default: EUI-64)",
+        "constraint": {
+         "ranges": [
+          [
+           0,
+           9223372036854775807
+          ]
+         ]
+        }
+       },
+       "sla_id": {
+        "node": [
+         "sla-id"
+        ],
+        "kind": "int",
+        "help": "Interface site-Level aggregator (SLA)",
+        "constraint": {
+         "ranges": [
+          [
+           0,
+           65535
+          ]
+         ]
+        }
+       }
+      }
+     },
+     "length": {
+      "node": [
+       "length"
+      ],
+      "kind": "int",
+      "help": "Request IPv6 prefix length from peer",
+      "default": "64",
+      "constraint": {
+       "ranges": [
+        [
+         32,
+         64
+        ]
+       ]
+      }
+     }
+    }
+   },
+   "dhcpv6_options_rapid_commit": {
+    "node": [
+     "dhcpv6-options",
+     "rapid-commit"
+    ],
+    "kind": "flag",
+    "help": "Wait for immediate reply instead of advertisements",
+    "constraint": {}
+   },
+   "dhcpv6_options_temporary": {
+    "node": [
+     "dhcpv6-options",
+     "temporary"
+    ],
+    "kind": "flag",
+    "help": "IPv6 temporary address",
+    "constraint": {}
+   },
+   "disable": {
+    "node": [
+     "disable"
+    ],
+    "kind": "flag",
+    "help": "Administratively disable interface",
+    "constraint": {}
+   },
+   "disable_link_detect": {
+    "node": [
+     "disable-link-detect"
+    ],
+    "kind": "flag",
+    "help": "Ignore link state changes",
+    "constraint": {}
+   },
+   "ip_adjust_mss": {
+    "node": [
+     "ip",
+     "adjust-mss"
+    ],
+    "kind": "string",
+    "help": "Adjust TCP MSS value",
+    "constraint": {
+     "patterns": [
+      "^(?:(clamp-mss-to-pmtu))$"
+     ],
+     "ranges": [
+      [
+       536,
+       65535
+      ]
+     ]
+    }
+   },
+   "ip_arp_cache_timeout": {
+    "node": [
+     "ip",
+     "arp-cache-timeout"
+    ],
+    "kind": "int",
+    "help": "ARP cache entry timeout in seconds",
+    "default": "30",
+    "constraint": {
+     "ranges": [
+      [
+       1,
+       86400
+      ]
+     ],
+     "message": "ARP cache entry timeout must be between 1 and 86400 seconds"
+    }
+   },
+   "ip_disable_arp_filter": {
+    "node": [
+     "ip",
+     "disable-arp-filter"
+    ],
+    "kind": "flag",
+    "help": "Disable ARP filter on this interface",
+    "constraint": {}
+   },
+   "ip_disable_forwarding": {
+    "node": [
+     "ip",
+     "disable-forwarding"
+    ],
+    "kind": "flag",
+    "help": "Disable IP forwarding on this interface",
+    "constraint": {}
+   },
+   "ip_enable_arp_accept": {
+    "node": [
+     "ip",
+     "enable-arp-accept"
+    ],
+    "kind": "flag",
+    "help": "Enable ARP accept on this interface",
+    "constraint": {}
+   },
+   "ip_enable_arp_announce": {
+    "node": [
+     "ip",
+     "enable-arp-announce"
+    ],
+    "kind": "flag",
+    "help": "Enable ARP announce on this interface",
+    "constraint": {}
+   },
+   "ip_enable_arp_ignore": {
+    "node": [
+     "ip",
+     "enable-arp-ignore"
+    ],
+    "kind": "flag",
+    "help": "Enable ARP ignore on this interface",
+    "constraint": {}
+   },
+   "ip_enable_directed_broadcast": {
+    "node": [
+     "ip",
+     "enable-directed-broadcast"
+    ],
+    "kind": "flag",
+    "help": "Enable directed broadcast forwarding on this interface",
+    "constraint": {}
+   },
+   "ip_enable_proxy_arp": {
+    "node": [
+     "ip",
+     "enable-proxy-arp"
+    ],
+    "kind": "flag",
+    "help": "Enable proxy-arp on this interface",
+    "constraint": {}
+   },
+   "ip_proxy_arp_pvlan": {
+    "node": [
+     "ip",
+     "proxy-arp-pvlan"
+    ],
+    "kind": "flag",
+    "help": "Enable private VLAN proxy ARP on this interface",
+    "constraint": {}
+   },
+   "ip_source_validation": {
+    "node": [
+     "ip",
+     "source-validation"
+    ],
+    "kind": "string",
+    "help": "Source validation by reversed path (RFC3704)",
+    "constraint": {
+     "patterns": [
+      "^(?:(strict|loose|disable))$"
+     ]
+    }
+   },
+   "ipv6_accept_dad": {
+    "node": [
+     "ipv6",
+     "accept-dad"
+    ],
+    "kind": "string",
+    "help": "Accept Duplicate Address Detection",
+    "default": "1",
+    "constraint": {}
+   },
+   "ipv6_address_autoconf": {
+    "node": [
+     "ipv6",
+     "address",
+     "autoconf"
+    ],
+    "kind": "flag",
+    "help": "Enable acquisition of IPv6 address using stateless autoconfig (SLAAC)",
+    "constraint": {}
+   },
+   "ipv6_address_eui64": {
+    "node": [
+     "ipv6",
+     "address",
+     "eui64"
+    ],
+    "kind": "set",
+    "help": "Prefix for IPv6 address with MAC-based EUI-64",
+    "constraint": {
+     "validators": [
+      {
+       "name": "ipv6-eui64-prefix"
+      }
+     ],
+     "message": "EUI64 prefix length must be 64"
+    }
+   },
+   "ipv6_address_interface_identifier": {
+    "node": [
+     "ipv6",
+     "address",
+     "interface-identifier"
+    ],
+    "kind": "string",
+    "help": "",
+    "constraint": {}
+   },
+   "ipv6_address_no_default_link_local": {
+    "node": [
+     "ipv6",
+     "address",
+     "no-default-link-local"
+    ],
+    "kind": "flag",
+    "help": "Remove the default link-local address from the interface",
+    "constraint": {}
+   },
+   "ipv6_adjust_mss": {
+    "node": [
+     "ipv6",
+     "adjust-mss"
+    ],
+    "kind": "string",
+    "help": "Adjust TCP MSS value",
+    "constraint": {
+     "patterns": [
+      "^(?:(clamp-mss-to-pmtu))$"
+     ],
+     "ranges": [
+      [
+       536,
+       65535
+      ]
+     ]
+    }
+   },
+   "ipv6_base_reachable_time": {
+    "node": [
+     "ipv6",
+     "base-reachable-time"
+    ],
+    "kind": "int",
+    "help": "Base reachable time in seconds",
+    "default": "30",
+    "constraint": {
+     "ranges": [
+      [
+       1,
+       86400
+      ]
+     ],
+     "message": "Base reachable time must be between 1 and 86400 seconds"
+    }
+   },
+   "ipv6_disable_forwarding": {
+    "node": [
+     "ipv6",
+     "disable-forwarding"
+    ],
+    "kind": "flag",
+    "help": "Disable IP forwarding on this interface",
+    "constraint": {}
+   },
+   "ipv6_dup_addr_detect_transmits": {
+    "node": [
+     "ipv6",
+     "dup-addr-detect-transmits"
+    ],
+    "kind": "int",
+    "help": "Number of NS messages to send while performing DAD",
+    "default": "1",
+    "constraint": {
+     "ranges": [
+      [
+       0,
+       9223372036854775807
+      ]
+     ]
+    }
+   },
+   "ipv6_source_validation": {
+    "node": [
+     "ipv6",
+     "source-validation"
+    ],
+    "kind": "string",
+    "help": "Source validation by reversed path (RFC3704)",
+    "constraint": {
+     "patterns": [
+      "^(?:(strict|loose|disable))$"
+     ]
+    }
+   },
+   "mac": {
+    "node": [
+     "mac"
+    ],
+    "kind": "string",
+    "help": "Media Access Control (MAC) address",
+    "constraint": {
+     "validators": [
+      {
+       "name": "mac-address"
+      }
+     ]
+    }
+   },
+   "mode": {
+    "node": [
+     "mode"
+    ],
+    "kind": "string",
+    "help": "Receive mode (default: private)",
+    "default": "private",
+    "constraint": {
+     "patterns": [
+      "^(?:(private|vepa|bridge|passthru))$"
+     ],
+     "message": "mode must be private, vepa, bridge or passthru"
+    }
+   },
+   "mtu": {
+    "node": [
+     "mtu"
+    ],
+    "kind": "int",
+    "help": "Maximum Transmission Unit (MTU)",
+    "constraint": {
+     "ranges": [
+      [
+       68,
+       16000
+      ]
+     ],
+     "message": "MTU must be between 68 and 16000"
+    }
+   },
+   "source_interface": {
+    "node": [
+     "source-interface"
+    ],
+    "kind": "string",
+    "required": true,
+    "help": "Physical interface the traffic will go through",
+    "constraint": {}
+   },
+   "vif": {
+    "node": [
+     "vif"
+    ],
+    "kind": "map",
+    "help": "Virtual Local Area Network (VLAN) ID",
+    "constraint": {},
+    "key": {
+     "ranges": [
+      [
+       0,
+       4094
+      ]
+     ],
+     "message": "VLAN ID must be between 0 and 4094"
+    },
+    "children": {
+     "addresses": {
+      "node": [
+       "address"
+      ],
+      "kind": "set",
+      "help": "IP address",
+      "constraint": {
+       "patterns": [
+        "^(?:(dhcp|dhcpv6))$"
+       ],
+       "validators": [
+        {
+         "name": "ip-host"
+        }
+       ]
+      }
+     },
+     "description": {
+      "node": [
+       "description"
+      ],
+      "kind": "string",
+      "help": "Description",
+      "constraint": {
+       "patterns": [
+        "^(?:.{0,255})$"
+       ],
+       "message": "Description too long (limit 255 characters)"
+      }
+     },
+     "dhcp_options_client_id": {
+      "node": [
+       "dhcp-options",
+       "client-id"
+      ],
+      "kind": "string",
+      "help": "Identifier used by client to identify itself to the DHCP server",
+      "constraint": {
+       "patterns": [
+        "^(?:[-_a-zA-Z0-9.\\s]+)$",
+        "^(?:([a-fA-F0-9][a-fA-F0-9]:){2,}[a-fA-F0-9][a-fA-F0-9])$"
+       ]
+      }
+     },
+     "dhcp_options_default_route_distance": {
+      "node": [
+       "dhcp-options",
+       "default-route-distance"
+      ],
+      "kind": "int",
+      "help": "Distance for installed default route",
+      "default": "210",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         255
+        ]
+       ]
+      }
+     },
+     "dhcp_options_host_name": {
+      "node": [
+       "dhcp-options",
+       "host-name"
+      ],
+      "kind": "string",
+      "help": "Override system host-name sent to DHCP server",
+      "constraint": {
+       "patterns": [
+        "^(?:[A-Za-z0-9][-.A-Za-z0-9]*[A-Za-z0-9])$"
+       ],
+       "message": "Host-name must be alphanumeric and can contain hyphens"
+      }
+     },
+     "dhcp_options_mtu": {
+      "node": [
+       "dhcp-options",
+       "mtu"
+      ],
+      "kind": "flag",
+      "help": "Use MTU value from DHCP server - ignore interface setting",
+      "constraint": {}
+     },
+     "dhcp_options_no_default_route": {
+      "node": [
+       "dhcp-options",
+       "no-default-route"
+      ],
+      "kind": "flag",
+      "help": "Do not install default route to system",
+      "constraint": {}
+     },
+     "dhcp_options_reject": {
+      "node": [
+       "dhcp-options",
+       "reject"
+      ],
+      "kind": "set",
+      "help": "IP addresses or subnets from which to reject DHCP leases",
+      "constraint": {
+       "validators": [
+        {
+         "name": "ipv4-address"
+        },
+        {
+         "name": "ipv4-prefix"
+        }
+       ]
+      }
+     },
+     "dhcp_options_user_class": {
+      "node": [
+       "dhcp-options",
+       "user-class"
+      ],
+      "kind": "string",
+      "help": "Identify to the DHCP server, user configurable option",
+      "constraint": {
+       "patterns": [
+        "^(?:[-_a-zA-Z0-9.\\s]+)$",
+        "^(?:([a-fA-F0-9][a-fA-F0-9]:){2,}[a-fA-F0-9][a-fA-F0-9])$"
+       ]
+      }
+     },
+     "dhcp_options_vendor_class_id": {
+      "node": [
+       "dhcp-options",
+       "vendor-class-id"
+      ],
+      "kind": "string",
+      "help": "Identify the vendor client type to the DHCP server",
+      "constraint": {
+       "patterns": [
+        "^(?:[-_a-zA-Z0-9.\\s]+)$",
+        "^(?:([a-fA-F0-9][a-fA-F0-9]:){2,}[a-fA-F0-9][a-fA-F0-9])$"
+       ]
+      }
+     },
+     "dhcpv6_options_duid": {
+      "node": [
+       "dhcpv6-options",
+       "duid"
+      ],
+      "kind": "string",
+      "help": "DHCP unique identifier (DUID) to be sent by client",
+      "constraint": {
+       "patterns": [
+        "^(?:([0-9A-Fa-f]{2}:){0,127}([0-9A-Fa-f]{2}))$"
+       ],
+       "message": "Invalid DUID, must be in the format h[[:h]...]"
+      }
+     },
+     "dhcpv6_options_no_release": {
+      "node": [
+       "dhcpv6-options",
+       "no-release"
+      ],
+      "kind": "flag",
+      "help": "Do not send a release message on client exit",
+      "constraint": {}
+     },
+     "dhcpv6_options_no_request_dns": {
+      "node": [
+       "dhcpv6-options",
+       "no-request-dns"
+      ],
+      "kind": "flag",
+      "help": "",
+      "constraint": {}
+     },
+     "dhcpv6_options_no_request_domain_name": {
+      "node": [
+       "dhcpv6-options",
+       "no-request-domain-name"
+      ],
+      "kind": "flag",
+      "help": "",
+      "constraint": {}
+     },
+     "dhcpv6_options_parameters_only": {
+      "node": [
+       "dhcpv6-options",
+       "parameters-only"
+      ],
+      "kind": "flag",
+      "help": "Acquire only config parameters, no address",
+      "constraint": {}
+     },
+     "dhcpv6_options_pd": {
+      "node": [
+       "dhcpv6-options",
+       "pd"
+      ],
+      "kind": "map",
+      "help": "DHCPv6 prefix delegation interface statement",
+      "constraint": {},
+      "key": {
+       "ranges": [
+        [
+         0,
+         9223372036854775807
+        ]
+       ]
+      },
+      "children": {
+       "interface": {
+        "node": [
+         "interface"
+        ],
+        "kind": "map",
+        "help": "Delegate IPv6 prefix from provider to this interface",
+        "constraint": {},
+        "key": {},
+        "children": {
+         "address": {
+          "node": [
+           "address"
+          ],
+          "kind": "int",
+          "help": "Local interface address assigned to interface (default: EUI-64)",
+          "constraint": {
+           "ranges": [
+            [
+             0,
+             9223372036854775807
+            ]
+           ]
+          }
+         },
+         "sla_id": {
+          "node": [
+           "sla-id"
+          ],
+          "kind": "int",
+          "help": "Interface site-Level aggregator (SLA)",
+          "constraint": {
+           "ranges": [
+            [
+             0,
+             65535
+            ]
+           ]
+          }
+         }
+        }
+       },
+       "length": {
+        "node": [
+         "length"
+        ],
+        "kind": "int",
+        "help": "Request IPv6 prefix length from peer",
+        "default": "64",
+        "constraint": {
+         "ranges": [
+          [
+           32,
+           64
+          ]
+         ]
+        }
+       }
+      }
+     },
+     "dhcpv6_options_rapid_commit": {
+      "node": [
+       "dhcpv6-options",
+       "rapid-commit"
+      ],
+      "kind": "flag",
+      "help": "Wait for immediate reply instead of advertisements",
+      "constraint": {}
+     },
+     "dhcpv6_options_temporary": {
+      "node": [
+       "dhcpv6-options",
+       "temporary"
+      ],
+      "kind": "flag",
+      "help": "IPv6 temporary address",
+      "constraint": {}
+     },
+     "disable": {
+      "node": [
+       "disable"
+      ],
+      "kind": "flag",
+      "help": "Administratively disable interface",
+      "constraint": {}
+     },
+     "disable_link_detect": {
+      "node": [
+       "disable-link-detect"
+      ],
+      "kind": "flag",
+      "help": "Ignore link state changes",
+      "constraint": {}
+     },
+     "egress_qos": {
+      "node": [
+       "egress-qos"
+      ],
+      "kind": "string",
+      "help": "VLAN egress QoS",
+      "constraint": {
+       "patterns": [
+        "^(?:[:0-7 ]+)$"
+       ],
+       "message": "QoS mapping should be in the format of '0:7 2:3' with numbers 0-9"
+      }
+     },
+     "ingress_qos": {
+      "node": [
+       "ingress-qos"
+      ],
+      "kind": "string",
+      "help": "VLAN ingress QoS",
+      "constraint": {
+       "patterns": [
+        "^(?:[:0-7 ]+)$"
+       ],
+       "message": "QoS mapping should be in the format of '0:7 2:3' with numbers 0-9"
+      }
+     },
+     "ip_adjust_mss": {
+      "node": [
+       "ip",
+       "adjust-mss"
+      ],
+      "kind": "string",
+      "help": "Adjust TCP MSS value",
+      "constraint": {
+       "patterns": [
+        "^(?:(clamp-mss-to-pmtu))$"
+       ],
+       "ranges": [
+        [
+         536,
+         65535
+        ]
+       ]
+      }
+     },
+     "ip_arp_cache_timeout": {
+      "node": [
+       "ip",
+       "arp-cache-timeout"
+      ],
+      "kind": "int",
+      "help": "ARP cache entry timeout in seconds",
+      "default": "30",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         86400
+        ]
+       ],
+       "message": "ARP cache entry timeout must be between 1 and 86400 seconds"
+      }
+     },
+     "ip_disable_arp_filter": {
+      "node": [
+       "ip",
+       "disable-arp-filter"
+      ],
+      "kind": "flag",
+      "help": "Disable ARP filter on this interface",
+      "constraint": {}
+     },
+     "ip_disable_forwarding": {
+      "node": [
+       "ip",
+       "disable-forwarding"
+      ],
+      "kind": "flag",
+      "help": "Disable IP forwarding on this interface",
+      "constraint": {}
+     },
+     "ip_enable_arp_accept": {
+      "node": [
+       "ip",
+       "enable-arp-accept"
+      ],
+      "kind": "flag",
+      "help": "Enable ARP accept on this interface",
+      "constraint": {}
+     },
+     "ip_enable_arp_announce": {
+      "node": [
+       "ip",
+       "enable-arp-announce"
+      ],
+      "kind": "flag",
+      "help": "Enable ARP announce on this interface",
+      "constraint": {}
+     },
+     "ip_enable_arp_ignore": {
+      "node": [
+       "ip",
+       "enable-arp-ignore"
+      ],
+      "kind": "flag",
+      "help": "Enable ARP ignore on this interface",
+      "constraint": {}
+     },
+     "ip_enable_directed_broadcast": {
+      "node": [
+       "ip",
+       "enable-directed-broadcast"
+      ],
+      "kind": "flag",
+      "help": "Enable directed broadcast forwarding on this interface",
+      "constraint": {}
+     },
+     "ip_enable_proxy_arp": {
+      "node": [
+       "ip",
+       "enable-proxy-arp"
+      ],
+      "kind": "flag",
+      "help": "Enable proxy-arp on this interface",
+      "constraint": {}
+     },
+     "ip_proxy_arp_pvlan": {
+      "node": [
+       "ip",
+       "proxy-arp-pvlan"
+      ],
+      "kind": "flag",
+      "help": "Enable private VLAN proxy ARP on this interface",
+      "constraint": {}
+     },
+     "ip_source_validation": {
+      "node": [
+       "ip",
+       "source-validation"
+      ],
+      "kind": "string",
+      "help": "Source validation by reversed path (RFC3704)",
+      "constraint": {
+       "patterns": [
+        "^(?:(strict|loose|disable))$"
+       ]
+      }
+     },
+     "ipv6_accept_dad": {
+      "node": [
+       "ipv6",
+       "accept-dad"
+      ],
+      "kind": "string",
+      "help": "Accept Duplicate Address Detection",
+      "default": "1",
+      "constraint": {}
+     },
+     "ipv6_address_autoconf": {
+      "node": [
+       "ipv6",
+       "address",
+       "autoconf"
+      ],
+      "kind": "flag",
+      "help": "Enable acquisition of IPv6 address using stateless autoconfig (SLAAC)",
+      "constraint": {}
+     },
+     "ipv6_address_eui64": {
+      "node": [
+       "ipv6",
+       "address",
+       "eui64"
+      ],
+      "kind": "set",
+      "help": "Prefix for IPv6 address with MAC-based EUI-64",
+      "constraint": {
+       "validators": [
+        {
+         "name": "ipv6-eui64-prefix"
+        }
+       ],
+       "message": "EUI64 prefix length must be 64"
+      }
+     },
+     "ipv6_address_interface_identifier": {
+      "node": [
+       "ipv6",
+       "address",
+       "interface-identifier"
+      ],
+      "kind": "string",
+      "help": "",
+      "constraint": {}
+     },
+     "ipv6_address_no_default_link_local": {
+      "node": [
+       "ipv6",
+       "address",
+       "no-default-link-local"
+      ],
+      "kind": "flag",
+      "help": "Remove the default link-local address from the interface",
+      "constraint": {}
+     },
+     "ipv6_adjust_mss": {
+      "node": [
+       "ipv6",
+       "adjust-mss"
+      ],
+      "kind": "string",
+      "help": "Adjust TCP MSS value",
+      "constraint": {
+       "patterns": [
+        "^(?:(clamp-mss-to-pmtu))$"
+       ],
+       "ranges": [
+        [
+         536,
+         65535
+        ]
+       ]
+      }
+     },
+     "ipv6_base_reachable_time": {
+      "node": [
+       "ipv6",
+       "base-reachable-time"
+      ],
+      "kind": "int",
+      "help": "Base reachable time in seconds",
+      "default": "30",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         86400
+        ]
+       ],
+       "message": "Base reachable time must be between 1 and 86400 seconds"
+      }
+     },
+     "ipv6_disable_forwarding": {
+      "node": [
+       "ipv6",
+       "disable-forwarding"
+      ],
+      "kind": "flag",
+      "help": "Disable IP forwarding on this interface",
+      "constraint": {}
+     },
+     "ipv6_dup_addr_detect_transmits": {
+      "node": [
+       "ipv6",
+       "dup-addr-detect-transmits"
+      ],
+      "kind": "int",
+      "help": "Number of NS messages to send while performing DAD",
+      "default": "1",
+      "constraint": {
+       "ranges": [
+        [
+         0,
+         9223372036854775807
+        ]
+       ]
+      }
+     },
+     "ipv6_source_validation": {
+      "node": [
+       "ipv6",
+       "source-validation"
+      ],
+      "kind": "string",
+      "help": "Source validation by reversed path (RFC3704)",
+      "constraint": {
+       "patterns": [
+        "^(?:(strict|loose|disable))$"
+       ]
+      }
+     },
+     "mac": {
+      "node": [
+       "mac"
+      ],
+      "kind": "string",
+      "help": "Media Access Control (MAC) address",
+      "constraint": {
+       "validators": [
+        {
+         "name": "mac-address"
+        }
+       ]
+      }
+     },
+     "mtu": {
+      "node": [
+       "mtu"
+      ],
+      "kind": "int",
+      "help": "Maximum Transmission Unit (MTU)",
+      "constraint": {
+       "ranges": [
+        [
+         68,
+         16000
+        ]
+       ],
+       "message": "MTU must be between 68 and 16000"
+      }
+     },
+     "vrf": {
+      "node": [
+       "vrf"
+      ],
+      "kind": "string",
+      "help": "VRF instance name",
+      "constraint": {
+       "validators": [
+        {
+         "name": "vrf-name"
+        }
+       ],
+       "message": "VRF instance name must be 15 characters or less and can not be named as regular network interfaces. A name must starts from a letter."
+      }
+     }
+    }
+   },
+   "vrf": {
+    "node": [
+     "vrf"
+    ],
+    "kind": "string",
+    "help": "VRF instance name",
+    "constraint": {
+     "validators": [
+      {
+       "name": "vrf-name"
+      }
+     ],
+     "message": "VRF instance name must be 15 characters or less and can not be named as regular network interfaces. A name must starts from a letter."
+    }
+   }
+  }
+ },
+ {
   "name": "vyos_interface_tunnel",
   "path": [
    "interfaces",
@@ -56503,6 +59009,156 @@
   }
  },
  {
+  "name": "vyos_segment_routing",
+  "path": [
+   "protocols",
+   "segment-routing"
+  ],
+  "help": "Segment Routing",
+  "keys": [],
+  "attributes": {
+   "interfaces": {
+    "node": [
+     "interface"
+    ],
+    "kind": "map",
+    "help": "Interface specific Segment Routing options",
+    "constraint": {},
+    "key": {},
+    "children": {
+     "srv6": {
+      "node": [
+       "srv6"
+      ],
+      "kind": "object",
+      "help": "Accept SR-enabled IPv6 packets on this interface",
+      "constraint": {},
+      "children": {
+       "hmac": {
+        "node": [
+         "hmac"
+        ],
+        "kind": "string",
+        "help": "Define HMAC policy for ingress SR-enabled packets on this interface",
+        "default": "accept",
+        "constraint": {
+         "patterns": [
+          "^(?:(accept|drop|ignore))$"
+         ]
+        }
+       }
+      }
+     }
+    }
+   },
+   "srv6_encapsulation_source_address": {
+    "node": [
+     "srv6",
+     "encapsulation",
+     "source-address"
+    ],
+    "kind": "string",
+    "help": "IPv6 address used to initiate connection",
+    "constraint": {}
+   },
+   "srv6_locators": {
+    "node": [
+     "srv6",
+     "locator"
+    ],
+    "kind": "map",
+    "help": "Segment Routing SRv6 locator",
+    "constraint": {},
+    "key": {
+     "patterns": [
+      "^(?:[-_a-zA-Z0-9]+)$"
+     ]
+    },
+    "children": {
+     "behavior_usid": {
+      "node": [
+       "behavior-usid"
+      ],
+      "kind": "flag",
+      "help": "Set SRv6 behavior uSID",
+      "constraint": {}
+     },
+     "block_len": {
+      "node": [
+       "block-len"
+      ],
+      "kind": "int",
+      "help": "Configure SRv6 locator block length in bits",
+      "default": "40",
+      "constraint": {
+       "ranges": [
+        [
+         16,
+         64
+        ]
+       ]
+      }
+     },
+     "format": {
+      "node": [
+       "format"
+      ],
+      "kind": "string",
+      "help": "SRv6 SID format",
+      "constraint": {}
+     },
+     "func_bits": {
+      "node": [
+       "func-bits"
+      ],
+      "kind": "int",
+      "help": "Configure SRv6 locator function length in bits",
+      "default": "16",
+      "constraint": {
+       "ranges": [
+        [
+         0,
+         64
+        ]
+       ]
+      }
+     },
+     "node_len": {
+      "node": [
+       "node-len"
+      ],
+      "kind": "int",
+      "help": "Configure SRv6 locator node length in bits",
+      "default": "24",
+      "constraint": {
+       "ranges": [
+        [
+         16,
+         64
+        ]
+       ]
+      }
+     },
+     "prefix": {
+      "node": [
+       "prefix"
+      ],
+      "kind": "string",
+      "required": true,
+      "help": "SRv6 locator prefix",
+      "constraint": {
+       "validators": [
+        {
+         "name": "ipv6-prefix"
+        }
+       ]
+      }
+     }
+    }
+   }
+  }
+ },
+ {
   "name": "vyos_snmp",
   "path": [
    "service",
@@ -58532,6 +61188,76 @@
   }
  },
  {
+  "name": "vyos_static_arp",
+  "path": [
+   "protocols",
+   "static",
+   "arp",
+   "interface",
+   "{interface}"
+  ],
+  "help": "Interface configuration",
+  "keys": [
+   {
+    "name": "interface",
+    "help": "Interface configuration",
+    "constraint": {}
+   }
+  ],
+  "attributes": {
+   "addresses": {
+    "node": [
+     "address"
+    ],
+    "kind": "map",
+    "required": true,
+    "help": "IP address for static ARP entry",
+    "constraint": {},
+    "key": {
+     "validators": [
+      {
+       "name": "ipv4-address"
+      }
+     ]
+    },
+    "children": {
+     "description": {
+      "node": [
+       "description"
+      ],
+      "kind": "string",
+      "help": "Description",
+      "constraint": {
+       "patterns": [
+        "^(?:.{0,255})$"
+       ],
+       "message": "Description too long (limit 255 characters)"
+      }
+     },
+     "mac": {
+      "node": [
+       "mac"
+      ],
+      "kind": "string",
+      "required": true,
+      "help": "Media Access Control (MAC) address",
+      "constraint": {
+       "validators": [
+        {
+         "name": "mac-address"
+        }
+       ]
+      }
+     }
+    }
+   }
+  },
+  "prune": [
+   "protocols",
+   "static"
+  ]
+ },
+ {
   "name": "vyos_static_route",
   "path": [
    "protocols",
@@ -58647,6 +61373,14 @@
        ]
       }
      },
+     "segments": {
+      "node": [
+       "segments"
+      ],
+      "kind": "string",
+      "help": "",
+      "constraint": {}
+     },
      "vrf": {
       "node": [
        "vrf"
@@ -58737,6 +61471,14 @@
       ],
       "kind": "string",
       "help": "Gateway interface name",
+      "constraint": {}
+     },
+     "segments": {
+      "node": [
+       "segments"
+      ],
+      "kind": "string",
+      "help": "",
       "constraint": {}
      },
      "vrf": {
@@ -58908,6 +61650,14 @@
        ]
       }
      },
+     "segments": {
+      "node": [
+       "segments"
+      ],
+      "kind": "string",
+      "help": "SRv6 segments",
+      "constraint": {}
+     },
      "vrf": {
       "node": [
        "vrf"
@@ -59000,6 +61750,14 @@
       "help": "Gateway interface name",
       "constraint": {}
      },
+     "segments": {
+      "node": [
+       "segments"
+      ],
+      "kind": "string",
+      "help": "SRv6 segments",
+      "constraint": {}
+     },
      "vrf": {
       "node": [
        "vrf"
@@ -59060,6 +61818,595 @@
     }
    }
   }
+ },
+ {
+  "name": "vyos_static_table",
+  "path": [
+   "protocols",
+   "static",
+   "table",
+   "{table}"
+  ],
+  "help": "Policy route table number",
+  "keys": [
+   {
+    "name": "table",
+    "help": "Policy route table number",
+    "constraint": {
+     "ranges": [
+      [
+       1,
+       200
+      ]
+     ]
+    }
+   }
+  ],
+  "attributes": {
+   "description": {
+    "node": [
+     "description"
+    ],
+    "kind": "string",
+    "help": "Description",
+    "constraint": {
+     "patterns": [
+      "^(?:.{0,255})$"
+     ],
+     "message": "Description too long (limit 255 characters)"
+    }
+   },
+   "routes": {
+    "node": [
+     "route"
+    ],
+    "kind": "map",
+    "help": "Static IPv4 route",
+    "constraint": {},
+    "key": {
+     "validators": [
+      {
+       "name": "ipv4-prefix"
+      }
+     ]
+    },
+    "children": {
+     "blackhole": {
+      "node": [
+       "blackhole"
+      ],
+      "kind": "object",
+      "help": "Silently discard pkts when matched",
+      "constraint": {},
+      "children": {
+       "distance": {
+        "node": [
+         "distance"
+        ],
+        "kind": "int",
+        "help": "Distance for this route",
+        "constraint": {
+         "ranges": [
+          [
+           1,
+           255
+          ]
+         ]
+        }
+       },
+       "tag": {
+        "node": [
+         "tag"
+        ],
+        "kind": "int",
+        "help": "Tag value for this route",
+        "constraint": {
+         "ranges": [
+          [
+           1,
+           4294967295
+          ]
+         ]
+        }
+       }
+      }
+     },
+     "description": {
+      "node": [
+       "description"
+      ],
+      "kind": "string",
+      "help": "Description",
+      "constraint": {
+       "patterns": [
+        "^(?:.{0,255})$"
+       ],
+       "message": "Description too long (limit 255 characters)"
+      }
+     },
+     "dhcp_interfaces": {
+      "node": [
+       "dhcp-interface"
+      ],
+      "kind": "set",
+      "help": "DHCP interface supplying next-hop IP address",
+      "constraint": {}
+     },
+     "interface": {
+      "node": [
+       "interface"
+      ],
+      "kind": "map",
+      "help": "Next-hop IPv4 router interface",
+      "constraint": {},
+      "key": {},
+      "children": {
+       "disable": {
+        "node": [
+         "disable"
+        ],
+        "kind": "flag",
+        "help": "Disable instance",
+        "constraint": {}
+       },
+       "distance": {
+        "node": [
+         "distance"
+        ],
+        "kind": "int",
+        "help": "Distance for this route",
+        "constraint": {
+         "ranges": [
+          [
+           1,
+           255
+          ]
+         ]
+        }
+       },
+       "segments": {
+        "node": [
+         "segments"
+        ],
+        "kind": "string",
+        "help": "",
+        "constraint": {}
+       },
+       "vrf": {
+        "node": [
+         "vrf"
+        ],
+        "kind": "string",
+        "help": "VRF to leak route",
+        "constraint": {
+         "patterns": [
+          "^(?:(default))$"
+         ],
+         "validators": [
+          {
+           "name": "vrf-name"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "next_hop": {
+      "node": [
+       "next-hop"
+      ],
+      "kind": "map",
+      "help": "Next-hop IPv4 router address",
+      "constraint": {},
+      "key": {
+       "validators": [
+        {
+         "name": "ipv4-address"
+        }
+       ]
+      },
+      "children": {
+       "bfd": {
+        "node": [
+         "bfd"
+        ],
+        "kind": "object",
+        "help": "BFD monitoring",
+        "constraint": {},
+        "children": {
+         "multi_hop_source_address": {
+          "node": [
+           "multi-hop",
+           "source-address"
+          ],
+          "kind": "string",
+          "help": "",
+          "constraint": {}
+         },
+         "profile": {
+          "node": [
+           "profile"
+          ],
+          "kind": "string",
+          "help": "Use settings from BFD profile",
+          "constraint": {}
+         }
+        }
+       },
+       "disable": {
+        "node": [
+         "disable"
+        ],
+        "kind": "flag",
+        "help": "Disable instance",
+        "constraint": {}
+       },
+       "distance": {
+        "node": [
+         "distance"
+        ],
+        "kind": "int",
+        "help": "Distance for this route",
+        "constraint": {
+         "ranges": [
+          [
+           1,
+           255
+          ]
+         ]
+        }
+       },
+       "interface": {
+        "node": [
+         "interface"
+        ],
+        "kind": "string",
+        "help": "Gateway interface name",
+        "constraint": {}
+       },
+       "segments": {
+        "node": [
+         "segments"
+        ],
+        "kind": "string",
+        "help": "",
+        "constraint": {}
+       },
+       "vrf": {
+        "node": [
+         "vrf"
+        ],
+        "kind": "string",
+        "help": "VRF to leak route",
+        "constraint": {
+         "patterns": [
+          "^(?:(default))$"
+         ],
+         "validators": [
+          {
+           "name": "vrf-name"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "reject": {
+      "node": [
+       "reject"
+      ],
+      "kind": "object",
+      "help": "Emit an ICMP unreachable when matched",
+      "constraint": {},
+      "children": {
+       "distance": {
+        "node": [
+         "distance"
+        ],
+        "kind": "int",
+        "help": "Distance for this route",
+        "constraint": {
+         "ranges": [
+          [
+           1,
+           255
+          ]
+         ]
+        }
+       },
+       "tag": {
+        "node": [
+         "tag"
+        ],
+        "kind": "int",
+        "help": "Tag value for this route",
+        "constraint": {
+         "ranges": [
+          [
+           1,
+           4294967295
+          ]
+         ]
+        }
+       }
+      }
+     }
+    }
+   },
+   "routes6": {
+    "node": [
+     "route6"
+    ],
+    "kind": "map",
+    "help": "Static IPv6 route",
+    "constraint": {},
+    "key": {
+     "validators": [
+      {
+       "name": "ipv6-prefix"
+      }
+     ]
+    },
+    "children": {
+     "blackhole": {
+      "node": [
+       "blackhole"
+      ],
+      "kind": "object",
+      "help": "Silently discard pkts when matched",
+      "constraint": {},
+      "children": {
+       "distance": {
+        "node": [
+         "distance"
+        ],
+        "kind": "int",
+        "help": "Distance for this route",
+        "constraint": {
+         "ranges": [
+          [
+           1,
+           255
+          ]
+         ]
+        }
+       },
+       "tag": {
+        "node": [
+         "tag"
+        ],
+        "kind": "int",
+        "help": "Tag value for this route",
+        "constraint": {
+         "ranges": [
+          [
+           1,
+           4294967295
+          ]
+         ]
+        }
+       }
+      }
+     },
+     "description": {
+      "node": [
+       "description"
+      ],
+      "kind": "string",
+      "help": "Description",
+      "constraint": {
+       "patterns": [
+        "^(?:.{0,255})$"
+       ],
+       "message": "Description too long (limit 255 characters)"
+      }
+     },
+     "interface": {
+      "node": [
+       "interface"
+      ],
+      "kind": "map",
+      "help": "IPv6 gateway interface name",
+      "constraint": {},
+      "key": {},
+      "children": {
+       "disable": {
+        "node": [
+         "disable"
+        ],
+        "kind": "flag",
+        "help": "Disable instance",
+        "constraint": {}
+       },
+       "distance": {
+        "node": [
+         "distance"
+        ],
+        "kind": "int",
+        "help": "Distance for this route",
+        "constraint": {
+         "ranges": [
+          [
+           1,
+           255
+          ]
+         ]
+        }
+       },
+       "segments": {
+        "node": [
+         "segments"
+        ],
+        "kind": "string",
+        "help": "SRv6 segments",
+        "constraint": {}
+       },
+       "vrf": {
+        "node": [
+         "vrf"
+        ],
+        "kind": "string",
+        "help": "VRF to leak route",
+        "constraint": {
+         "patterns": [
+          "^(?:(default))$"
+         ],
+         "validators": [
+          {
+           "name": "vrf-name"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "next_hop": {
+      "node": [
+       "next-hop"
+      ],
+      "kind": "map",
+      "help": "IPv6 gateway address",
+      "constraint": {},
+      "key": {
+       "validators": [
+        {
+         "name": "ipv6-address"
+        }
+       ]
+      },
+      "children": {
+       "bfd": {
+        "node": [
+         "bfd"
+        ],
+        "kind": "object",
+        "help": "BFD monitoring",
+        "constraint": {},
+        "children": {
+         "multi_hop_source_address": {
+          "node": [
+           "multi-hop",
+           "source-address"
+          ],
+          "kind": "string",
+          "help": "",
+          "constraint": {}
+         },
+         "profile": {
+          "node": [
+           "profile"
+          ],
+          "kind": "string",
+          "help": "Use settings from BFD profile",
+          "constraint": {}
+         }
+        }
+       },
+       "disable": {
+        "node": [
+         "disable"
+        ],
+        "kind": "flag",
+        "help": "Disable instance",
+        "constraint": {}
+       },
+       "distance": {
+        "node": [
+         "distance"
+        ],
+        "kind": "int",
+        "help": "Distance for this route",
+        "constraint": {
+         "ranges": [
+          [
+           1,
+           255
+          ]
+         ]
+        }
+       },
+       "interface": {
+        "node": [
+         "interface"
+        ],
+        "kind": "string",
+        "help": "Gateway interface name",
+        "constraint": {}
+       },
+       "segments": {
+        "node": [
+         "segments"
+        ],
+        "kind": "string",
+        "help": "SRv6 segments",
+        "constraint": {}
+       },
+       "vrf": {
+        "node": [
+         "vrf"
+        ],
+        "kind": "string",
+        "help": "VRF to leak route",
+        "constraint": {
+         "patterns": [
+          "^(?:(default))$"
+         ],
+         "validators": [
+          {
+           "name": "vrf-name"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "reject": {
+      "node": [
+       "reject"
+      ],
+      "kind": "object",
+      "help": "Emit an ICMP unreachable when matched",
+      "constraint": {},
+      "children": {
+       "distance": {
+        "node": [
+         "distance"
+        ],
+        "kind": "int",
+        "help": "Distance for this route",
+        "constraint": {
+         "ranges": [
+          [
+           1,
+           255
+          ]
+         ]
+        }
+       },
+       "tag": {
+        "node": [
+         "tag"
+        ],
+        "kind": "int",
+        "help": "Tag value for this route",
+        "constraint": {
+         "ranges": [
+          [
+           1,
+           4294967295
+          ]
+         ]
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "prune": [
+   "protocols",
+   "static"
+  ]
  },
  {
   "name": "vyos_system",
@@ -61738,6 +65085,1205 @@
     }
    }
   }
+ },
+ {
+  "name": "vyos_virtual_ethernets",
+  "path": [
+   "interfaces"
+  ],
+  "help": "Network interfaces",
+  "keys": [],
+  "attributes": {
+   "interfaces": {
+    "node": [
+     "virtual-ethernet"
+    ],
+    "kind": "map",
+    "required": true,
+    "help": "Virtual Ethernet (veth) Interface",
+    "constraint": {},
+    "key": {
+     "patterns": [
+      "^(?:veth[0-9]+)$"
+     ],
+     "message": "Virtual Ethernet interface must be named vethN"
+    },
+    "children": {
+     "addresses": {
+      "node": [
+       "address"
+      ],
+      "kind": "set",
+      "help": "IP address",
+      "constraint": {
+       "patterns": [
+        "^(?:(dhcp|dhcpv6))$"
+       ],
+       "validators": [
+        {
+         "name": "ip-host"
+        }
+       ]
+      }
+     },
+     "description": {
+      "node": [
+       "description"
+      ],
+      "kind": "string",
+      "help": "Description",
+      "constraint": {
+       "patterns": [
+        "^(?:.{0,255})$"
+       ],
+       "message": "Description too long (limit 255 characters)"
+      }
+     },
+     "dhcp_options_client_id": {
+      "node": [
+       "dhcp-options",
+       "client-id"
+      ],
+      "kind": "string",
+      "help": "Identifier used by client to identify itself to the DHCP server",
+      "constraint": {
+       "patterns": [
+        "^(?:[-_a-zA-Z0-9.\\s]+)$",
+        "^(?:([a-fA-F0-9][a-fA-F0-9]:){2,}[a-fA-F0-9][a-fA-F0-9])$"
+       ]
+      }
+     },
+     "dhcp_options_default_route_distance": {
+      "node": [
+       "dhcp-options",
+       "default-route-distance"
+      ],
+      "kind": "int",
+      "help": "Distance for installed default route",
+      "default": "210",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         255
+        ]
+       ]
+      }
+     },
+     "dhcp_options_host_name": {
+      "node": [
+       "dhcp-options",
+       "host-name"
+      ],
+      "kind": "string",
+      "help": "Override system host-name sent to DHCP server",
+      "constraint": {
+       "patterns": [
+        "^(?:[A-Za-z0-9][-.A-Za-z0-9]*[A-Za-z0-9])$"
+       ],
+       "message": "Host-name must be alphanumeric and can contain hyphens"
+      }
+     },
+     "dhcp_options_mtu": {
+      "node": [
+       "dhcp-options",
+       "mtu"
+      ],
+      "kind": "flag",
+      "help": "Use MTU value from DHCP server - ignore interface setting",
+      "constraint": {}
+     },
+     "dhcp_options_no_default_route": {
+      "node": [
+       "dhcp-options",
+       "no-default-route"
+      ],
+      "kind": "flag",
+      "help": "Do not install default route to system",
+      "constraint": {}
+     },
+     "dhcp_options_reject": {
+      "node": [
+       "dhcp-options",
+       "reject"
+      ],
+      "kind": "set",
+      "help": "IP addresses or subnets from which to reject DHCP leases",
+      "constraint": {
+       "validators": [
+        {
+         "name": "ipv4-address"
+        },
+        {
+         "name": "ipv4-prefix"
+        }
+       ]
+      }
+     },
+     "dhcp_options_user_class": {
+      "node": [
+       "dhcp-options",
+       "user-class"
+      ],
+      "kind": "string",
+      "help": "Identify to the DHCP server, user configurable option",
+      "constraint": {
+       "patterns": [
+        "^(?:[-_a-zA-Z0-9.\\s]+)$",
+        "^(?:([a-fA-F0-9][a-fA-F0-9]:){2,}[a-fA-F0-9][a-fA-F0-9])$"
+       ]
+      }
+     },
+     "dhcp_options_vendor_class_id": {
+      "node": [
+       "dhcp-options",
+       "vendor-class-id"
+      ],
+      "kind": "string",
+      "help": "Identify the vendor client type to the DHCP server",
+      "constraint": {
+       "patterns": [
+        "^(?:[-_a-zA-Z0-9.\\s]+)$",
+        "^(?:([a-fA-F0-9][a-fA-F0-9]:){2,}[a-fA-F0-9][a-fA-F0-9])$"
+       ]
+      }
+     },
+     "dhcpv6_options_duid": {
+      "node": [
+       "dhcpv6-options",
+       "duid"
+      ],
+      "kind": "string",
+      "help": "DHCP unique identifier (DUID) to be sent by client",
+      "constraint": {
+       "patterns": [
+        "^(?:([0-9A-Fa-f]{2}:){0,127}([0-9A-Fa-f]{2}))$"
+       ],
+       "message": "Invalid DUID, must be in the format h[[:h]...]"
+      }
+     },
+     "dhcpv6_options_no_release": {
+      "node": [
+       "dhcpv6-options",
+       "no-release"
+      ],
+      "kind": "flag",
+      "help": "Do not send a release message on client exit",
+      "constraint": {}
+     },
+     "dhcpv6_options_no_request_dns": {
+      "node": [
+       "dhcpv6-options",
+       "no-request-dns"
+      ],
+      "kind": "flag",
+      "help": "",
+      "constraint": {}
+     },
+     "dhcpv6_options_no_request_domain_name": {
+      "node": [
+       "dhcpv6-options",
+       "no-request-domain-name"
+      ],
+      "kind": "flag",
+      "help": "",
+      "constraint": {}
+     },
+     "dhcpv6_options_parameters_only": {
+      "node": [
+       "dhcpv6-options",
+       "parameters-only"
+      ],
+      "kind": "flag",
+      "help": "Acquire only config parameters, no address",
+      "constraint": {}
+     },
+     "dhcpv6_options_pd": {
+      "node": [
+       "dhcpv6-options",
+       "pd"
+      ],
+      "kind": "map",
+      "help": "DHCPv6 prefix delegation interface statement",
+      "constraint": {},
+      "key": {
+       "ranges": [
+        [
+         0,
+         9223372036854775807
+        ]
+       ]
+      },
+      "children": {
+       "interface": {
+        "node": [
+         "interface"
+        ],
+        "kind": "map",
+        "help": "Delegate IPv6 prefix from provider to this interface",
+        "constraint": {},
+        "key": {},
+        "children": {
+         "address": {
+          "node": [
+           "address"
+          ],
+          "kind": "int",
+          "help": "Local interface address assigned to interface (default: EUI-64)",
+          "constraint": {
+           "ranges": [
+            [
+             0,
+             9223372036854775807
+            ]
+           ]
+          }
+         },
+         "sla_id": {
+          "node": [
+           "sla-id"
+          ],
+          "kind": "int",
+          "help": "Interface site-Level aggregator (SLA)",
+          "constraint": {
+           "ranges": [
+            [
+             0,
+             65535
+            ]
+           ]
+          }
+         }
+        }
+       },
+       "length": {
+        "node": [
+         "length"
+        ],
+        "kind": "int",
+        "help": "Request IPv6 prefix length from peer",
+        "default": "64",
+        "constraint": {
+         "ranges": [
+          [
+           32,
+           64
+          ]
+         ]
+        }
+       }
+      }
+     },
+     "dhcpv6_options_rapid_commit": {
+      "node": [
+       "dhcpv6-options",
+       "rapid-commit"
+      ],
+      "kind": "flag",
+      "help": "Wait for immediate reply instead of advertisements",
+      "constraint": {}
+     },
+     "dhcpv6_options_temporary": {
+      "node": [
+       "dhcpv6-options",
+       "temporary"
+      ],
+      "kind": "flag",
+      "help": "IPv6 temporary address",
+      "constraint": {}
+     },
+     "disable": {
+      "node": [
+       "disable"
+      ],
+      "kind": "flag",
+      "help": "Administratively disable interface",
+      "constraint": {}
+     },
+     "mtu": {
+      "node": [
+       "mtu"
+      ],
+      "kind": "string",
+      "help": "",
+      "default": "1500",
+      "constraint": {}
+     },
+     "netns": {
+      "node": [
+       "netns"
+      ],
+      "kind": "string",
+      "help": "Network namespace name",
+      "constraint": {}
+     },
+     "peer_name": {
+      "node": [
+       "peer-name"
+      ],
+      "kind": "string",
+      "required": true,
+      "help": "Virtual ethernet peer interface name",
+      "constraint": {
+       "patterns": [
+        "^(?:veth[0-9]+)$"
+       ],
+       "message": "Virutal Ethernet interface must be named vethN"
+      }
+     },
+     "vif": {
+      "node": [
+       "vif"
+      ],
+      "kind": "map",
+      "help": "Virtual Local Area Network (VLAN) ID",
+      "constraint": {},
+      "key": {
+       "ranges": [
+        [
+         0,
+         4094
+        ]
+       ],
+       "message": "VLAN ID must be between 0 and 4094"
+      },
+      "children": {
+       "addresses": {
+        "node": [
+         "address"
+        ],
+        "kind": "set",
+        "help": "IP address",
+        "constraint": {
+         "patterns": [
+          "^(?:(dhcp|dhcpv6))$"
+         ],
+         "validators": [
+          {
+           "name": "ip-host"
+          }
+         ]
+        }
+       },
+       "description": {
+        "node": [
+         "description"
+        ],
+        "kind": "string",
+        "help": "Description",
+        "constraint": {
+         "patterns": [
+          "^(?:.{0,255})$"
+         ],
+         "message": "Description too long (limit 255 characters)"
+        }
+       },
+       "dhcp_options_client_id": {
+        "node": [
+         "dhcp-options",
+         "client-id"
+        ],
+        "kind": "string",
+        "help": "Identifier used by client to identify itself to the DHCP server",
+        "constraint": {
+         "patterns": [
+          "^(?:[-_a-zA-Z0-9.\\s]+)$",
+          "^(?:([a-fA-F0-9][a-fA-F0-9]:){2,}[a-fA-F0-9][a-fA-F0-9])$"
+         ]
+        }
+       },
+       "dhcp_options_default_route_distance": {
+        "node": [
+         "dhcp-options",
+         "default-route-distance"
+        ],
+        "kind": "int",
+        "help": "Distance for installed default route",
+        "default": "210",
+        "constraint": {
+         "ranges": [
+          [
+           1,
+           255
+          ]
+         ]
+        }
+       },
+       "dhcp_options_host_name": {
+        "node": [
+         "dhcp-options",
+         "host-name"
+        ],
+        "kind": "string",
+        "help": "Override system host-name sent to DHCP server",
+        "constraint": {
+         "patterns": [
+          "^(?:[A-Za-z0-9][-.A-Za-z0-9]*[A-Za-z0-9])$"
+         ],
+         "message": "Host-name must be alphanumeric and can contain hyphens"
+        }
+       },
+       "dhcp_options_mtu": {
+        "node": [
+         "dhcp-options",
+         "mtu"
+        ],
+        "kind": "flag",
+        "help": "Use MTU value from DHCP server - ignore interface setting",
+        "constraint": {}
+       },
+       "dhcp_options_no_default_route": {
+        "node": [
+         "dhcp-options",
+         "no-default-route"
+        ],
+        "kind": "flag",
+        "help": "Do not install default route to system",
+        "constraint": {}
+       },
+       "dhcp_options_reject": {
+        "node": [
+         "dhcp-options",
+         "reject"
+        ],
+        "kind": "set",
+        "help": "IP addresses or subnets from which to reject DHCP leases",
+        "constraint": {
+         "validators": [
+          {
+           "name": "ipv4-address"
+          },
+          {
+           "name": "ipv4-prefix"
+          }
+         ]
+        }
+       },
+       "dhcp_options_user_class": {
+        "node": [
+         "dhcp-options",
+         "user-class"
+        ],
+        "kind": "string",
+        "help": "Identify to the DHCP server, user configurable option",
+        "constraint": {
+         "patterns": [
+          "^(?:[-_a-zA-Z0-9.\\s]+)$",
+          "^(?:([a-fA-F0-9][a-fA-F0-9]:){2,}[a-fA-F0-9][a-fA-F0-9])$"
+         ]
+        }
+       },
+       "dhcp_options_vendor_class_id": {
+        "node": [
+         "dhcp-options",
+         "vendor-class-id"
+        ],
+        "kind": "string",
+        "help": "Identify the vendor client type to the DHCP server",
+        "constraint": {
+         "patterns": [
+          "^(?:[-_a-zA-Z0-9.\\s]+)$",
+          "^(?:([a-fA-F0-9][a-fA-F0-9]:){2,}[a-fA-F0-9][a-fA-F0-9])$"
+         ]
+        }
+       },
+       "dhcpv6_options_duid": {
+        "node": [
+         "dhcpv6-options",
+         "duid"
+        ],
+        "kind": "string",
+        "help": "DHCP unique identifier (DUID) to be sent by client",
+        "constraint": {
+         "patterns": [
+          "^(?:([0-9A-Fa-f]{2}:){0,127}([0-9A-Fa-f]{2}))$"
+         ],
+         "message": "Invalid DUID, must be in the format h[[:h]...]"
+        }
+       },
+       "dhcpv6_options_no_release": {
+        "node": [
+         "dhcpv6-options",
+         "no-release"
+        ],
+        "kind": "flag",
+        "help": "Do not send a release message on client exit",
+        "constraint": {}
+       },
+       "dhcpv6_options_no_request_dns": {
+        "node": [
+         "dhcpv6-options",
+         "no-request-dns"
+        ],
+        "kind": "flag",
+        "help": "",
+        "constraint": {}
+       },
+       "dhcpv6_options_no_request_domain_name": {
+        "node": [
+         "dhcpv6-options",
+         "no-request-domain-name"
+        ],
+        "kind": "flag",
+        "help": "",
+        "constraint": {}
+       },
+       "dhcpv6_options_parameters_only": {
+        "node": [
+         "dhcpv6-options",
+         "parameters-only"
+        ],
+        "kind": "flag",
+        "help": "Acquire only config parameters, no address",
+        "constraint": {}
+       },
+       "dhcpv6_options_pd": {
+        "node": [
+         "dhcpv6-options",
+         "pd"
+        ],
+        "kind": "map",
+        "help": "DHCPv6 prefix delegation interface statement",
+        "constraint": {},
+        "key": {
+         "ranges": [
+          [
+           0,
+           9223372036854775807
+          ]
+         ]
+        },
+        "children": {
+         "interface": {
+          "node": [
+           "interface"
+          ],
+          "kind": "map",
+          "help": "Delegate IPv6 prefix from provider to this interface",
+          "constraint": {},
+          "key": {},
+          "children": {
+           "address": {
+            "node": [
+             "address"
+            ],
+            "kind": "int",
+            "help": "Local interface address assigned to interface (default: EUI-64)",
+            "constraint": {
+             "ranges": [
+              [
+               0,
+               9223372036854775807
+              ]
+             ]
+            }
+           },
+           "sla_id": {
+            "node": [
+             "sla-id"
+            ],
+            "kind": "int",
+            "help": "Interface site-Level aggregator (SLA)",
+            "constraint": {
+             "ranges": [
+              [
+               0,
+               65535
+              ]
+             ]
+            }
+           }
+          }
+         },
+         "length": {
+          "node": [
+           "length"
+          ],
+          "kind": "int",
+          "help": "Request IPv6 prefix length from peer",
+          "default": "64",
+          "constraint": {
+           "ranges": [
+            [
+             32,
+             64
+            ]
+           ]
+          }
+         }
+        }
+       },
+       "dhcpv6_options_rapid_commit": {
+        "node": [
+         "dhcpv6-options",
+         "rapid-commit"
+        ],
+        "kind": "flag",
+        "help": "Wait for immediate reply instead of advertisements",
+        "constraint": {}
+       },
+       "dhcpv6_options_temporary": {
+        "node": [
+         "dhcpv6-options",
+         "temporary"
+        ],
+        "kind": "flag",
+        "help": "IPv6 temporary address",
+        "constraint": {}
+       },
+       "disable": {
+        "node": [
+         "disable"
+        ],
+        "kind": "flag",
+        "help": "Administratively disable interface",
+        "constraint": {}
+       },
+       "disable_link_detect": {
+        "node": [
+         "disable-link-detect"
+        ],
+        "kind": "flag",
+        "help": "Ignore link state changes",
+        "constraint": {}
+       },
+       "egress_qos": {
+        "node": [
+         "egress-qos"
+        ],
+        "kind": "string",
+        "help": "VLAN egress QoS",
+        "constraint": {
+         "patterns": [
+          "^(?:[:0-7 ]+)$"
+         ],
+         "message": "QoS mapping should be in the format of '0:7 2:3' with numbers 0-9"
+        }
+       },
+       "ingress_qos": {
+        "node": [
+         "ingress-qos"
+        ],
+        "kind": "string",
+        "help": "VLAN ingress QoS",
+        "constraint": {
+         "patterns": [
+          "^(?:[:0-7 ]+)$"
+         ],
+         "message": "QoS mapping should be in the format of '0:7 2:3' with numbers 0-9"
+        }
+       },
+       "ip_adjust_mss": {
+        "node": [
+         "ip",
+         "adjust-mss"
+        ],
+        "kind": "string",
+        "help": "Adjust TCP MSS value",
+        "constraint": {
+         "patterns": [
+          "^(?:(clamp-mss-to-pmtu))$"
+         ],
+         "ranges": [
+          [
+           536,
+           65535
+          ]
+         ]
+        }
+       },
+       "ip_arp_cache_timeout": {
+        "node": [
+         "ip",
+         "arp-cache-timeout"
+        ],
+        "kind": "int",
+        "help": "ARP cache entry timeout in seconds",
+        "default": "30",
+        "constraint": {
+         "ranges": [
+          [
+           1,
+           86400
+          ]
+         ],
+         "message": "ARP cache entry timeout must be between 1 and 86400 seconds"
+        }
+       },
+       "ip_disable_arp_filter": {
+        "node": [
+         "ip",
+         "disable-arp-filter"
+        ],
+        "kind": "flag",
+        "help": "Disable ARP filter on this interface",
+        "constraint": {}
+       },
+       "ip_disable_forwarding": {
+        "node": [
+         "ip",
+         "disable-forwarding"
+        ],
+        "kind": "flag",
+        "help": "Disable IP forwarding on this interface",
+        "constraint": {}
+       },
+       "ip_enable_arp_accept": {
+        "node": [
+         "ip",
+         "enable-arp-accept"
+        ],
+        "kind": "flag",
+        "help": "Enable ARP accept on this interface",
+        "constraint": {}
+       },
+       "ip_enable_arp_announce": {
+        "node": [
+         "ip",
+         "enable-arp-announce"
+        ],
+        "kind": "flag",
+        "help": "Enable ARP announce on this interface",
+        "constraint": {}
+       },
+       "ip_enable_arp_ignore": {
+        "node": [
+         "ip",
+         "enable-arp-ignore"
+        ],
+        "kind": "flag",
+        "help": "Enable ARP ignore on this interface",
+        "constraint": {}
+       },
+       "ip_enable_directed_broadcast": {
+        "node": [
+         "ip",
+         "enable-directed-broadcast"
+        ],
+        "kind": "flag",
+        "help": "Enable directed broadcast forwarding on this interface",
+        "constraint": {}
+       },
+       "ip_enable_proxy_arp": {
+        "node": [
+         "ip",
+         "enable-proxy-arp"
+        ],
+        "kind": "flag",
+        "help": "Enable proxy-arp on this interface",
+        "constraint": {}
+       },
+       "ip_proxy_arp_pvlan": {
+        "node": [
+         "ip",
+         "proxy-arp-pvlan"
+        ],
+        "kind": "flag",
+        "help": "Enable private VLAN proxy ARP on this interface",
+        "constraint": {}
+       },
+       "ip_source_validation": {
+        "node": [
+         "ip",
+         "source-validation"
+        ],
+        "kind": "string",
+        "help": "Source validation by reversed path (RFC3704)",
+        "constraint": {
+         "patterns": [
+          "^(?:(strict|loose|disable))$"
+         ]
+        }
+       },
+       "ipv6_accept_dad": {
+        "node": [
+         "ipv6",
+         "accept-dad"
+        ],
+        "kind": "string",
+        "help": "Accept Duplicate Address Detection",
+        "default": "1",
+        "constraint": {}
+       },
+       "ipv6_address_autoconf": {
+        "node": [
+         "ipv6",
+         "address",
+         "autoconf"
+        ],
+        "kind": "flag",
+        "help": "Enable acquisition of IPv6 address using stateless autoconfig (SLAAC)",
+        "constraint": {}
+       },
+       "ipv6_address_eui64": {
+        "node": [
+         "ipv6",
+         "address",
+         "eui64"
+        ],
+        "kind": "set",
+        "help": "Prefix for IPv6 address with MAC-based EUI-64",
+        "constraint": {
+         "validators": [
+          {
+           "name": "ipv6-eui64-prefix"
+          }
+         ],
+         "message": "EUI64 prefix length must be 64"
+        }
+       },
+       "ipv6_address_interface_identifier": {
+        "node": [
+         "ipv6",
+         "address",
+         "interface-identifier"
+        ],
+        "kind": "string",
+        "help": "",
+        "constraint": {}
+       },
+       "ipv6_address_no_default_link_local": {
+        "node": [
+         "ipv6",
+         "address",
+         "no-default-link-local"
+        ],
+        "kind": "flag",
+        "help": "Remove the default link-local address from the interface",
+        "constraint": {}
+       },
+       "ipv6_adjust_mss": {
+        "node": [
+         "ipv6",
+         "adjust-mss"
+        ],
+        "kind": "string",
+        "help": "Adjust TCP MSS value",
+        "constraint": {
+         "patterns": [
+          "^(?:(clamp-mss-to-pmtu))$"
+         ],
+         "ranges": [
+          [
+           536,
+           65535
+          ]
+         ]
+        }
+       },
+       "ipv6_base_reachable_time": {
+        "node": [
+         "ipv6",
+         "base-reachable-time"
+        ],
+        "kind": "int",
+        "help": "Base reachable time in seconds",
+        "default": "30",
+        "constraint": {
+         "ranges": [
+          [
+           1,
+           86400
+          ]
+         ],
+         "message": "Base reachable time must be between 1 and 86400 seconds"
+        }
+       },
+       "ipv6_disable_forwarding": {
+        "node": [
+         "ipv6",
+         "disable-forwarding"
+        ],
+        "kind": "flag",
+        "help": "Disable IP forwarding on this interface",
+        "constraint": {}
+       },
+       "ipv6_dup_addr_detect_transmits": {
+        "node": [
+         "ipv6",
+         "dup-addr-detect-transmits"
+        ],
+        "kind": "int",
+        "help": "Number of NS messages to send while performing DAD",
+        "default": "1",
+        "constraint": {
+         "ranges": [
+          [
+           0,
+           9223372036854775807
+          ]
+         ]
+        }
+       },
+       "ipv6_source_validation": {
+        "node": [
+         "ipv6",
+         "source-validation"
+        ],
+        "kind": "string",
+        "help": "Source validation by reversed path (RFC3704)",
+        "constraint": {
+         "patterns": [
+          "^(?:(strict|loose|disable))$"
+         ]
+        }
+       },
+       "mac": {
+        "node": [
+         "mac"
+        ],
+        "kind": "string",
+        "help": "Media Access Control (MAC) address",
+        "constraint": {
+         "validators": [
+          {
+           "name": "mac-address"
+          }
+         ]
+        }
+       },
+       "mtu": {
+        "node": [
+         "mtu"
+        ],
+        "kind": "int",
+        "help": "Maximum Transmission Unit (MTU)",
+        "constraint": {
+         "ranges": [
+          [
+           68,
+           16000
+          ]
+         ],
+         "message": "MTU must be between 68 and 16000"
+        }
+       },
+       "vrf": {
+        "node": [
+         "vrf"
+        ],
+        "kind": "string",
+        "help": "VRF instance name",
+        "constraint": {
+         "validators": [
+          {
+           "name": "vrf-name"
+          }
+         ],
+         "message": "VRF instance name must be 15 characters or less and can not be named as regular network interfaces. A name must starts from a letter."
+        }
+       }
+      }
+     },
+     "vrf": {
+      "node": [
+       "vrf"
+      ],
+      "kind": "string",
+      "help": "VRF instance name",
+      "constraint": {
+       "validators": [
+        {
+         "name": "vrf-name"
+        }
+       ],
+       "message": "VRF instance name must be 15 characters or less and can not be named as regular network interfaces. A name must starts from a letter."
+      }
+     }
+    }
+   }
+  },
+  "partial": true
+ },
+ {
+  "name": "vyos_virtual_server",
+  "path": [
+   "high-availability",
+   "virtual-server",
+   "{name}"
+  ],
+  "help": "Load-balancing virtual server alias",
+  "keys": [
+   {
+    "name": "name",
+    "help": "Load-balancing virtual server alias",
+    "constraint": {}
+   }
+  ],
+  "attributes": {
+   "address": {
+    "node": [
+     "address"
+    ],
+    "kind": "string",
+    "help": "IP address",
+    "constraint": {
+     "validators": [
+      {
+       "name": "ip-address"
+      }
+     ]
+    }
+   },
+   "algorithm": {
+    "node": [
+     "algorithm"
+    ],
+    "kind": "string",
+    "help": "Schedule algorithm (default - least-connection)",
+    "default": "least-connection",
+    "constraint": {
+     "patterns": [
+      "^(?:(round-robin|weighted-round-robin|least-connection|weighted-least-connection|source-hashing|destination-hashing|locality-based-least-connection))$"
+     ]
+    }
+   },
+   "delay_loop": {
+    "node": [
+     "delay-loop"
+    ],
+    "kind": "int",
+    "help": "Interval between health-checks (in seconds)",
+    "default": "10",
+    "constraint": {
+     "ranges": [
+      [
+       1,
+       3600
+      ]
+     ]
+    }
+   },
+   "forward_method": {
+    "node": [
+     "forward-method"
+    ],
+    "kind": "string",
+    "help": "Forwarding method",
+    "default": "nat",
+    "constraint": {
+     "patterns": [
+      "^(?:(direct|nat|tunnel))$"
+     ]
+    }
+   },
+   "fwmark": {
+    "node": [
+     "fwmark"
+    ],
+    "kind": "int",
+    "help": "Match fwmark value",
+    "constraint": {
+     "ranges": [
+      [
+       1,
+       2147483647
+      ]
+     ]
+    }
+   },
+   "persistence_timeout": {
+    "node": [
+     "persistence-timeout"
+    ],
+    "kind": "int",
+    "help": "Timeout for persistent connections",
+    "default": "300",
+    "constraint": {
+     "ranges": [
+      [
+       1,
+       86400
+      ]
+     ]
+    }
+   },
+   "port": {
+    "node": [
+     "port"
+    ],
+    "kind": "int",
+    "help": "Port number used by connection",
+    "constraint": {
+     "ranges": [
+      [
+       0,
+       65535
+      ]
+     ],
+     "message": "Port number must be in range 0 to 65535"
+    }
+   },
+   "protocol": {
+    "node": [
+     "protocol"
+    ],
+    "kind": "string",
+    "help": "Protocol for port checks",
+    "default": "tcp",
+    "constraint": {
+     "patterns": [
+      "^(?:(tcp|udp))$"
+     ]
+    }
+   },
+   "real_servers": {
+    "node": [
+     "real-server"
+    ],
+    "kind": "map",
+    "required": true,
+    "help": "Real server address",
+    "constraint": {},
+    "key": {},
+    "children": {
+     "connection_timeout": {
+      "node": [
+       "connection-timeout"
+      ],
+      "kind": "int",
+      "help": "Server connection timeout",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         86400
+        ]
+       ]
+      }
+     },
+     "health_check_script": {
+      "node": [
+       "health-check",
+       "script"
+      ],
+      "kind": "string",
+      "help": "Health check script file",
+      "constraint": {}
+     },
+     "port": {
+      "node": [
+       "port"
+      ],
+      "kind": "int",
+      "required": true,
+      "help": "Port number used by connection",
+      "constraint": {
+       "ranges": [
+        [
+         0,
+         65535
+        ]
+       ],
+       "message": "Port number must be in range 0 to 65535"
+      }
+     }
+    }
+   }
+  },
+  "prune": [
+   "high-availability"
+  ]
  },
  {
   "name": "vyos_vrf",
@@ -71654,6 +76200,14 @@
        ]
       }
      },
+     "segments": {
+      "node": [
+       "segments"
+      ],
+      "kind": "string",
+      "help": "",
+      "constraint": {}
+     },
      "vrf": {
       "node": [
        "vrf"
@@ -71744,6 +76298,14 @@
       ],
       "kind": "string",
       "help": "Gateway interface name",
+      "constraint": {}
+     },
+     "segments": {
+      "node": [
+       "segments"
+      ],
+      "kind": "string",
+      "help": "",
       "constraint": {}
      },
      "vrf": {
@@ -71936,6 +76498,14 @@
        ]
       }
      },
+     "segments": {
+      "node": [
+       "segments"
+      ],
+      "kind": "string",
+      "help": "SRv6 segments",
+      "constraint": {}
+     },
      "vrf": {
       "node": [
        "vrf"
@@ -72028,6 +76598,14 @@
       "help": "Gateway interface name",
       "constraint": {}
      },
+     "segments": {
+      "node": [
+       "segments"
+      ],
+      "kind": "string",
+      "help": "SRv6 segments",
+      "constraint": {}
+     },
      "vrf": {
       "node": [
        "vrf"
@@ -72094,6 +76672,156 @@
    "{vrf}",
    "protocols"
   ]
+ },
+ {
+  "name": "vyos_vrrp_global",
+  "path": [
+   "high-availability"
+  ],
+  "help": "High availability settings",
+  "keys": [],
+  "attributes": {
+   "disable": {
+    "node": [
+     "disable"
+    ],
+    "kind": "flag",
+    "help": "Disable instance",
+    "constraint": {}
+   },
+   "vrrp_global_parameters_garp_interval": {
+    "node": [
+     "vrrp",
+     "global-parameters",
+     "garp",
+     "interval"
+    ],
+    "kind": "string",
+    "help": "Interval between Gratuitous ARP",
+    "default": "0",
+    "constraint": {}
+   },
+   "vrrp_global_parameters_garp_master_delay": {
+    "node": [
+     "vrrp",
+     "global-parameters",
+     "garp",
+     "master-delay"
+    ],
+    "kind": "int",
+    "help": "Delay for second set of gratuitous ARPs after transition to master",
+    "default": "5",
+    "constraint": {
+     "ranges": [
+      [
+       1,
+       1000
+      ]
+     ]
+    }
+   },
+   "vrrp_global_parameters_garp_master_refresh": {
+    "node": [
+     "vrrp",
+     "global-parameters",
+     "garp",
+     "master-refresh"
+    ],
+    "kind": "int",
+    "help": "Minimum time interval for refreshing gratuitous ARPs while beeing master",
+    "default": "5",
+    "constraint": {
+     "ranges": [
+      [
+       1,
+       255
+      ]
+     ]
+    }
+   },
+   "vrrp_global_parameters_garp_master_refresh_repeat": {
+    "node": [
+     "vrrp",
+     "global-parameters",
+     "garp",
+     "master-refresh-repeat"
+    ],
+    "kind": "int",
+    "help": "Number of gratuitous ARP messages to send at a time while beeing master",
+    "default": "1",
+    "constraint": {
+     "ranges": [
+      [
+       1,
+       255
+      ]
+     ]
+    }
+   },
+   "vrrp_global_parameters_garp_master_repeat": {
+    "node": [
+     "vrrp",
+     "global-parameters",
+     "garp",
+     "master-repeat"
+    ],
+    "kind": "int",
+    "help": "Number of gratuitous ARP messages to send at a time after transition to master",
+    "default": "5",
+    "constraint": {
+     "ranges": [
+      [
+       1,
+       255
+      ]
+     ]
+    }
+   },
+   "vrrp_global_parameters_startup_delay": {
+    "node": [
+     "vrrp",
+     "global-parameters",
+     "startup-delay"
+    ],
+    "kind": "int",
+    "help": "Time VRRP startup process (in seconds)",
+    "constraint": {
+     "ranges": [
+      [
+       1,
+       600
+      ]
+     ]
+    }
+   },
+   "vrrp_global_parameters_version": {
+    "node": [
+     "vrrp",
+     "global-parameters",
+     "version"
+    ],
+    "kind": "int",
+    "help": "Default VRRP version to use, IPv6 always uses VRRP version 3",
+    "constraint": {
+     "ranges": [
+      [
+       2,
+       3
+      ]
+     ]
+    }
+   },
+   "vrrp_snmp": {
+    "node": [
+     "vrrp",
+     "snmp"
+    ],
+    "kind": "flag",
+    "help": "Enable SNMP",
+    "constraint": {}
+   }
+  },
+  "partial": true
  },
  {
   "name": "vyos_vrrp_group",

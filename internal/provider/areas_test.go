@@ -315,6 +315,85 @@ func remoteAccessAreas(certificates string) []area {
 	}
 }
 
+// redundancyAreas has the static tables, the failover routes, the services for two routers, and the virtual interfaces.
+func redundancyAreas(certificates string) []area {
+	dummies := dummyConfig("dum977", lan) + dummyConfig("dum978", wan)
+	need := depends("vyos_interface_dummy.dum977", "vyos_interface_dummy.dum978")
+	group := block("vrrp_group", "test", `name = "tf-vrrp"`, "vrid = 77", `interface = "dum977"`, `addresses = { "192.0.2.100/24" = {} }`, need)
+	sync := group + block("vrrp_sync_group", "test", `name = "tf-sync"`, "members = [vyos_vrrp_group.test.name]")
+	network := block("dhcp_server_network", "test", `name = "tf-lan"`, `subnet = { "192.0.2.0/24" = { subnet_id = 77, range = { "0" = { start = "192.0.2.50", stop = "192.0.2.60" } } } }`, need)
+	ha := words("high-availability")
+	return []area{
+		{
+			name: "static table", shared: dummies + block("static_route", "test", `prefix = "203.0.113.0/24"`, "blackhole = {}"), kind: "static_table", key: []string{"table = 177", need}, id: "177", by: "table", root: words("protocols static table 177"),
+			first:  []string{`description = "one two"`, `routes = { "0.0.0.0/0" = { next_hop = { "192.0.2.254" = { distance = 10 } } }, "10.0.0.0/8" = { blackhole = {} } }`, `routes6 = { "::/0" = { next_hop = { "2001:db8::fe" = {} } } }`},
+			check1: []string{"route 0.0.0.0/0 next-hop 192.0.2.254 distance 10", "route 10.0.0.0/8 blackhole", "route6 ::/0 next-hop 2001:db8::fe"},
+			second: []string{`routes = { "0.0.0.0/0" = { interface = { dum978 = {} } } }`}, check2: []string{"route 0.0.0.0/0 interface dum978", "!route 0.0.0.0/0 next-hop", "!route 10.0.0.0/8", "!route6 ::/0", "!description"},
+			absent: [][]string{words("protocols static route 203.0.113.0/24")},
+		},
+		{
+			name: "static arp", shared: dummies, kind: "static_arp", key: []string{`interface = "dum977"`, need}, id: "dum977", by: "interface", root: words("protocols static arp interface dum977"),
+			first: []string{`addresses = { "192.0.2.21" = { mac = "02:00:00:00:00:21", description = "one two" }, "192.0.2.22" = { mac = "02:00:00:00:00:22" } }`}, check1: []string{"address 192.0.2.21 mac 02:00:00:00:00:21", "address 192.0.2.22"},
+			second: []string{`addresses = { "192.0.2.21" = { mac = "02:00:00:00:00:23" } }`}, check2: []string{"address 192.0.2.21 mac 02:00:00:00:00:23", "!address 192.0.2.21 description", "!address 192.0.2.22"},
+		},
+		{
+			name: "failover", shared: dummies, kind: "failover_route", key: []string{`prefix = "203.0.113.0/24"`, need}, id: "203.0.113.0/24", by: "prefix", root: words("protocols failover route 203.0.113.0/24"),
+			first: []string{`next_hops = {
+				"192.0.2.254" = { interface = "dum977", metric = 10, check_type = "icmp", check_targets = { "192.0.2.253" = {} } }
+				"198.51.100.254" = { interface = "dum978", metric = 20, check_type = "tcp", check_port = 443, check_targets = { "198.51.100.253" = {} } } }`},
+			check1: []string{"next-hop 192.0.2.254 check target 192.0.2.253", "next-hop 198.51.100.254 check port 443", "next-hop 198.51.100.254 metric 20"},
+			second: []string{`next_hops = { "192.0.2.254" = { interface = "dum977", onlink = true, check_timeout = 5, check_targets = { "192.0.2.253" = {} } } }`},
+			check2: []string{"next-hop 192.0.2.254 onlink", "next-hop 192.0.2.254 check timeout 5", "!next-hop 192.0.2.254 metric", "!next-hop 198.51.100.254"}, absent: [][]string{words("protocols failover")},
+		},
+		{
+			name: "segment routing", shared: dummies, kind: "segment_routing", key: []string{need}, id: "protocols segment-routing", by: "srv6_locators.%", root: words("protocols segment-routing"),
+			first:  []string{`interfaces = { dum977 = { srv6 = {} }, dum978 = { srv6 = { hmac = "drop" } } }`, `srv6_locators = { tf-loc = { prefix = "2001:db8:a::/64" }, tf-usid = { prefix = "2001:db8:b::/48", block_len = 32, node_len = 16, behavior_usid = true } }`, `srv6_encapsulation_source_address = "2001:db8::1"`},
+			check1: []string{"interface dum977 srv6", "interface dum978 srv6 hmac drop", "srv6 locator tf-usid behavior-usid", "srv6 encapsulation source-address 2001:db8::1"},
+			second: []string{`interfaces = { dum977 = { srv6 = {} } }`, `srv6_locators = { tf-loc = { prefix = "2001:db8:c::/64" } }`}, check2: []string{"srv6 locator tf-loc prefix 2001:db8:c::/64", "!interface dum978", "!srv6 locator tf-usid", "!srv6 encapsulation source-address"},
+		},
+		{
+			name: "conntrack sync", shared: dummies + sync, kind: "conntrack_sync", key: []string{"failover_mechanism_vrrp_sync_group = vyos_vrrp_sync_group.test.name"}, id: "service conntrack-sync", by: "interfaces.%", root: words("service conntrack-sync"),
+			first:  []string{`interfaces = { dum978 = { peer = "198.51.100.2", port = 3781 } }`, `accept_protocols = ["tcp", "udp"]`, `expect_sync = ["ftp", "sip"]`, `ignore_addresses = ["192.0.2.100"]`, `listen_addresses = ["198.51.100.1"]`, "startup_resync = true"},
+			check1: []string{"interface dum978 peer 198.51.100.2", "accept-protocol udp", "expect-sync sip", "listen-address 198.51.100.1", "startup-resync"},
+			second: []string{`interfaces = { dum978 = {} }`, `mcast_group = "225.0.0.51"`}, check2: []string{"mcast-group 225.0.0.51", "!interface dum978 peer", "!accept-protocol", "!startup-resync", "!listen-address"}, absent: [][]string{ha},
+		},
+		{
+			// The address does not exist. After each commit, VyOS tries to send the changes to it.
+			name: "config sync", kind: "config_sync", id: "service config-sync", by: "secondary_address", root: words("service config-sync"), key: []string{`secondary_address = "127.0.0.9"`, `secondary_key = "tf-secret"`, "secondary_timeout = 5"},
+			first: []string{`mode = "load"`, "section_nat = true", "section_service = { dhcp_server = true, dns = true }", "section_interfaces = {}"}, check1: []string{"mode load", "secondary key tf-secret", "section nat", "section service dns", "section interfaces"},
+			second: []string{`mode = "set"`, "section_service = { dhcp_server = true }"}, check2: []string{"mode set", "section service dhcp-server", "!section service dns", "!section nat", "!section interfaces"},
+		},
+		{
+			name: "dhcp high availability", shared: dummies + network + certificates, kind: "dhcp_server_high_availability", key: []string{`name = "tf-dhcp"`, `source_address = "192.0.2.1"`, `status = "primary"`, depends("vyos_dhcp_server_network.test")},
+			id: "service dhcp-server high-availability", by: "name", root: words("service dhcp-server high-availability"),
+			first: []string{`remote = "192.0.2.2"`, `mode = "active-passive"`, "certificate = vyos_pki_certificate.test.name", "ca_certificate = vyos_pki_ca.test.name"}, check1: []string{"remote 192.0.2.2", "mode active-passive", "certificate tf-area", "status primary"},
+			second: []string{`remote = "192.0.2.3"`}, check2: []string{"remote 192.0.2.3", "!mode", "!certificate", "!ca-certificate"}, absent: [][]string{words("service dhcp-server")},
+		},
+		{
+			name: "virtual server", kind: "virtual_server", key: []string{`name = "tf-vs"`, `address = "192.0.2.110"`, "port = 80"}, id: "tf-vs", by: "name", root: words("high-availability virtual-server tf-vs"),
+			first: []string{`algorithm = "round-robin"`, `protocol = "tcp"`, `real_servers = { "192.0.2.11" = { port = 8080, connection_timeout = 5 }, "192.0.2.12" = { port = 8080 } }`}, check1: []string{"algorithm round-robin", "real-server 192.0.2.11 connection-timeout 5", "real-server 192.0.2.12 port 8080"},
+			second: []string{"delay_loop = 20", `real_servers = { "192.0.2.11" = { port = 8081 } }`}, check2: []string{"delay-loop 20", "real-server 192.0.2.11 port 8081", "!real-server 192.0.2.12", "!algorithm"}, absent: [][]string{ha},
+		},
+		{
+			name: "vrrp global", shared: dummies + group, kind: "vrrp_global", key: []string{depends("vyos_vrrp_group.test")}, id: "high-availability", by: "vrrp_global_parameters_version", root: words("high-availability vrrp global-parameters"),
+			first: []string{"vrrp_global_parameters_version = 3", "vrrp_global_parameters_startup_delay = 10", "vrrp_global_parameters_garp_master_delay = 8"}, check1: []string{"version 3", "startup-delay 10", "garp master-delay 8"},
+			second: []string{"vrrp_global_parameters_version = 2"}, check2: []string{"version 2", "!startup-delay", "!garp master-delay"}, absent: [][]string{ha},
+		},
+		{
+			name: "pseudo ethernet", kind: "interface_pseudo_ethernet", key: []string{`name = "peth977"`, `source_interface = "eth2"`}, id: "peth977", by: "name", root: words("interfaces pseudo-ethernet peth977"),
+			first: []string{`mode = "bridge"`, `addresses = ["10.97.0.1/24"]`, `mac = "02:00:00:00:97:01"`, `vif = { "20" = { addresses = ["10.97.20.1/24"] } }`}, check1: []string{"mode bridge", "mac 02:00:00:00:97:01", "vif 20 address 10.97.20.1/24"},
+			second: []string{`addresses = ["10.97.0.2/24"]`}, check2: []string{"address 10.97.0.2/24", "!address 10.97.0.1/24", "!mode", "!vif 20"},
+		},
+		{
+			name: "virtual ethernet", shared: block("vrf", "test", `name = "tf-veth"`, "table = 1977"), kind: "virtual_ethernets", id: "interfaces", by: "interfaces.%", root: words("interfaces virtual-ethernet"),
+			first:  []string{`interfaces = { veth977 = { peer_name = "veth978", addresses = ["10.97.1.1/30"] }, veth978 = { peer_name = "veth977", vrf = vyos_vrf.test.name, addresses = ["10.97.1.2/30"] }, veth979 = { peer_name = "veth980" }, veth980 = { peer_name = "veth979" } }`},
+			check1: []string{"veth977 peer-name veth978", "veth978 vrf tf-veth", "veth980 peer-name veth979"},
+			second: []string{`interfaces = { veth977 = { peer_name = "veth978", description = "one two" }, veth978 = { peer_name = "veth977" } }`}, check2: []string{"veth977 description", "!veth977 address", "!veth978 vrf", "!veth979", "!veth980"},
+			absent: [][]string{words("vrf name tf-veth")},
+		},
+	}
+}
+
 func runAreas(t *testing.T, areas []area, prepare func(*testing.T) bench) {
 	for _, a := range areas {
 		t.Run(a.name, func(t *testing.T) { a.run(prepare(t)) })
@@ -339,12 +418,27 @@ func TestRoutingAreas(t *testing.T)      { runAreas(t, routingAreas(), offline) 
 func TestServiceAreas(t *testing.T)      { runAreas(t, serviceAreas(pkiConfig(t)), offline) }
 func TestTrafficAreas(t *testing.T)      { runAreas(t, trafficAreas(), offline) }
 func TestRemoteAccessAreas(t *testing.T) { runAreas(t, remoteAccessAreas(pkiConfig(t)), offline) }
+func TestRedundancyAreas(t *testing.T)   { runAreas(t, redundancyAreas(pkiConfig(t)), offline) }
 
 func TestAccFirewallAreas(t *testing.T)     { runAreas(t, firewallAreas(), newAreas) }
 func TestAccRoutingAreas(t *testing.T)      { runAreas(t, routingAreas(), newAreas) }
 func TestAccServiceAreas(t *testing.T)      { runAreas(t, serviceAreas(pkiConfig(t)), newAreas) }
 func TestAccTrafficAreas(t *testing.T)      { runAreas(t, trafficAreas(), newAreas) }
 func TestAccRemoteAccessAreas(t *testing.T) { runAreas(t, remoteAccessAreas(pkiConfig(t)), newAreas) }
+func TestAccRedundancyAreas(t *testing.T)   { runAreas(t, redundancyAreas(pkiConfig(t)), newAreas) }
+
+func TestLocatorLength(t *testing.T) {
+	config := func(locator string) string {
+		return block("segment_routing", "test", "srv6_locators = { a = { "+locator+" } }")
+	}
+	_, b := simulated(t)
+	incorrect := matches("Incorrect prefix length")
+	b.testPaths(nil,
+		resource.TestStep{Config: b.config(config(`prefix = "2001:db8:a::/48"`)), ExpectError: incorrect},
+		resource.TestStep{Config: b.config(config(`prefix = "2001:db8:a::/64", node_len = 16`)), ExpectError: incorrect},
+		resource.TestStep{Config: b.config(config(`prefix = "2001:db8:a::/56", node_len = 16`)), PlanOnly: true, ExpectNonEmptyPlan: true},
+	)
+}
 
 // pkiConfig gives a CA, a certificate and DH parameters with the name "tf-area".
 func pkiConfig(t *testing.T) string {

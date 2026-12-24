@@ -1,0 +1,49 @@
+resource: vyos_static_table
+# Routes in a table for policy routes. VyOS keeps empty nodes.
+path: [protocols, static, table, "{table}"]
+prune: protocols/static
+attributes:
+  description: {}
+  route:
+    name: routes
+    attributes:
+      description: {}
+      dhcp-interface: { name: dhcp_interfaces }
+      # These nodes have a function without content.
+      blackhole: { attributes: { distance: {}, tag: {} } }
+      reject: { attributes: { distance: {}, tag: {} } }
+      interface:
+        attributes:
+          disable: {}
+          distance: {}
+          vrf: {}
+          segments: {}
+      next-hop:
+        attributes:
+          disable: {}
+          distance: {}
+          vrf: {}
+          segments: {}
+          interface: {}
+          bfd: { attributes: { profile: {}, multi-hop/source-address: {} } }
+  route6:
+    name: routes6
+    attributes:
+      description: {}
+      # These nodes have a function without content.
+      blackhole: { attributes: { distance: {}, tag: {} } }
+      reject: { attributes: { distance: {}, tag: {} } }
+      interface:
+        attributes:
+          disable: {}
+          distance: {}
+          vrf: {}
+          segments: {}
+      next-hop:
+        attributes:
+          disable: {}
+          distance: {}
+          vrf: {}
+          segments: {}
+          interface: {}
+          bfd: { attributes: { profile: {}, multi-hop/source-address: {} } }

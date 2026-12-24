@@ -1,0 +1,13 @@
+resource: vyos_vrrp_global
+path: [high-availability]
+partial: true
+attributes:
+  disable: {}
+  vrrp/global-parameters/garp/interval: {}
+  vrrp/global-parameters/garp/master-delay: {}
+  vrrp/global-parameters/garp/master-refresh: {}
+  vrrp/global-parameters/garp/master-refresh-repeat: {}
+  vrrp/global-parameters/garp/master-repeat: {}
+  vrrp/global-parameters/startup-delay: {}
+  vrrp/global-parameters/version: {}
+  vrrp/snmp: {}
