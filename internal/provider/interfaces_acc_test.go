@@ -32,6 +32,25 @@ func ports(t *testing.T) bench {
 	return acceptance(t)
 }
 
+// services gives access to the DHCP server and the DNS forwarder. The tests remove these services.
+func services(t *testing.T) bench {
+	t.Helper()
+	if os.Getenv("VYOS_TEST_SERVICES") != "1" {
+		t.Skip("set VYOS_TEST_SERVICES=1 to add and remove service dhcp-server and service dns forwarding on the test router")
+	}
+	b := acceptance(t)
+	for _, path := range [][]string{{"service", "dhcp-server"}, {"service", "dns", "forwarding"}} {
+		if b.router.Exists(path...) {
+			t.Fatalf("%v is on the router. This test would remove it", path)
+		}
+	}
+	return b
+}
+
+func TestAccDHCP(t *testing.T) { services(t).dhcp("dum980") }
+
+func TestAccDNS(t *testing.T) { services(t).dns("dum981") }
+
 // routes gives access to the static routes of the tests. The tests remove these routes.
 func routes(t *testing.T) bench {
 	t.Helper()

@@ -1,5 +1,2652 @@
 [
  {
+  "name": "vyos_dhcp_server_network",
+  "path": [
+   "service",
+   "dhcp-server",
+   "shared-network-name",
+   "{name}"
+  ],
+  "help": "Name of DHCP shared network",
+  "keys": [
+   {
+    "name": "name",
+    "help": "Name of DHCP shared network",
+    "constraint": {
+     "patterns": [
+      "^(?:[-_a-zA-Z0-9][\\w\\-\\.\\+]*)$"
+     ],
+     "message": "Invalid shared network name. May only contain letters, numbers and .-_"
+    }
+   }
+  ],
+  "attributes": {
+   "authoritative": {
+    "node": [
+     "authoritative"
+    ],
+    "kind": "flag",
+    "help": "Option to make DHCP server authoritative for this physical network",
+    "constraint": {}
+   },
+   "description": {
+    "node": [
+     "description"
+    ],
+    "kind": "string",
+    "help": "Description",
+    "constraint": {
+     "patterns": [
+      "^(?:.{0,255})$"
+     ],
+     "message": "Description too long (limit 255 characters)"
+    }
+   },
+   "disable": {
+    "node": [
+     "disable"
+    ],
+    "kind": "flag",
+    "help": "Disable instance",
+    "constraint": {}
+   },
+   "option_bootfile_name": {
+    "node": [
+     "option",
+     "bootfile-name"
+    ],
+    "kind": "string",
+    "help": "Bootstrap file name",
+    "constraint": {
+     "patterns": [
+      "^(?:[[:ascii:]]{1,253})$"
+     ]
+    }
+   },
+   "option_bootfile_server": {
+    "node": [
+     "option",
+     "bootfile-server"
+    ],
+    "kind": "string",
+    "help": "Server from which the initial boot file is to be loaded",
+    "constraint": {
+     "validators": [
+      {
+       "name": "ipv4-address"
+      },
+      {
+       "name": "fqdn"
+      }
+     ]
+    }
+   },
+   "option_bootfile_size": {
+    "node": [
+     "option",
+     "bootfile-size"
+    ],
+    "kind": "int",
+    "help": "Bootstrap file size",
+    "constraint": {
+     "ranges": [
+      [
+       1,
+       16
+      ]
+     ]
+    }
+   },
+   "option_captive_portal": {
+    "node": [
+     "option",
+     "captive-portal"
+    ],
+    "kind": "string",
+    "help": "Captive portal API endpoint",
+    "constraint": {}
+   },
+   "option_capwap_controller": {
+    "node": [
+     "option",
+     "capwap-controller"
+    ],
+    "kind": "string",
+    "help": "",
+    "constraint": {}
+   },
+   "option_client_prefix_length": {
+    "node": [
+     "option",
+     "client-prefix-length"
+    ],
+    "kind": "int",
+    "help": "Specifies the clients subnet mask as per RFC 950. If unset, subnet declaration is used.",
+    "constraint": {
+     "ranges": [
+      [
+       0,
+       32
+      ]
+     ],
+     "message": "DHCP client prefix length must be 0 to 32"
+    }
+   },
+   "option_default_router": {
+    "node": [
+     "option",
+     "default-router"
+    ],
+    "kind": "string",
+    "help": "IP address of default router",
+    "constraint": {
+     "validators": [
+      {
+       "name": "ipv4-address"
+      }
+     ]
+    }
+   },
+   "option_domain_name": {
+    "node": [
+     "option",
+     "domain-name"
+    ],
+    "kind": "string",
+    "help": "Client Domain Name",
+    "constraint": {
+     "validators": [
+      {
+       "name": "fqdn"
+      }
+     ],
+     "message": "Invalid domain name (RFC 1123 section 2). May only contain letters, numbers and .-_"
+    }
+   },
+   "option_domain_search": {
+    "node": [
+     "option",
+     "domain-search"
+    ],
+    "kind": "list",
+    "help": "Client Domain Name search list",
+    "constraint": {
+     "validators": [
+      {
+       "name": "fqdn"
+      }
+     ],
+     "message": "Invalid domain name (RFC 1123 section 2). May only contain letters, numbers, period, and underscore."
+    }
+   },
+   "option_interface_mtu": {
+    "node": [
+     "option",
+     "interface-mtu"
+    ],
+    "kind": "string",
+    "help": "",
+    "constraint": {}
+   },
+   "option_ip_forwarding": {
+    "node": [
+     "option",
+     "ip-forwarding"
+    ],
+    "kind": "flag",
+    "help": "Enable IP forwarding on client",
+    "constraint": {}
+   },
+   "option_ipv6_only_preferred": {
+    "node": [
+     "option",
+     "ipv6-only-preferred"
+    ],
+    "kind": "int",
+    "help": "Disable IPv4 on IPv6 only hosts (RFC 8925)",
+    "constraint": {
+     "ranges": [
+      [
+       0,
+       4294967295
+      ]
+     ],
+     "message": "Seconds must be between 0 and 4294967295 (49 days)"
+    }
+   },
+   "option_name_servers": {
+    "node": [
+     "option",
+     "name-server"
+    ],
+    "kind": "list",
+    "help": "Domain Name Servers (DNS) addresses",
+    "constraint": {
+     "validators": [
+      {
+       "name": "ipv4-address"
+      }
+     ]
+    }
+   },
+   "option_ntp_servers": {
+    "node": [
+     "option",
+     "ntp-server"
+    ],
+    "kind": "list",
+    "help": "IP address of NTP server",
+    "constraint": {
+     "validators": [
+      {
+       "name": "ipv4-address"
+      }
+     ]
+    }
+   },
+   "option_pop_servers": {
+    "node": [
+     "option",
+     "pop-server"
+    ],
+    "kind": "list",
+    "help": "IP address of POP3 server",
+    "constraint": {
+     "validators": [
+      {
+       "name": "ipv4-address"
+      }
+     ]
+    }
+   },
+   "option_server_identifier": {
+    "node": [
+     "option",
+     "server-identifier"
+    ],
+    "kind": "string",
+    "help": "Address for DHCP server identifier",
+    "constraint": {
+     "validators": [
+      {
+       "name": "ipv4-address"
+      }
+     ]
+    }
+   },
+   "option_smtp_servers": {
+    "node": [
+     "option",
+     "smtp-server"
+    ],
+    "kind": "list",
+    "help": "IP address of SMTP server",
+    "constraint": {
+     "validators": [
+      {
+       "name": "ipv4-address"
+      }
+     ]
+    }
+   },
+   "option_static_route": {
+    "node": [
+     "option",
+     "static-route"
+    ],
+    "kind": "map",
+    "help": "Classless static route destination subnet",
+    "constraint": {},
+    "key": {
+     "validators": [
+      {
+       "name": "ipv4-prefix"
+      }
+     ]
+    },
+    "children": {
+     "next_hop": {
+      "node": [
+       "next-hop"
+      ],
+      "kind": "string",
+      "required": true,
+      "help": "IP address of router to be used to reach the destination subnet",
+      "constraint": {
+       "validators": [
+        {
+         "name": "ip-address"
+        }
+       ]
+      }
+     }
+    }
+   },
+   "option_tftp_server_name": {
+    "node": [
+     "option",
+     "tftp-server-name"
+    ],
+    "kind": "string",
+    "help": "TFTP server name",
+    "constraint": {
+     "validators": [
+      {
+       "name": "ipv4-address"
+      },
+      {
+       "name": "fqdn"
+      }
+     ]
+    }
+   },
+   "option_time_offset": {
+    "node": [
+     "option",
+     "time-offset"
+    ],
+    "kind": "string",
+    "help": "Client subnet offset in seconds from Coordinated Universal Time (UTC)",
+    "constraint": {
+     "patterns": [
+      "^(?:-?[0-9]+)$"
+     ],
+     "message": "Invalid time offset value"
+    }
+   },
+   "option_time_servers": {
+    "node": [
+     "option",
+     "time-server"
+    ],
+    "kind": "list",
+    "help": "IP address of time server",
+    "constraint": {
+     "validators": [
+      {
+       "name": "ipv4-address"
+      }
+     ]
+    }
+   },
+   "option_time_zone": {
+    "node": [
+     "option",
+     "time-zone"
+    ],
+    "kind": "string",
+    "help": "Time zone to send to clients. Uses RFC4833 options 100 and 101",
+    "constraint": {}
+   },
+   "option_unifi_controller": {
+    "node": [
+     "option",
+     "vendor-option",
+     "ubiquiti",
+     "unifi-controller"
+    ],
+    "kind": "string",
+    "help": "Address of UniFi controller",
+    "constraint": {
+     "validators": [
+      {
+       "name": "ipv4-address"
+      }
+     ]
+    }
+   },
+   "option_wins_servers": {
+    "node": [
+     "option",
+     "wins-server"
+    ],
+    "kind": "list",
+    "help": "IP address for Windows Internet Name Service (WINS) server",
+    "constraint": {
+     "validators": [
+      {
+       "name": "ipv4-address"
+      }
+     ]
+    }
+   },
+   "option_wpad_url": {
+    "node": [
+     "option",
+     "wpad-url"
+    ],
+    "kind": "string",
+    "help": "Web Proxy Autodiscovery (WPAD) URL",
+    "constraint": {}
+   },
+   "ping_check": {
+    "node": [
+     "ping-check"
+    ],
+    "kind": "flag",
+    "help": "",
+    "constraint": {}
+   },
+   "subnet": {
+    "node": [
+     "subnet"
+    ],
+    "kind": "map",
+    "required": true,
+    "help": "DHCP subnet for shared network",
+    "constraint": {},
+    "key": {
+     "validators": [
+      {
+       "name": "ipv4-prefix"
+      }
+     ],
+     "message": "Invalid IPv4 subnet definition"
+    },
+    "children": {
+     "client_class": {
+      "node": [
+       "client-class"
+      ],
+      "kind": "string",
+      "help": "",
+      "constraint": {}
+     },
+     "description": {
+      "node": [
+       "description"
+      ],
+      "kind": "string",
+      "help": "Description",
+      "constraint": {
+       "patterns": [
+        "^(?:.{0,255})$"
+       ],
+       "message": "Description too long (limit 255 characters)"
+      }
+     },
+     "disable": {
+      "node": [
+       "disable"
+      ],
+      "kind": "flag",
+      "help": "Disable instance",
+      "constraint": {}
+     },
+     "exclude": {
+      "node": [
+       "exclude"
+      ],
+      "kind": "set",
+      "help": "IP address to exclude from DHCP lease range",
+      "constraint": {
+       "validators": [
+        {
+         "name": "ipv4-address"
+        }
+       ]
+      }
+     },
+     "ignore_client_id": {
+      "node": [
+       "ignore-client-id"
+      ],
+      "kind": "flag",
+      "help": "Ignore client identifier for lease lookups",
+      "constraint": {}
+     },
+     "lease": {
+      "node": [
+       "lease"
+      ],
+      "kind": "int",
+      "help": "Lease timeout in seconds",
+      "default": "86400",
+      "constraint": {
+       "ranges": [
+        [
+         0,
+         4294967295
+        ]
+       ],
+       "message": "DHCP lease time must be between 0 and 4294967295 (49 days)"
+      }
+     },
+     "option_bootfile_name": {
+      "node": [
+       "option",
+       "bootfile-name"
+      ],
+      "kind": "string",
+      "help": "Bootstrap file name",
+      "constraint": {
+       "patterns": [
+        "^(?:[[:ascii:]]{1,253})$"
+       ]
+      }
+     },
+     "option_bootfile_server": {
+      "node": [
+       "option",
+       "bootfile-server"
+      ],
+      "kind": "string",
+      "help": "Server from which the initial boot file is to be loaded",
+      "constraint": {
+       "validators": [
+        {
+         "name": "ipv4-address"
+        },
+        {
+         "name": "fqdn"
+        }
+       ]
+      }
+     },
+     "option_bootfile_size": {
+      "node": [
+       "option",
+       "bootfile-size"
+      ],
+      "kind": "int",
+      "help": "Bootstrap file size",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         16
+        ]
+       ]
+      }
+     },
+     "option_captive_portal": {
+      "node": [
+       "option",
+       "captive-portal"
+      ],
+      "kind": "string",
+      "help": "Captive portal API endpoint",
+      "constraint": {}
+     },
+     "option_capwap_controller": {
+      "node": [
+       "option",
+       "capwap-controller"
+      ],
+      "kind": "string",
+      "help": "",
+      "constraint": {}
+     },
+     "option_client_prefix_length": {
+      "node": [
+       "option",
+       "client-prefix-length"
+      ],
+      "kind": "int",
+      "help": "Specifies the clients subnet mask as per RFC 950. If unset, subnet declaration is used.",
+      "constraint": {
+       "ranges": [
+        [
+         0,
+         32
+        ]
+       ],
+       "message": "DHCP client prefix length must be 0 to 32"
+      }
+     },
+     "option_default_router": {
+      "node": [
+       "option",
+       "default-router"
+      ],
+      "kind": "string",
+      "help": "IP address of default router",
+      "constraint": {
+       "validators": [
+        {
+         "name": "ipv4-address"
+        }
+       ]
+      }
+     },
+     "option_domain_name": {
+      "node": [
+       "option",
+       "domain-name"
+      ],
+      "kind": "string",
+      "help": "Client Domain Name",
+      "constraint": {
+       "validators": [
+        {
+         "name": "fqdn"
+        }
+       ],
+       "message": "Invalid domain name (RFC 1123 section 2). May only contain letters, numbers and .-_"
+      }
+     },
+     "option_domain_search": {
+      "node": [
+       "option",
+       "domain-search"
+      ],
+      "kind": "list",
+      "help": "Client Domain Name search list",
+      "constraint": {
+       "validators": [
+        {
+         "name": "fqdn"
+        }
+       ],
+       "message": "Invalid domain name (RFC 1123 section 2). May only contain letters, numbers, period, and underscore."
+      }
+     },
+     "option_interface_mtu": {
+      "node": [
+       "option",
+       "interface-mtu"
+      ],
+      "kind": "string",
+      "help": "",
+      "constraint": {}
+     },
+     "option_ip_forwarding": {
+      "node": [
+       "option",
+       "ip-forwarding"
+      ],
+      "kind": "flag",
+      "help": "Enable IP forwarding on client",
+      "constraint": {}
+     },
+     "option_ipv6_only_preferred": {
+      "node": [
+       "option",
+       "ipv6-only-preferred"
+      ],
+      "kind": "int",
+      "help": "Disable IPv4 on IPv6 only hosts (RFC 8925)",
+      "constraint": {
+       "ranges": [
+        [
+         0,
+         4294967295
+        ]
+       ],
+       "message": "Seconds must be between 0 and 4294967295 (49 days)"
+      }
+     },
+     "option_name_servers": {
+      "node": [
+       "option",
+       "name-server"
+      ],
+      "kind": "list",
+      "help": "Domain Name Servers (DNS) addresses",
+      "constraint": {
+       "validators": [
+        {
+         "name": "ipv4-address"
+        }
+       ]
+      }
+     },
+     "option_ntp_servers": {
+      "node": [
+       "option",
+       "ntp-server"
+      ],
+      "kind": "list",
+      "help": "IP address of NTP server",
+      "constraint": {
+       "validators": [
+        {
+         "name": "ipv4-address"
+        }
+       ]
+      }
+     },
+     "option_pop_servers": {
+      "node": [
+       "option",
+       "pop-server"
+      ],
+      "kind": "list",
+      "help": "IP address of POP3 server",
+      "constraint": {
+       "validators": [
+        {
+         "name": "ipv4-address"
+        }
+       ]
+      }
+     },
+     "option_server_identifier": {
+      "node": [
+       "option",
+       "server-identifier"
+      ],
+      "kind": "string",
+      "help": "Address for DHCP server identifier",
+      "constraint": {
+       "validators": [
+        {
+         "name": "ipv4-address"
+        }
+       ]
+      }
+     },
+     "option_smtp_servers": {
+      "node": [
+       "option",
+       "smtp-server"
+      ],
+      "kind": "list",
+      "help": "IP address of SMTP server",
+      "constraint": {
+       "validators": [
+        {
+         "name": "ipv4-address"
+        }
+       ]
+      }
+     },
+     "option_static_route": {
+      "node": [
+       "option",
+       "static-route"
+      ],
+      "kind": "map",
+      "help": "Classless static route destination subnet",
+      "constraint": {},
+      "key": {
+       "validators": [
+        {
+         "name": "ipv4-prefix"
+        }
+       ]
+      },
+      "children": {
+       "next_hop": {
+        "node": [
+         "next-hop"
+        ],
+        "kind": "string",
+        "required": true,
+        "help": "IP address of router to be used to reach the destination subnet",
+        "constraint": {
+         "validators": [
+          {
+           "name": "ip-address"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "option_tftp_server_name": {
+      "node": [
+       "option",
+       "tftp-server-name"
+      ],
+      "kind": "string",
+      "help": "TFTP server name",
+      "constraint": {
+       "validators": [
+        {
+         "name": "ipv4-address"
+        },
+        {
+         "name": "fqdn"
+        }
+       ]
+      }
+     },
+     "option_time_offset": {
+      "node": [
+       "option",
+       "time-offset"
+      ],
+      "kind": "string",
+      "help": "Client subnet offset in seconds from Coordinated Universal Time (UTC)",
+      "constraint": {
+       "patterns": [
+        "^(?:-?[0-9]+)$"
+       ],
+       "message": "Invalid time offset value"
+      }
+     },
+     "option_time_servers": {
+      "node": [
+       "option",
+       "time-server"
+      ],
+      "kind": "list",
+      "help": "IP address of time server",
+      "constraint": {
+       "validators": [
+        {
+         "name": "ipv4-address"
+        }
+       ]
+      }
+     },
+     "option_time_zone": {
+      "node": [
+       "option",
+       "time-zone"
+      ],
+      "kind": "string",
+      "help": "Time zone to send to clients. Uses RFC4833 options 100 and 101",
+      "constraint": {}
+     },
+     "option_unifi_controller": {
+      "node": [
+       "option",
+       "vendor-option",
+       "ubiquiti",
+       "unifi-controller"
+      ],
+      "kind": "string",
+      "help": "Address of UniFi controller",
+      "constraint": {
+       "validators": [
+        {
+         "name": "ipv4-address"
+        }
+       ]
+      }
+     },
+     "option_wins_servers": {
+      "node": [
+       "option",
+       "wins-server"
+      ],
+      "kind": "list",
+      "help": "IP address for Windows Internet Name Service (WINS) server",
+      "constraint": {
+       "validators": [
+        {
+         "name": "ipv4-address"
+        }
+       ]
+      }
+     },
+     "option_wpad_url": {
+      "node": [
+       "option",
+       "wpad-url"
+      ],
+      "kind": "string",
+      "help": "Web Proxy Autodiscovery (WPAD) URL",
+      "constraint": {}
+     },
+     "ping_check": {
+      "node": [
+       "ping-check"
+      ],
+      "kind": "flag",
+      "help": "",
+      "constraint": {}
+     },
+     "range": {
+      "node": [
+       "range"
+      ],
+      "kind": "map",
+      "help": "DHCP lease range",
+      "constraint": {},
+      "key": {
+       "patterns": [
+        "^(?:[-_a-zA-Z0-9][\\w\\-\\.\\+]*)$"
+       ],
+       "message": "Invalid range name, may only be alphanumeric, dot and hyphen"
+      },
+      "children": {
+       "client_class": {
+        "node": [
+         "client-class"
+        ],
+        "kind": "string",
+        "help": "",
+        "constraint": {}
+       },
+       "option_bootfile_name": {
+        "node": [
+         "option",
+         "bootfile-name"
+        ],
+        "kind": "string",
+        "help": "Bootstrap file name",
+        "constraint": {
+         "patterns": [
+          "^(?:[[:ascii:]]{1,253})$"
+         ]
+        }
+       },
+       "option_bootfile_server": {
+        "node": [
+         "option",
+         "bootfile-server"
+        ],
+        "kind": "string",
+        "help": "Server from which the initial boot file is to be loaded",
+        "constraint": {
+         "validators": [
+          {
+           "name": "ipv4-address"
+          },
+          {
+           "name": "fqdn"
+          }
+         ]
+        }
+       },
+       "option_bootfile_size": {
+        "node": [
+         "option",
+         "bootfile-size"
+        ],
+        "kind": "int",
+        "help": "Bootstrap file size",
+        "constraint": {
+         "ranges": [
+          [
+           1,
+           16
+          ]
+         ]
+        }
+       },
+       "option_captive_portal": {
+        "node": [
+         "option",
+         "captive-portal"
+        ],
+        "kind": "string",
+        "help": "Captive portal API endpoint",
+        "constraint": {}
+       },
+       "option_capwap_controller": {
+        "node": [
+         "option",
+         "capwap-controller"
+        ],
+        "kind": "string",
+        "help": "",
+        "constraint": {}
+       },
+       "option_client_prefix_length": {
+        "node": [
+         "option",
+         "client-prefix-length"
+        ],
+        "kind": "int",
+        "help": "Specifies the clients subnet mask as per RFC 950. If unset, subnet declaration is used.",
+        "constraint": {
+         "ranges": [
+          [
+           0,
+           32
+          ]
+         ],
+         "message": "DHCP client prefix length must be 0 to 32"
+        }
+       },
+       "option_default_router": {
+        "node": [
+         "option",
+         "default-router"
+        ],
+        "kind": "string",
+        "help": "IP address of default router",
+        "constraint": {
+         "validators": [
+          {
+           "name": "ipv4-address"
+          }
+         ]
+        }
+       },
+       "option_domain_name": {
+        "node": [
+         "option",
+         "domain-name"
+        ],
+        "kind": "string",
+        "help": "Client Domain Name",
+        "constraint": {
+         "validators": [
+          {
+           "name": "fqdn"
+          }
+         ],
+         "message": "Invalid domain name (RFC 1123 section 2). May only contain letters, numbers and .-_"
+        }
+       },
+       "option_domain_search": {
+        "node": [
+         "option",
+         "domain-search"
+        ],
+        "kind": "list",
+        "help": "Client Domain Name search list",
+        "constraint": {
+         "validators": [
+          {
+           "name": "fqdn"
+          }
+         ],
+         "message": "Invalid domain name (RFC 1123 section 2). May only contain letters, numbers, period, and underscore."
+        }
+       },
+       "option_interface_mtu": {
+        "node": [
+         "option",
+         "interface-mtu"
+        ],
+        "kind": "string",
+        "help": "",
+        "constraint": {}
+       },
+       "option_ip_forwarding": {
+        "node": [
+         "option",
+         "ip-forwarding"
+        ],
+        "kind": "flag",
+        "help": "Enable IP forwarding on client",
+        "constraint": {}
+       },
+       "option_ipv6_only_preferred": {
+        "node": [
+         "option",
+         "ipv6-only-preferred"
+        ],
+        "kind": "int",
+        "help": "Disable IPv4 on IPv6 only hosts (RFC 8925)",
+        "constraint": {
+         "ranges": [
+          [
+           0,
+           4294967295
+          ]
+         ],
+         "message": "Seconds must be between 0 and 4294967295 (49 days)"
+        }
+       },
+       "option_name_servers": {
+        "node": [
+         "option",
+         "name-server"
+        ],
+        "kind": "list",
+        "help": "Domain Name Servers (DNS) addresses",
+        "constraint": {
+         "validators": [
+          {
+           "name": "ipv4-address"
+          }
+         ]
+        }
+       },
+       "option_ntp_servers": {
+        "node": [
+         "option",
+         "ntp-server"
+        ],
+        "kind": "list",
+        "help": "IP address of NTP server",
+        "constraint": {
+         "validators": [
+          {
+           "name": "ipv4-address"
+          }
+         ]
+        }
+       },
+       "option_pop_servers": {
+        "node": [
+         "option",
+         "pop-server"
+        ],
+        "kind": "list",
+        "help": "IP address of POP3 server",
+        "constraint": {
+         "validators": [
+          {
+           "name": "ipv4-address"
+          }
+         ]
+        }
+       },
+       "option_server_identifier": {
+        "node": [
+         "option",
+         "server-identifier"
+        ],
+        "kind": "string",
+        "help": "Address for DHCP server identifier",
+        "constraint": {
+         "validators": [
+          {
+           "name": "ipv4-address"
+          }
+         ]
+        }
+       },
+       "option_smtp_servers": {
+        "node": [
+         "option",
+         "smtp-server"
+        ],
+        "kind": "list",
+        "help": "IP address of SMTP server",
+        "constraint": {
+         "validators": [
+          {
+           "name": "ipv4-address"
+          }
+         ]
+        }
+       },
+       "option_static_route": {
+        "node": [
+         "option",
+         "static-route"
+        ],
+        "kind": "map",
+        "help": "Classless static route destination subnet",
+        "constraint": {},
+        "key": {
+         "validators": [
+          {
+           "name": "ipv4-prefix"
+          }
+         ]
+        },
+        "children": {
+         "next_hop": {
+          "node": [
+           "next-hop"
+          ],
+          "kind": "string",
+          "required": true,
+          "help": "IP address of router to be used to reach the destination subnet",
+          "constraint": {
+           "validators": [
+            {
+             "name": "ip-address"
+            }
+           ]
+          }
+         }
+        }
+       },
+       "option_tftp_server_name": {
+        "node": [
+         "option",
+         "tftp-server-name"
+        ],
+        "kind": "string",
+        "help": "TFTP server name",
+        "constraint": {
+         "validators": [
+          {
+           "name": "ipv4-address"
+          },
+          {
+           "name": "fqdn"
+          }
+         ]
+        }
+       },
+       "option_time_offset": {
+        "node": [
+         "option",
+         "time-offset"
+        ],
+        "kind": "string",
+        "help": "Client subnet offset in seconds from Coordinated Universal Time (UTC)",
+        "constraint": {
+         "patterns": [
+          "^(?:-?[0-9]+)$"
+         ],
+         "message": "Invalid time offset value"
+        }
+       },
+       "option_time_servers": {
+        "node": [
+         "option",
+         "time-server"
+        ],
+        "kind": "list",
+        "help": "IP address of time server",
+        "constraint": {
+         "validators": [
+          {
+           "name": "ipv4-address"
+          }
+         ]
+        }
+       },
+       "option_time_zone": {
+        "node": [
+         "option",
+         "time-zone"
+        ],
+        "kind": "string",
+        "help": "Time zone to send to clients. Uses RFC4833 options 100 and 101",
+        "constraint": {}
+       },
+       "option_unifi_controller": {
+        "node": [
+         "option",
+         "vendor-option",
+         "ubiquiti",
+         "unifi-controller"
+        ],
+        "kind": "string",
+        "help": "Address of UniFi controller",
+        "constraint": {
+         "validators": [
+          {
+           "name": "ipv4-address"
+          }
+         ]
+        }
+       },
+       "option_wins_servers": {
+        "node": [
+         "option",
+         "wins-server"
+        ],
+        "kind": "list",
+        "help": "IP address for Windows Internet Name Service (WINS) server",
+        "constraint": {
+         "validators": [
+          {
+           "name": "ipv4-address"
+          }
+         ]
+        }
+       },
+       "option_wpad_url": {
+        "node": [
+         "option",
+         "wpad-url"
+        ],
+        "kind": "string",
+        "help": "Web Proxy Autodiscovery (WPAD) URL",
+        "constraint": {}
+       },
+       "start": {
+        "node": [
+         "start"
+        ],
+        "kind": "string",
+        "required": true,
+        "help": "First IP address for DHCP lease range",
+        "constraint": {
+         "validators": [
+          {
+           "name": "ipv4-address"
+          }
+         ]
+        }
+       },
+       "stop": {
+        "node": [
+         "stop"
+        ],
+        "kind": "string",
+        "required": true,
+        "help": "Last IP address for DHCP lease range",
+        "constraint": {
+         "validators": [
+          {
+           "name": "ipv4-address"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "static_mapping": {
+      "node": [
+       "static-mapping"
+      ],
+      "kind": "map",
+      "help": "Hostname for static mapping reservation",
+      "constraint": {},
+      "key": {
+       "validators": [
+        {
+         "name": "fqdn"
+        }
+       ],
+       "message": "Invalid static mapping hostname"
+      },
+      "children": {
+       "description": {
+        "node": [
+         "description"
+        ],
+        "kind": "string",
+        "help": "Description",
+        "constraint": {
+         "patterns": [
+          "^(?:.{0,255})$"
+         ],
+         "message": "Description too long (limit 255 characters)"
+        }
+       },
+       "disable": {
+        "node": [
+         "disable"
+        ],
+        "kind": "flag",
+        "help": "Disable instance",
+        "constraint": {}
+       },
+       "duid": {
+        "node": [
+         "duid"
+        ],
+        "kind": "string",
+        "help": "DHCP unique identifier (DUID) to be sent by client",
+        "constraint": {
+         "patterns": [
+          "^(?:([0-9A-Fa-f]{2}:){0,127}([0-9A-Fa-f]{2}))$"
+         ],
+         "message": "Invalid DUID, must be in the format h[[:h]...]"
+        }
+       },
+       "ip_address": {
+        "node": [
+         "ip-address"
+        ],
+        "kind": "string",
+        "help": "Fixed IP address of static mapping",
+        "constraint": {
+         "validators": [
+          {
+           "name": "ipv4-address"
+          }
+         ]
+        }
+       },
+       "mac": {
+        "node": [
+         "mac"
+        ],
+        "kind": "string",
+        "help": "Media Access Control (MAC) address",
+        "constraint": {
+         "validators": [
+          {
+           "name": "mac-address"
+          }
+         ]
+        }
+       },
+       "option_bootfile_name": {
+        "node": [
+         "option",
+         "bootfile-name"
+        ],
+        "kind": "string",
+        "help": "Bootstrap file name",
+        "constraint": {
+         "patterns": [
+          "^(?:[[:ascii:]]{1,253})$"
+         ]
+        }
+       },
+       "option_bootfile_server": {
+        "node": [
+         "option",
+         "bootfile-server"
+        ],
+        "kind": "string",
+        "help": "Server from which the initial boot file is to be loaded",
+        "constraint": {
+         "validators": [
+          {
+           "name": "ipv4-address"
+          },
+          {
+           "name": "fqdn"
+          }
+         ]
+        }
+       },
+       "option_bootfile_size": {
+        "node": [
+         "option",
+         "bootfile-size"
+        ],
+        "kind": "int",
+        "help": "Bootstrap file size",
+        "constraint": {
+         "ranges": [
+          [
+           1,
+           16
+          ]
+         ]
+        }
+       },
+       "option_captive_portal": {
+        "node": [
+         "option",
+         "captive-portal"
+        ],
+        "kind": "string",
+        "help": "Captive portal API endpoint",
+        "constraint": {}
+       },
+       "option_capwap_controller": {
+        "node": [
+         "option",
+         "capwap-controller"
+        ],
+        "kind": "string",
+        "help": "",
+        "constraint": {}
+       },
+       "option_client_prefix_length": {
+        "node": [
+         "option",
+         "client-prefix-length"
+        ],
+        "kind": "int",
+        "help": "Specifies the clients subnet mask as per RFC 950. If unset, subnet declaration is used.",
+        "constraint": {
+         "ranges": [
+          [
+           0,
+           32
+          ]
+         ],
+         "message": "DHCP client prefix length must be 0 to 32"
+        }
+       },
+       "option_default_router": {
+        "node": [
+         "option",
+         "default-router"
+        ],
+        "kind": "string",
+        "help": "IP address of default router",
+        "constraint": {
+         "validators": [
+          {
+           "name": "ipv4-address"
+          }
+         ]
+        }
+       },
+       "option_domain_name": {
+        "node": [
+         "option",
+         "domain-name"
+        ],
+        "kind": "string",
+        "help": "Client Domain Name",
+        "constraint": {
+         "validators": [
+          {
+           "name": "fqdn"
+          }
+         ],
+         "message": "Invalid domain name (RFC 1123 section 2). May only contain letters, numbers and .-_"
+        }
+       },
+       "option_domain_search": {
+        "node": [
+         "option",
+         "domain-search"
+        ],
+        "kind": "list",
+        "help": "Client Domain Name search list",
+        "constraint": {
+         "validators": [
+          {
+           "name": "fqdn"
+          }
+         ],
+         "message": "Invalid domain name (RFC 1123 section 2). May only contain letters, numbers, period, and underscore."
+        }
+       },
+       "option_interface_mtu": {
+        "node": [
+         "option",
+         "interface-mtu"
+        ],
+        "kind": "string",
+        "help": "",
+        "constraint": {}
+       },
+       "option_ip_forwarding": {
+        "node": [
+         "option",
+         "ip-forwarding"
+        ],
+        "kind": "flag",
+        "help": "Enable IP forwarding on client",
+        "constraint": {}
+       },
+       "option_ipv6_only_preferred": {
+        "node": [
+         "option",
+         "ipv6-only-preferred"
+        ],
+        "kind": "int",
+        "help": "Disable IPv4 on IPv6 only hosts (RFC 8925)",
+        "constraint": {
+         "ranges": [
+          [
+           0,
+           4294967295
+          ]
+         ],
+         "message": "Seconds must be between 0 and 4294967295 (49 days)"
+        }
+       },
+       "option_name_servers": {
+        "node": [
+         "option",
+         "name-server"
+        ],
+        "kind": "list",
+        "help": "Domain Name Servers (DNS) addresses",
+        "constraint": {
+         "validators": [
+          {
+           "name": "ipv4-address"
+          }
+         ]
+        }
+       },
+       "option_ntp_servers": {
+        "node": [
+         "option",
+         "ntp-server"
+        ],
+        "kind": "list",
+        "help": "IP address of NTP server",
+        "constraint": {
+         "validators": [
+          {
+           "name": "ipv4-address"
+          }
+         ]
+        }
+       },
+       "option_pop_servers": {
+        "node": [
+         "option",
+         "pop-server"
+        ],
+        "kind": "list",
+        "help": "IP address of POP3 server",
+        "constraint": {
+         "validators": [
+          {
+           "name": "ipv4-address"
+          }
+         ]
+        }
+       },
+       "option_server_identifier": {
+        "node": [
+         "option",
+         "server-identifier"
+        ],
+        "kind": "string",
+        "help": "Address for DHCP server identifier",
+        "constraint": {
+         "validators": [
+          {
+           "name": "ipv4-address"
+          }
+         ]
+        }
+       },
+       "option_smtp_servers": {
+        "node": [
+         "option",
+         "smtp-server"
+        ],
+        "kind": "list",
+        "help": "IP address of SMTP server",
+        "constraint": {
+         "validators": [
+          {
+           "name": "ipv4-address"
+          }
+         ]
+        }
+       },
+       "option_static_route": {
+        "node": [
+         "option",
+         "static-route"
+        ],
+        "kind": "map",
+        "help": "Classless static route destination subnet",
+        "constraint": {},
+        "key": {
+         "validators": [
+          {
+           "name": "ipv4-prefix"
+          }
+         ]
+        },
+        "children": {
+         "next_hop": {
+          "node": [
+           "next-hop"
+          ],
+          "kind": "string",
+          "required": true,
+          "help": "IP address of router to be used to reach the destination subnet",
+          "constraint": {
+           "validators": [
+            {
+             "name": "ip-address"
+            }
+           ]
+          }
+         }
+        }
+       },
+       "option_tftp_server_name": {
+        "node": [
+         "option",
+         "tftp-server-name"
+        ],
+        "kind": "string",
+        "help": "TFTP server name",
+        "constraint": {
+         "validators": [
+          {
+           "name": "ipv4-address"
+          },
+          {
+           "name": "fqdn"
+          }
+         ]
+        }
+       },
+       "option_time_offset": {
+        "node": [
+         "option",
+         "time-offset"
+        ],
+        "kind": "string",
+        "help": "Client subnet offset in seconds from Coordinated Universal Time (UTC)",
+        "constraint": {
+         "patterns": [
+          "^(?:-?[0-9]+)$"
+         ],
+         "message": "Invalid time offset value"
+        }
+       },
+       "option_time_servers": {
+        "node": [
+         "option",
+         "time-server"
+        ],
+        "kind": "list",
+        "help": "IP address of time server",
+        "constraint": {
+         "validators": [
+          {
+           "name": "ipv4-address"
+          }
+         ]
+        }
+       },
+       "option_time_zone": {
+        "node": [
+         "option",
+         "time-zone"
+        ],
+        "kind": "string",
+        "help": "Time zone to send to clients. Uses RFC4833 options 100 and 101",
+        "constraint": {}
+       },
+       "option_unifi_controller": {
+        "node": [
+         "option",
+         "vendor-option",
+         "ubiquiti",
+         "unifi-controller"
+        ],
+        "kind": "string",
+        "help": "Address of UniFi controller",
+        "constraint": {
+         "validators": [
+          {
+           "name": "ipv4-address"
+          }
+         ]
+        }
+       },
+       "option_wins_servers": {
+        "node": [
+         "option",
+         "wins-server"
+        ],
+        "kind": "list",
+        "help": "IP address for Windows Internet Name Service (WINS) server",
+        "constraint": {
+         "validators": [
+          {
+           "name": "ipv4-address"
+          }
+         ]
+        }
+       },
+       "option_wpad_url": {
+        "node": [
+         "option",
+         "wpad-url"
+        ],
+        "kind": "string",
+        "help": "Web Proxy Autodiscovery (WPAD) URL",
+        "constraint": {}
+       }
+      }
+     },
+     "subnet_id": {
+      "node": [
+       "subnet-id"
+      ],
+      "kind": "int",
+      "required": true,
+      "help": "Unique ID mapped to leases in the lease file",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         4294967295
+        ]
+       ]
+      }
+     }
+    }
+   }
+  },
+  "prune": [
+   "service",
+   "dhcp-server"
+  ]
+ },
+ {
+  "name": "vyos_dns_forwarding",
+  "path": [
+   "service",
+   "dns",
+   "forwarding"
+  ],
+  "help": "DNS forwarding",
+  "keys": [],
+  "attributes": {
+   "allow_from": {
+    "node": [
+     "allow-from"
+    ],
+    "kind": "set",
+    "required": true,
+    "help": "Networks allowed to query this server",
+    "constraint": {
+     "validators": [
+      {
+       "name": "ip-prefix"
+      }
+     ]
+    }
+   },
+   "authoritative_domain": {
+    "node": [
+     "authoritative-domain"
+    ],
+    "kind": "map",
+    "help": "Domain to host authoritative records for",
+    "constraint": {},
+    "key": {},
+    "children": {
+     "disable": {
+      "node": [
+       "disable"
+      ],
+      "kind": "flag",
+      "help": "Disable instance",
+      "constraint": {}
+     },
+     "records_a": {
+      "node": [
+       "records",
+       "a"
+      ],
+      "kind": "map",
+      "help": "A record",
+      "constraint": {},
+      "key": {},
+      "children": {
+       "addresses": {
+        "node": [
+         "address"
+        ],
+        "kind": "set",
+        "help": "IPv4 address",
+        "constraint": {
+         "validators": [
+          {
+           "name": "ipv4-address"
+          }
+         ]
+        }
+       },
+       "disable": {
+        "node": [
+         "disable"
+        ],
+        "kind": "flag",
+        "help": "Disable instance",
+        "constraint": {}
+       },
+       "ttl": {
+        "node": [
+         "ttl"
+        ],
+        "kind": "int",
+        "help": "Time-to-live (TTL)",
+        "default": "300",
+        "constraint": {
+         "ranges": [
+          [
+           0,
+           2147483647
+          ]
+         ]
+        }
+       }
+      }
+     },
+     "records_aaaa": {
+      "node": [
+       "records",
+       "aaaa"
+      ],
+      "kind": "map",
+      "help": "AAAA record",
+      "constraint": {},
+      "key": {},
+      "children": {
+       "addresses": {
+        "node": [
+         "address"
+        ],
+        "kind": "set",
+        "help": "IPv6 address",
+        "constraint": {
+         "validators": [
+          {
+           "name": "ipv6-address"
+          }
+         ]
+        }
+       },
+       "disable": {
+        "node": [
+         "disable"
+        ],
+        "kind": "flag",
+        "help": "Disable instance",
+        "constraint": {}
+       },
+       "ttl": {
+        "node": [
+         "ttl"
+        ],
+        "kind": "int",
+        "help": "Time-to-live (TTL)",
+        "default": "300",
+        "constraint": {
+         "ranges": [
+          [
+           0,
+           2147483647
+          ]
+         ]
+        }
+       }
+      }
+     },
+     "records_cname": {
+      "node": [
+       "records",
+       "cname"
+      ],
+      "kind": "map",
+      "help": "CNAME record",
+      "constraint": {},
+      "key": {},
+      "children": {
+       "disable": {
+        "node": [
+         "disable"
+        ],
+        "kind": "flag",
+        "help": "Disable instance",
+        "constraint": {}
+       },
+       "target": {
+        "node": [
+         "target"
+        ],
+        "kind": "string",
+        "help": "Target DNS name",
+        "constraint": {}
+       },
+       "ttl": {
+        "node": [
+         "ttl"
+        ],
+        "kind": "int",
+        "help": "Time-to-live (TTL)",
+        "default": "300",
+        "constraint": {
+         "ranges": [
+          [
+           0,
+           2147483647
+          ]
+         ]
+        }
+       }
+      }
+     },
+     "records_mx": {
+      "node": [
+       "records",
+       "mx"
+      ],
+      "kind": "map",
+      "help": "MX record",
+      "constraint": {},
+      "key": {},
+      "children": {
+       "disable": {
+        "node": [
+         "disable"
+        ],
+        "kind": "flag",
+        "help": "Disable instance",
+        "constraint": {}
+       },
+       "server": {
+        "node": [
+         "server"
+        ],
+        "kind": "map",
+        "help": "Mail server",
+        "constraint": {},
+        "key": {},
+        "children": {
+         "priority": {
+          "node": [
+           "priority"
+          ],
+          "kind": "int",
+          "help": "Server priority",
+          "default": "10",
+          "constraint": {
+           "ranges": [
+            [
+             1,
+             999
+            ]
+           ]
+          }
+         }
+        }
+       },
+       "ttl": {
+        "node": [
+         "ttl"
+        ],
+        "kind": "int",
+        "help": "Time-to-live (TTL)",
+        "default": "300",
+        "constraint": {
+         "ranges": [
+          [
+           0,
+           2147483647
+          ]
+         ]
+        }
+       }
+      }
+     },
+     "records_ns": {
+      "node": [
+       "records",
+       "ns"
+      ],
+      "kind": "map",
+      "help": "NS record",
+      "constraint": {},
+      "key": {},
+      "children": {
+       "disable": {
+        "node": [
+         "disable"
+        ],
+        "kind": "flag",
+        "help": "Disable instance",
+        "constraint": {}
+       },
+       "targets": {
+        "node": [
+         "target"
+        ],
+        "kind": "set",
+        "help": "Target DNS server authoritative for subdomain",
+        "constraint": {}
+       },
+       "ttl": {
+        "node": [
+         "ttl"
+        ],
+        "kind": "int",
+        "help": "Time-to-live (TTL)",
+        "default": "300",
+        "constraint": {
+         "ranges": [
+          [
+           0,
+           2147483647
+          ]
+         ]
+        }
+       }
+      }
+     },
+     "records_ptr": {
+      "node": [
+       "records",
+       "ptr"
+      ],
+      "kind": "map",
+      "help": "PTR record",
+      "constraint": {},
+      "key": {},
+      "children": {
+       "disable": {
+        "node": [
+         "disable"
+        ],
+        "kind": "flag",
+        "help": "Disable instance",
+        "constraint": {}
+       },
+       "target": {
+        "node": [
+         "target"
+        ],
+        "kind": "string",
+        "help": "Target DNS name",
+        "constraint": {}
+       },
+       "ttl": {
+        "node": [
+         "ttl"
+        ],
+        "kind": "int",
+        "help": "Time-to-live (TTL)",
+        "default": "300",
+        "constraint": {
+         "ranges": [
+          [
+           0,
+           2147483647
+          ]
+         ]
+        }
+       }
+      }
+     },
+     "records_spf": {
+      "node": [
+       "records",
+       "spf"
+      ],
+      "kind": "map",
+      "help": "SPF record",
+      "constraint": {},
+      "key": {},
+      "children": {
+       "disable": {
+        "node": [
+         "disable"
+        ],
+        "kind": "flag",
+        "help": "Disable instance",
+        "constraint": {}
+       },
+       "ttl": {
+        "node": [
+         "ttl"
+        ],
+        "kind": "int",
+        "help": "Time-to-live (TTL)",
+        "default": "300",
+        "constraint": {
+         "ranges": [
+          [
+           0,
+           2147483647
+          ]
+         ]
+        }
+       },
+       "value": {
+        "node": [
+         "value"
+        ],
+        "kind": "string",
+        "help": "Record contents",
+        "constraint": {}
+       }
+      }
+     },
+     "records_srv": {
+      "node": [
+       "records",
+       "srv"
+      ],
+      "kind": "map",
+      "help": "SRV record",
+      "constraint": {},
+      "key": {},
+      "children": {
+       "disable": {
+        "node": [
+         "disable"
+        ],
+        "kind": "flag",
+        "help": "Disable instance",
+        "constraint": {}
+       },
+       "entry": {
+        "node": [
+         "entry"
+        ],
+        "kind": "map",
+        "help": "Service entry",
+        "constraint": {},
+        "key": {
+         "ranges": [
+          [
+           0,
+           65535
+          ]
+         ]
+        },
+        "children": {
+         "hostname": {
+          "node": [
+           "hostname"
+          ],
+          "kind": "string",
+          "help": "Server hostname",
+          "constraint": {}
+         },
+         "port": {
+          "node": [
+           "port"
+          ],
+          "kind": "int",
+          "help": "Port number",
+          "constraint": {
+           "ranges": [
+            [
+             0,
+             65536
+            ]
+           ]
+          }
+         },
+         "priority": {
+          "node": [
+           "priority"
+          ],
+          "kind": "int",
+          "help": "Entry priority",
+          "default": "10",
+          "constraint": {
+           "ranges": [
+            [
+             0,
+             65535
+            ]
+           ]
+          }
+         },
+         "weight": {
+          "node": [
+           "weight"
+          ],
+          "kind": "int",
+          "help": "Entry weight",
+          "default": "0",
+          "constraint": {
+           "ranges": [
+            [
+             0,
+             65535
+            ]
+           ]
+          }
+         }
+        }
+       },
+       "ttl": {
+        "node": [
+         "ttl"
+        ],
+        "kind": "int",
+        "help": "Time-to-live (TTL)",
+        "default": "300",
+        "constraint": {
+         "ranges": [
+          [
+           0,
+           2147483647
+          ]
+         ]
+        }
+       }
+      }
+     },
+     "records_txt": {
+      "node": [
+       "records",
+       "txt"
+      ],
+      "kind": "map",
+      "help": "TXT record",
+      "constraint": {},
+      "key": {},
+      "children": {
+       "disable": {
+        "node": [
+         "disable"
+        ],
+        "kind": "flag",
+        "help": "Disable instance",
+        "constraint": {}
+       },
+       "ttl": {
+        "node": [
+         "ttl"
+        ],
+        "kind": "int",
+        "help": "Time-to-live (TTL)",
+        "default": "300",
+        "constraint": {
+         "ranges": [
+          [
+           0,
+           2147483647
+          ]
+         ]
+        }
+       },
+       "values": {
+        "node": [
+         "value"
+        ],
+        "kind": "set",
+        "help": "Record contents",
+        "constraint": {}
+       }
+      }
+     }
+    }
+   },
+   "cache_size": {
+    "node": [
+     "cache-size"
+    ],
+    "kind": "int",
+    "help": "DNS forwarding cache size",
+    "default": "10000",
+    "constraint": {
+     "ranges": [
+      [
+       0,
+       2147483647
+      ]
+     ]
+    }
+   },
+   "dhcp_interfaces": {
+    "node": [
+     "dhcp"
+    ],
+    "kind": "set",
+    "help": "Interfaces whose DHCP client nameservers to forward requests to",
+    "constraint": {}
+   },
+   "dns64_prefix": {
+    "node": [
+     "dns64-prefix"
+    ],
+    "kind": "string",
+    "help": "Help to communicate between IPv6-only client and IPv4-only server",
+    "constraint": {
+     "validators": [
+      {
+       "name": "ipv6-prefix"
+      }
+     ]
+    }
+   },
+   "dnssec": {
+    "node": [
+     "dnssec"
+    ],
+    "kind": "string",
+    "help": "DNSSEC mode",
+    "default": "process-no-validate",
+    "constraint": {
+     "patterns": [
+      "^(?:(off|process-no-validate|process|log-fail|validate))$"
+     ]
+    }
+   },
+   "domain": {
+    "node": [
+     "domain"
+    ],
+    "kind": "map",
+    "help": "Domain to forward to a custom DNS server",
+    "constraint": {},
+    "key": {
+     "validators": [
+      {
+       "name": "fqdn"
+      }
+     ]
+    },
+    "children": {
+     "addnta": {
+      "node": [
+       "addnta"
+      ],
+      "kind": "flag",
+      "help": "Add NTA (negative trust anchor) for this domain (must be set if the domain does not support DNSSEC)",
+      "constraint": {}
+     },
+     "name_server": {
+      "node": [
+       "name-server"
+      ],
+      "kind": "map",
+      "required": true,
+      "help": "Domain Name Servers (DNS) addresses to forward queries to",
+      "constraint": {},
+      "key": {
+       "validators": [
+        {
+         "name": "ip-address"
+        }
+       ]
+      },
+      "children": {
+       "port": {
+        "node": [
+         "port"
+        ],
+        "kind": "int",
+        "help": "Port number used by connection",
+        "default": "53",
+        "constraint": {
+         "ranges": [
+          [
+           1,
+           65535
+          ]
+         ],
+         "message": "Port number must be in range 1 to 65535"
+        }
+       }
+      }
+     },
+     "recursion_desired": {
+      "node": [
+       "recursion-desired"
+      ],
+      "kind": "flag",
+      "help": "Set the \"recursion desired\" bit in requests to the upstream nameserver",
+      "constraint": {}
+     }
+    }
+   },
+   "exclude_throttle_addresses": {
+    "node": [
+     "exclude-throttle-address"
+    ],
+    "kind": "set",
+    "help": "IP address or subnet",
+    "constraint": {
+     "validators": [
+      {
+       "name": "ipv4-address"
+      },
+      {
+       "name": "ipv4-prefix"
+      },
+      {
+       "name": "ipv6-address"
+      },
+      {
+       "name": "ipv6-prefix"
+      }
+     ]
+    }
+   },
+   "ignore_hosts_file": {
+    "node": [
+     "ignore-hosts-file"
+    ],
+    "kind": "flag",
+    "help": "Do not use local /etc/hosts file in name resolution",
+    "constraint": {}
+   },
+   "listen_addresses": {
+    "node": [
+     "listen-address"
+    ],
+    "kind": "set",
+    "required": true,
+    "help": "Local IP addresses to listen on",
+    "constraint": {}
+   },
+   "name_server": {
+    "node": [
+     "name-server"
+    ],
+    "kind": "map",
+    "help": "Domain Name Servers (DNS) addresses to forward queries to",
+    "constraint": {},
+    "key": {
+     "validators": [
+      {
+       "name": "ip-address"
+      }
+     ]
+    },
+    "children": {
+     "port": {
+      "node": [
+       "port"
+      ],
+      "kind": "int",
+      "help": "Port number used by connection",
+      "default": "53",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         65535
+        ]
+       ],
+       "message": "Port number must be in range 1 to 65535"
+      }
+     }
+    }
+   },
+   "negative_ttl": {
+    "node": [
+     "negative-ttl"
+    ],
+    "kind": "int",
+    "help": "Maximum amount of time negative entries are cached",
+    "default": "3600",
+    "constraint": {
+     "ranges": [
+      [
+       0,
+       7200
+      ]
+     ]
+    }
+   },
+   "no_serve_rfc1918": {
+    "node": [
+     "no-serve-rfc1918"
+    ],
+    "kind": "flag",
+    "help": "Makes the server authoritatively not aware of RFC1918 addresses",
+    "constraint": {}
+   },
+   "options_ecs_add_for": {
+    "node": [
+     "options",
+     "ecs-add-for"
+    ],
+    "kind": "set",
+    "help": "Client netmask for which EDNS Client Subnet will be added",
+    "constraint": {}
+   },
+   "options_ecs_ipv4_bits": {
+    "node": [
+     "options",
+     "ecs-ipv4-bits"
+    ],
+    "kind": "int",
+    "help": "Number of bits of IPv4 address to pass for EDNS Client Subnet",
+    "constraint": {
+     "ranges": [
+      [
+       0,
+       32
+      ]
+     ]
+    }
+   },
+   "options_edns_subnet_allow_list": {
+    "node": [
+     "options",
+     "edns-subnet-allow-list"
+    ],
+    "kind": "set",
+    "help": "Netmask or domain that we should enable EDNS subnet for",
+    "constraint": {}
+   },
+   "port": {
+    "node": [
+     "port"
+    ],
+    "kind": "int",
+    "help": "Port number used by connection",
+    "default": "53",
+    "constraint": {
+     "ranges": [
+      [
+       1,
+       65535
+      ]
+     ],
+     "message": "Port number must be in range 1 to 65535"
+    }
+   },
+   "serve_stale_extension": {
+    "node": [
+     "serve-stale-extension"
+    ],
+    "kind": "int",
+    "help": "Number of times the expired TTL of a record is extended by 30 seconds when serving stale",
+    "default": "0",
+    "constraint": {
+     "ranges": [
+      [
+       0,
+       65535
+      ]
+     ]
+    }
+   },
+   "source_addresses": {
+    "node": [
+     "source-address"
+    ],
+    "kind": "set",
+    "help": "Source IP address used to initiate connection",
+    "default": "0.0.0.0 ::",
+    "constraint": {
+     "validators": [
+      {
+       "name": "ip-address"
+      }
+     ]
+    }
+   },
+   "system": {
+    "node": [
+     "system"
+    ],
+    "kind": "flag",
+    "help": "Use system name servers",
+    "constraint": {}
+   },
+   "timeout": {
+    "node": [
+     "timeout"
+    ],
+    "kind": "int",
+    "help": "Number of milliseconds to wait for a remote authoritative server to respond",
+    "default": "1500",
+    "constraint": {
+     "ranges": [
+      [
+       10,
+       60000
+      ]
+     ]
+    }
+   }
+  }
+ },
+ {
   "name": "vyos_interface_bonding",
   "path": [
    "interfaces",

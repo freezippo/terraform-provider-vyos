@@ -39,6 +39,63 @@ func TestDiffOfObjects(t *testing.T) {
 	}
 }
 
+func TestLists(t *testing.T) {
+	def := &schema.Definition{Attributes: map[string]*schema.Attribute{"servers": {Node: []string{"option", "server"}, Kind: schema.List}}}
+	for _, tt := range []struct{ current, desired, want string }{
+		{``, `["b", "a"]`, "set B option server b; set B option server a"},
+		{`["b", "a"]`, `["b", "a"]`, ""},
+		{`["b"]`, `["b", "a"]`, "set B option server a"},
+		{`["b", "a"]`, `["a", "b"]`, "delete B option server; set B option server a; set B option server b"},
+		{`["b", "a"]`, `["b"]`, "delete B option server; set B option server b"},
+		{`["b", "a"]`, ``, "delete B option"},
+	} {
+		in := func(text string) *Tree {
+			if text == "" {
+				return &Tree{}
+			}
+			return tree(t, `{"option": {"server": `+text+`}}`)
+		}
+		current, desired := in(tt.current), in(tt.desired)
+		if got := text(Diff(def, []string{"B"}, current, desired)); got != tt.want {
+			t.Errorf("%s to %s: got %s", tt.current, tt.desired, got)
+		}
+		if same := len(differences(def, current, desired)) == 0; same != (tt.want == "") {
+			t.Errorf("%s and %s: same is %v", tt.current, tt.desired, same)
+		}
+	}
+}
+
+func TestPrune(t *testing.T) {
+	service := []string{"service", "dhcp-server"}
+	base := with(service, "shared-network-name", "lan")
+	def := &schema.Definition{Prune: service, Attributes: map[string]*schema.Attribute{"description": {Node: []string{"description"}, Kind: schema.String}}}
+	for name, tt := range map[string]struct {
+		other      []string
+		wantExists bool
+	}{
+		"last network":   {nil, false},
+		"second network": {with(service, "shared-network-name", "wan", "description", "x"), true},
+		"other content":  {with(service, "hostfile-update"), true},
+	} {
+		t.Run(name, func(t *testing.T) {
+			s, e, _ := start(t)
+			s.Set(with(base, "description", "x")...)
+			if tt.other != nil {
+				s.Set(tt.other...)
+			}
+			_, err := e.Delete(ctx, def, base)
+			noError(t, err)
+			if s.Exists(base...) || s.Exists(service...) != tt.wantExists || tt.other != nil && !s.Exists(tt.other...) {
+				t.Error("incorrect content after the delete")
+			}
+		})
+	}
+	s, e, _ := start(t)
+	_, err := e.Delete(ctx, def, base)
+	noError(t, err)
+	counts(t, s, 0, 0)
+}
+
 func TestSplitAndCompareObjects(t *testing.T) {
 	managed, unmanaged := Split(route(), tree(t, `{"blackhole": {}, "reject": {"distance": "1", "tag": "5"}}`))
 	same(t, managed, `{"blackhole": {}, "reject": {"distance": "1"}}`)

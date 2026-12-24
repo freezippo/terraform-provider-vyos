@@ -106,12 +106,37 @@ func (e *Engine) Delete(ctx context.Context, def *schema.Definition, base []stri
 				strings.Join(base, " "), strings.Join(path, " "))
 		}
 	}
+	cmds := Remove(def, base, before.full)
+	if prune, err := e.canPrune(ctx, def, base); err != nil {
+		return before, err
+	} else if prune {
+		cmds = []client.Command{remove(def.Prune, nil)}
+	}
 	complete := func(r Result) bool { return !r.Exists || len(Remove(def, base, r.full)) == 0 }
-	result, err := e.write(ctx, def, base, before, Remove(def, base, before.full), complete, secretValues(def, base, before.Managed))
+	result, err := e.write(ctx, def, base, before, cmds, complete, secretValues(def, base, before.Managed))
 	if err == nil && !complete(result) {
 		err = fmt.Errorf("%s: the path stays on the router after the commit", strings.Join(base, " "))
 	}
 	return result, err
+}
+
+// canPrune tells if the path in Prune contains only this resource. Some VyOS services reject a commit
+// that keeps the service without content.
+func (e *Engine) canPrune(ctx context.Context, def *schema.Definition, base []string) (bool, error) {
+	if len(def.Prune) == 0 {
+		return false, nil
+	}
+	node, err := e.readRaw(ctx, def.Prune)
+	if err != nil {
+		return false, fmt.Errorf("cannot read %s: %w", strings.Join(def.Prune, " "), err)
+	}
+	for _, name := range base[len(def.Prune):] {
+		if node == nil || len(node.Children) != 1 || node.Children[name] == nil {
+			return false, nil
+		}
+		node = node.Children[name]
+	}
+	return true, nil
 }
 
 // Read gives the configuration of the path.

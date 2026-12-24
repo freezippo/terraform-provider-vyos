@@ -8,6 +8,9 @@ func TestCheck(t *testing.T) {
 	eui := Constraint{Validators: []Validator{{Name: "ipv6-eui64-prefix"}}}
 	vrf := Constraint{Validators: []Validator{{Name: "vrf-name"}}}
 	prefix4 := Constraint{Validators: []Validator{{Name: "ipv4-prefix"}}}
+	address := Constraint{Validators: []Validator{{Name: "ip-address"}}}
+	prefix := Constraint{Validators: []Validator{{Name: "ip-prefix"}}}
+	fqdn := Constraint{Validators: []Validator{{Name: "fqdn"}}}
 	ipv6 := Constraint{Validators: []Validator{{Name: "ipv6-address"}}}
 	prefix6 := Constraint{Validators: []Validator{{Name: "ipv6-prefix"}}}
 	ipv4 := Constraint{Validators: []Validator{{Name: "ipv4-address"}}}
@@ -53,6 +56,14 @@ func TestCheck(t *testing.T) {
 		{prefix4, "192.0.2.0/24", true},
 		{prefix4, "192.0.2.0", false},
 		{prefix4, "2001:db8::/32", false},
+		{address, "2001:db8::1", true},
+		{address, "192.0.2.1", true},
+		{address, "192.0.2.1/32", false},
+		{prefix, "2001:db8::/32", true},
+		{prefix, "192.0.2.0/24", true},
+		{prefix, "192.0.2.0", false},
+		{fqdn, "r1.example.com", true},
+		{fqdn, "-r1", false},
 		{ipv6, "2001:db8::1", true},
 		{ipv6, "192.0.2.1", false},
 		{prefix6, "2001:db8::/32", true},

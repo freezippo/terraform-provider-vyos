@@ -5,6 +5,7 @@ import (
 	"errors"
 	"strings"
 
+	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/mapvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/setvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
@@ -81,6 +82,16 @@ func attributeSchema(a *schema.Attribute) resourceschema.Attribute {
 			Validators: []validator.Set{
 				setvalidator.SizeAtLeast(1),
 				setvalidator.ValueStringsAre(plainText{}, constraint{a.Constraint}),
+			},
+		}
+	case schema.List:
+		return resourceschema.ListAttribute{
+			ElementType: types.StringType,
+			Required:    a.Required, Optional: !a.Required, Sensitive: a.Sensitive, Description: strings.TrimSpace(description + " The sequence is important."),
+			Validators: []validator.List{
+				listvalidator.SizeAtLeast(1),
+				listvalidator.UniqueValues(),
+				listvalidator.ValueStringsAre(plainText{}, constraint{a.Constraint}),
 			},
 		}
 	case schema.Object:
@@ -217,6 +228,19 @@ func (r *commonResource) Delete(ctx context.Context, req resource.DeleteRequest,
 }
 
 func (r *commonResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
+	if len(r.def.Keys) == 0 { // there is only one resource of this type on a router
+		if want := strings.Join(r.def.Path, " "); req.ID != want {
+			resp.Diagnostics.AddError("Incorrect import ID", "Use this ID: "+want)
+			return
+		}
+		// The state must not be empty. The subsequent read operation writes the correct values.
+		for name, a := range r.def.Attributes {
+			if a.Kind == schema.Flag {
+				resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root(name), false)...)
+			}
+		}
+		return
+	}
 	if len(r.def.Keys) != 1 {
 		resp.Diagnostics.AddError("Import is not possible", "The provider can import only a resource with one key.")
 		return

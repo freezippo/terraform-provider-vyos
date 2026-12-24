@@ -84,7 +84,7 @@ func addValues(tree *engine.Tree, path []string, attributes map[string]*schema.A
 			tree.Set(node, strconv.FormatInt(v.ValueInt64(), 10))
 		case types.String:
 			tree.Set(node, v.ValueString())
-		case types.Set:
+		case interface{ Elements() []attr.Value }: // a set or a list
 			var items []string
 			for _, item := range v.Elements() {
 				if s, ok := item.(types.String); ok {
@@ -134,6 +134,8 @@ func attributeType(a *schema.Attribute) attr.Type {
 		return types.Int64Type
 	case schema.Set:
 		return types.SetType{ElemType: types.StringType}
+	case schema.List:
+		return types.ListType{ElemType: types.StringType}
 	case schema.Map:
 		return types.MapType{ElemType: entryType(a)}
 	case schema.Object:
@@ -163,13 +165,19 @@ func toValue(p path.Path, a *schema.Attribute, node *engine.Tree) (attr.Value, d
 	switch a.Kind {
 	case schema.Flag:
 		return types.BoolValue(node != nil), nil
-	case schema.Set:
+	case schema.Set, schema.List:
+		if node == nil && a.Kind == schema.List {
+			return types.ListNull(types.StringType), nil
+		}
 		if node == nil {
 			return types.SetNull(types.StringType), nil
 		}
 		items := make([]attr.Value, 0, len(node.Values))
 		for _, v := range node.Values {
 			items = append(items, types.StringValue(v))
+		}
+		if a.Kind == schema.List {
+			return types.ListValue(types.StringType, items)
 		}
 		return types.SetValue(types.StringType, items)
 	case schema.Object:

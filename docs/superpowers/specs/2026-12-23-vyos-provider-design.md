@@ -68,7 +68,7 @@ The generator obeys these rules:
 | VyOS node | Attribute type |
 |---|---|
 | Leaf with one value | `String`, `Int64` or `Bool` |
-| Leaf with many values | `Set` of `String` |
+| Leaf with many values | `Set` of `String`. If the sequence is important, for example for DNS servers, the overlay selects `List`. |
 | Leaf without a value | `Bool`, with the default value `false` |
 | Tag node | `Map` of nested objects. The key is the tag value. |
 | Other node that has a function without content, for example `blackhole` | Nested object. The overlay selects this type. |
@@ -128,7 +128,8 @@ resource "vyos_interface_ethernet" "lan" {
 3. A resource does not own the path of a different resource type. For example, `vyos_bgp` does not read or delete `neighbor`.
 4. The provider does not delete router configuration that is not in OpenTofu.
 5. The destroy operation deletes the full path of the resource. This includes the nodes from rule 2.
-6. There are two exceptions to rule 5:
+6. There are exceptions to rule 5:
+   - The last `vyos_dhcp_server_network` also deletes `service dhcp-server`, if it has no other content. VyOS rejects a DHCP server without a network.
    - `vyos_interface_ethernet` always keeps `hw-id`. VyOS 1.5 uses this value to identify the physical port. This node is not in the rolling version of the test router.
    - `vyos_bgp` gives an error if neighbors stay on the router.
 7. A create operation gives an error if the path exists. The error tells the user to import the path. `vyos_interface_ethernet` and `vyos_interface_loopback` permit an entry that contains only `hw-id` or empty nodes, because VyOS makes these entries itself.
@@ -239,6 +240,7 @@ These items were verified on the test router on 2026-12-23 and 2026-12-24.
 | `exists` for a value | `true` if the value exists. But the result is `false` for a value that contains a space. The provider sends `exists` only for the path of a resource. |
 | `showConfig` for a leaf | The API returns the value in a key with the leaf name: `{"mtu": "1400"}`. |
 | Value with a double quote | HTTP 400. The provider rejects this value during the plan. |
+| Sequence of many values | The router keeps the sequence of the `set` commands. A new value goes to the end. |
 | Empty value | VyOS accepts and keeps an empty description. The provider rejects empty values. |
 | VRF that does not exist | HTTP 400. |
 | VRF name that starts with an interface type or a digit, for example `branch` | HTTP 400. The provider rejects this value during the plan. |

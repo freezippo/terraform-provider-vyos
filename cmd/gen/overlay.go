@@ -23,6 +23,7 @@ type overlay struct {
 	Exclude    []string                    `yaml:"exclude"`
 	Keep       []string                    `yaml:"keep"`
 	Preset     bool                        `yaml:"preset"`
+	Prune      string                      `yaml:"prune"`
 	Common     map[string]overlayAttribute `yaml:"common"` // only for a YAML anchor
 }
 
@@ -90,6 +91,16 @@ func (g *generator) definition(text []byte) (*schema.Definition, error) {
 	def.Help = g.info[strings.Join(base, "/")].Help
 	if _, ok := schema.KeyName(o.Path[len(o.Path)-1]); o.Preset && !ok {
 		return nil, fail("preset is possible only if the path ends with a key")
+	}
+
+	if o.Prune != "" {
+		def.Prune = strings.Split(o.Prune, "/")
+		if len(def.Prune) >= len(o.Path) || len(def.Prune) > len(base) || !slices.Equal(def.Prune, o.Path[:len(def.Prune)]) {
+			return nil, fail("prune must be the start of the path")
+		}
+		if o.Preset || o.Keep != nil {
+			return nil, fail("prune is not possible together with preset or keep")
+		}
 	}
 
 	var err error
@@ -192,6 +203,11 @@ func (g *generator) attribute(resource, where string, base []string, root *catal
 	}
 	switch decision.Kind {
 	case "", a.Kind:
+	case schema.List:
+		if a.Kind != schema.Set {
+			return nil, fmt.Errorf("%s: the kind %s cannot become list", path, a.Kind)
+		}
+		a.Kind = schema.List
 	case schema.String:
 		if a.Kind != schema.Int {
 			return nil, fmt.Errorf("%s: the kind %s cannot become %s", path, a.Kind, decision.Kind)

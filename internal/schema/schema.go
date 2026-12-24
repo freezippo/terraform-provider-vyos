@@ -18,6 +18,7 @@ const (
 	Int    Kind = "int"
 	Flag   Kind = "flag"
 	Set    Kind = "set"
+	List   Kind = "list"   // many values with a sequence, for example DNS servers
 	Map    Kind = "map"    // a tag node. Children contains the attributes of one entry.
 	Object Kind = "object" // a node that has a function without content, for example "blackhole"
 )
@@ -32,6 +33,7 @@ type Definition struct {
 	Exclude    [][]string            `json:"exclude,omitempty"` // paths of other resource types
 	Keep       [][]string            `json:"keep,omitempty"`    // paths that a destroy operation keeps
 	Preset     bool                  `json:"preset,omitempty"`  // VyOS makes the entry itself, for example "eth1"
+	Prune      []string              `json:"prune,omitempty"`   // a destroy operation removes this path if it has no other content
 	Raw        bool                  `json:"-"`                 // the resource owns the full path (vyos_config)
 }
 

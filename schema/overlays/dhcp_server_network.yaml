@@ -1,0 +1,63 @@
+resource: vyos_dhcp_server_network
+path: [service, dhcp-server, shared-network-name, "{name}"]
+# VyOS rejects a DHCP server without a network.
+prune: service/dhcp-server
+# These attributes are the same for a network, a subnet, a range and a static mapping.
+common: &options
+  option/bootfile-name: {}
+  option/bootfile-server: {}
+  option/bootfile-size: {}
+  option/captive-portal: {}
+  option/capwap-controller: {}
+  option/client-prefix-length: {}
+  option/default-router: {}
+  option/domain-name: {}
+  option/domain-search: { kind: list }
+  option/interface-mtu: {}
+  option/ip-forwarding: {}
+  option/ipv6-only-preferred: {}
+  option/name-server: { name: option_name_servers, kind: list }
+  option/ntp-server: { name: option_ntp_servers, kind: list }
+  option/pop-server: { name: option_pop_servers, kind: list }
+  option/server-identifier: {}
+  option/smtp-server: { name: option_smtp_servers, kind: list }
+  option/tftp-server-name: {}
+  option/time-offset: {}
+  option/time-server: { name: option_time_servers, kind: list }
+  option/time-zone: {}
+  option/vendor-option/ubiquiti/unifi-controller: { name: option_unifi_controller }
+  option/wins-server: { name: option_wins_servers, kind: list }
+  option/wpad-url: {}
+  option/static-route: { attributes: { next-hop: { required: true } } }
+attributes:
+  <<: *options
+  authoritative: {}
+  description: {}
+  disable: {}
+  ping-check: {}
+  subnet:
+    required: true
+    attributes:
+      <<: *options
+      subnet-id: { required: true }
+      client-class: {}
+      description: {}
+      disable: {}
+      exclude: {}
+      ignore-client-id: {}
+      lease: {}
+      ping-check: {}
+      range:
+        attributes:
+          <<: *options
+          start: { required: true }
+          stop: { required: true }
+          client-class: {}
+      static-mapping:
+        attributes:
+          <<: *options
+          description: {}
+          disable: {}
+          duid: {}
+          ip-address: {}
+          mac: {}

@@ -38,18 +38,30 @@ func sets(attributes map[string]*schema.Attribute, base []string, current, desir
 			}
 			continue
 		}
+		if a.Kind == schema.List && !isStart(have, want) {
+			have = nil // deletes removes the full leaf
+		}
+		values := want.Values
+		if a.Kind != schema.List {
+			values = sorted(values)
+		}
 		inside := sets(a.Children, with(base, a.Node...), have, want) // only an object has children
 		cmds = append(cmds, inside...)
 		if len(want.Values)+len(inside) == 0 && have == nil {
 			cmds = append(cmds, set(base, a.Node))
 		}
-		for _, value := range sorted(want.Values) {
+		for _, value := range values {
 			if have == nil || !slices.Contains(have.Values, value) {
 				cmds = append(cmds, set(base, a.Node, value))
 			}
 		}
 	}
 	return cmds
+}
+
+// isStart tells if the desired list starts with the current values. VyOS adds a new value at the end.
+func isStart(have, want *Tree) bool {
+	return have == nil || len(have.Values) <= len(want.Values) && slices.Equal(have.Values, want.Values[:len(have.Values)])
 }
 
 func deletes(l layout, base, path []string, current, desired *Tree) []client.Command {
@@ -79,6 +91,10 @@ func deletes(l layout, base, path []string, current, desired *Tree) []client.Com
 			}
 		case a.Kind == schema.Object:
 			cmds = append(cmds, deletes(newLayout(a.Children), with(base, p...), nil, have, want)...)
+		case a.Kind == schema.List:
+			if !isStart(have, want) {
+				cmds = append(cmds, remove(base, p))
+			}
 		case a.Kind == schema.Set:
 			for _, value := range sorted(have.Values) {
 				if !slices.Contains(want.Values, value) {
@@ -179,6 +195,13 @@ func differences(def *schema.Definition, a, b *Tree) []string {
 	return compare(def.Attributes, "", a, b)
 }
 
+func sameValues(a *schema.Attribute, x, y []string) bool {
+	if a.Kind != schema.List {
+		x, y = sorted(x), sorted(y)
+	}
+	return slices.Equal(x, y)
+}
+
 func compare(attributes map[string]*schema.Attribute, prefix string, a, b *Tree) []string {
 	var result []string
 	l := newLayout(attributes)
@@ -187,7 +210,7 @@ func compare(attributes map[string]*schema.Attribute, prefix string, a, b *Tree)
 		x, y := a.Get(attribute.Node...), b.Get(attribute.Node...)
 		path := prefix + strings.Join(attribute.Node, " ")
 		if attribute.Kind != schema.Map {
-			if (x == nil) != (y == nil) || x != nil && !slices.Equal(sorted(x.Values), sorted(y.Values)) {
+			if (x == nil) != (y == nil) || x != nil && !sameValues(attribute, x.Values, y.Values) {
 				result = append(result, path)
 			} else {
 				result = append(result, compare(attribute.Children, path+" ", x, y)...)

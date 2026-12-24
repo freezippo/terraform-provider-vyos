@@ -58,7 +58,7 @@ This document tells you how to build, install and test the provider.
 
 ## Run the acceptance tests
 
-**Warning:** Use a test router only. The tests add and remove the interfaces from `dum900` to `dum999`. If `VYOS_TEST_PORTS=1` is set, they also change and remove the configuration of `lo`, `eth1`, `eth2`, `eth3` and `bond900`. If `VYOS_TEST_ROUTES=1` is set, they add and remove the static routes `198.51.100.0/24` and `2001:db8:100::/48`.
+**Warning:** Use a test router only. The tests add and remove the interfaces from `dum900` to `dum999`. If `VYOS_TEST_PORTS=1` is set, they also change and remove the configuration of `lo`, `eth1`, `eth2`, `eth3` and `bond900`. If `VYOS_TEST_SERVICES=1` is set, they add and remove `service dhcp-server` and `service dns forwarding`. If `VYOS_TEST_ROUTES=1` is set, they add and remove the static routes `198.51.100.0/24` and `2001:db8:100::/48`.
 
 1. Open an SSH tunnel to the API of the test router. Replace the values in angle brackets:
 
@@ -95,8 +95,14 @@ This document tells you how to build, install and test the provider.
 | `attributes` in a different node | The attribute becomes an object. Use this only for a node that has a function without content, for example `blackhole`. |
 | `common` | A place for a YAML anchor. The generator ignores it. Use `<<: *common` to use the same attributes two times. |
 | `preset: true` | VyOS makes the entry itself, for example `eth1`. The destroy operation removes only the content. |
+| `prune` | A path that the destroy operation removes if the resource is its only content. Use it if VyOS rejects a service without content. |
+| `kind: list` | Many values with a sequence, for example DNS servers. The default for many values is a set. |
 | `keep` | Paths that the provider never removes, for example `hw-id`. |
 | `exclude` | Paths that a different resource type manages. |
+
+## Attributes in maps and objects
+
+**Warning:** OpenTofu ignores an unknown attribute name in a map entry or an object, and gives no error. For example, `vif = { "10" = { adresses = [...] } }` makes a VLAN without an address. The provider cannot find this mistake, because OpenTofu does not send the unknown name. Examine the plan before you apply it.
 
 ## Use vyos_config
 
@@ -113,6 +119,7 @@ resource "vyos_config" "ntp" {
 ```
 
 - Write `{}` for a node without a value. Do not write `true`.
+- The sequence of the values in a list is not important: a different sequence makes no change.
 - Import ID: the path with spaces, for example `tofu import vyos_config.ntp 'service ntp'`. If an item contains a space, use a JSON list.
 
 **Caution:** This resource removes each node below the path that is not in `config`. Use the longest possible path.

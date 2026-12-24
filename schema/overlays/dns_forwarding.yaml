@@ -1,0 +1,39 @@
+resource: vyos_dns_forwarding
+path: [service, dns, forwarding]
+attributes:
+  allow-from: { required: true }
+  listen-address: { name: listen_addresses, required: true }
+  cache-size: {}
+  dhcp: { name: dhcp_interfaces }
+  dns64-prefix: {}
+  dnssec: {}
+  exclude-throttle-address: { name: exclude_throttle_addresses }
+  ignore-hosts-file: {}
+  negative-ttl: {}
+  no-serve-rfc1918: {}
+  options/ecs-add-for: {}
+  options/ecs-ipv4-bits: {}
+  options/edns-subnet-allow-list: {}
+  port: {}
+  serve-stale-extension: {}
+  source-address: { name: source_addresses }
+  system: {}
+  timeout: {}
+  name-server: { attributes: { port: {} } }
+  domain:
+    attributes:
+      addnta: {}
+      recursion-desired: {}
+      name-server: { required: true, attributes: { port: {} } }
+  authoritative-domain:
+    attributes:
+      disable: {}
+      records/a: { attributes: { disable: {}, ttl: {}, address: { name: addresses } } }
+      records/aaaa: { attributes: { disable: {}, ttl: {}, address: { name: addresses } } }
+      records/cname: { attributes: { disable: {}, ttl: {}, target: {} } }
+      records/mx: { attributes: { disable: {}, ttl: {}, server: { attributes: { priority: {} } } } }
+      records/ns: { attributes: { disable: {}, ttl: {}, target: { name: targets } } }
+      records/ptr: { attributes: { disable: {}, ttl: {}, target: {} } }
+      records/spf: { attributes: { disable: {}, ttl: {}, value: {} } }
+      records/srv: { attributes: { disable: {}, ttl: {}, entry: { attributes: { hostname: {}, port: {}, priority: {}, weight: {} } } } }
+      records/txt: { attributes: { disable: {}, ttl: {}, value: { name: values } } }
