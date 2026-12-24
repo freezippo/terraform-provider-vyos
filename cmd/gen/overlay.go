@@ -102,7 +102,7 @@ func (g *generator) definition(text []byte) (*schema.Definition, error) {
 
 	if o.Prune != "" {
 		def.Prune = strings.Split(o.Prune, "/")
-		if len(def.Prune) >= len(o.Path) || len(def.Prune) > len(base) || !slices.Equal(def.Prune, o.Path[:len(def.Prune)]) {
+		if len(def.Prune) >= len(o.Path) || !slices.Equal(def.Prune, o.Path[:len(def.Prune)]) {
 			return nil, fail("prune must be the start of the path")
 		}
 		if o.Preset || o.Keep != nil {

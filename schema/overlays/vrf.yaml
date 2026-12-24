@@ -1,0 +1,18 @@
+resource: vyos_vrf
+path: [vrf, name, "{name}"]
+exclude: [protocols, service]
+attributes:
+  description: {}
+  disable: {}
+  ip/disable-forwarding: {}
+  ip/nht/no-resolve-via-default: {}
+  ip/protocol:
+    attributes:
+      route-map: {}
+  ipv6/disable-forwarding: {}
+  ipv6/nht/no-resolve-via-default: {}
+  ipv6/protocol:
+    attributes:
+      route-map: {}
+  table: { required: true }
+  vni: {}

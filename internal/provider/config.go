@@ -118,7 +118,13 @@ func (r *configResource) ImportState(ctx context.Context, req resource.ImportSta
 // importID gives the ID that a user can use to import the path.
 func importID(def *schema.Definition, base []string) string {
 	if len(def.Keys) > 0 {
-		return base[len(base)-1]
+		var keys []string
+		for i, item := range def.Path {
+			if _, ok := schema.KeyName(item); ok {
+				keys = append(keys, base[i])
+			}
+		}
+		return strings.Join(keys, " ")
 	}
 	text := strings.Join(base, " ")
 	if slices.Equal(strings.Fields(text), base) {

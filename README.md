@@ -145,6 +145,16 @@ Each document contains the attributes and the import ID.
 - [`vyos_interface_vti`](docs/resources/vyos_interface_vti.md)
 - [`vyos_interface_bridge`](docs/resources/vyos_interface_bridge.md)
 - [`vyos_ipsec`](docs/resources/vyos_ipsec.md)
+- [`vyos_vrf`](docs/resources/vyos_vrf.md)
+- [`vyos_vrf_static_route`](docs/resources/vyos_vrf_static_route.md)
+- [`vyos_vrf_static_route6`](docs/resources/vyos_vrf_static_route6.md)
+- [`vyos_ospf`](docs/resources/vyos_ospf.md)
+- [`vyos_ospfv3`](docs/resources/vyos_ospfv3.md)
+- [`vyos_pki_ca`](docs/resources/vyos_pki_ca.md)
+- [`vyos_pki_certificate`](docs/resources/vyos_pki_certificate.md)
+- [`vyos_pki_key_pair`](docs/resources/vyos_pki_key_pair.md)
+- [`vyos_pki_dh`](docs/resources/vyos_pki_dh.md)
+- [`vyos_pki_openssh`](docs/resources/vyos_pki_openssh.md)
 - [`vyos_config`](docs/development.md#use-vyos_config): all other paths
 
 ## Rules
@@ -160,6 +170,9 @@ Each document contains the attributes and the import ID.
 - One firewall resource contains all rules of a chain or a ruleset. VyOS gets the rules and `default_action` in one commit. If a person adds a rule on the router, the next plan removes it.
 - `vyos_ipsec` contains only the general IPsec options. The groups, keys and peers are different resources. For a peer with `vti_bind`, set `options_disable_route_autoinstall = true` in `vyos_ipsec`.
 - To make a WireGuard key, use `wg genkey`. The provider does not make keys.
+- VyOS cannot change `table` of a VRF. Remove the VRF and make it again. For BGP, OSPF and other protocols in a VRF, use `vyos_config`.
+- For OSPF, use `networks` in an area or `area` in an interface. VyOS rejects a configuration that contains the two.
+- A PKI value is the text between the `BEGIN` and `END` lines of a PEM file, without line breaks. For a file with one certificate, use `replace(file("ca.pem"), "/-----[^-]+-----|\\s/", "")`.
 - Refer to a firewall group with `vyos_firewall_port_group.web.name`. VyOS rejects a rule if the group is absent, and rejects the removal of a group that is in use. To change the name of a group, a prefix list or a route map that is in use, set `lifecycle { create_before_destroy = true }` in it.
 - VyOS 1.5 accepts only InfluxDB tokens with 88 characters that end with `==`. The organization name must have 3 to 51 characters, start with a letter, and must not contain a space or the digit 0.
 - To remove a VRRP group that is a member of a sync group, set `lifecycle { create_before_destroy = true }` in the group. Apply this setting before the removal. Without it, OpenTofu removes the group first and VyOS rejects the commit. If this occurs, change `members` first, then remove the group in a second apply. The same is applicable if you remove a BFD profile, a policy list or a firewall group together with the reference to it.
@@ -176,6 +189,7 @@ Each document contains the attributes and the import ID.
   | `vyos_interface_tunnel` | An interface with the source address |
   | `vyos_vrrp_sync_group` | The VRRP groups |
   | `vyos_bfd_peer` | The BFD profile |
+  | `vyos_vrf_static_route` | `vyos_vrf` |
 
 **Warning:** `vyos_firewall_ipv4_input` with `default_action = "drop"` can stop the access to the router, also for this provider. In the same resource, write a rule that accepts TCP port 443 from your management network. Examine the plan before you apply it. The destroy operation removes all rules of the chain, and VyOS then accepts the traffic.
 

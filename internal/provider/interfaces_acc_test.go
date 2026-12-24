@@ -59,11 +59,17 @@ func TestAccVRRP(t *testing.T) {
 	absent(acceptance(t), []string{"high-availability"}).vrrp("dum985")
 }
 
+// VyOS keeps some empty nodes, for example "vpn ipsec site-to-site". Thus the tests look for the entries.
+var ipsecPaths = [][]string{
+	{"vpn", "ipsec", "ike-group"}, {"vpn", "ipsec", "esp-group"}, {"vpn", "ipsec", "authentication", "psk"}, {"vpn", "ipsec", "site-to-site", "peer"},
+	{"vpn", "ipsec", "options"}, {"vpn", "ipsec", "log"}, {"vpn", "ipsec", "interface"}, {"vpn", "ipsec", "disable-uniqreqids"},
+}
+
 func TestAccIPsec(t *testing.T) {
 	if os.Getenv("VYOS_TEST_IPSEC") != "1" {
 		t.Skip("set VYOS_TEST_IPSEC=1 to add and remove the names tf-test below vpn ipsec on the test router")
 	}
-	absent(acceptance(t), []string{"vpn", "ipsec"}).ipsec("dum986")
+	absent(acceptance(t), ipsecPaths...).ipsec("dum986")
 }
 
 func TestAccAccessLists(t *testing.T) {
@@ -77,7 +83,11 @@ func TestAccNAT(t *testing.T) {
 	if os.Getenv("VYOS_TEST_NAT") != "1" {
 		t.Skip("set VYOS_TEST_NAT=1 to add and remove NAT rules and firewall groups on the test router")
 	}
-	absent(acceptance(t), []string{"nat"}, []string{"firewall"}).nat("dum987")
+	paths := [][]string{{"nat", "source", "rule"}, {"nat", "destination", "rule"}, {"nat", "static", "rule"}}
+	for _, kind := range []string{"address", "network", "port", "domain", "mac", "interface"} {
+		paths = append(paths, []string{"firewall", "group", kind + "-group", "tf-test"})
+	}
+	absent(acceptance(t), paths...).nat("dum987")
 }
 
 func TestAccRenameGroup(t *testing.T) {
@@ -171,7 +181,9 @@ func TestAccLists(t *testing.T) {
 		[]string{"policy", "extcommunity-list", "tf-test"}, []string{"policy", "large-community-list", "tf-test"}).lists()
 }
 
-func TestAccBFD(t *testing.T) { absent(policies(t), []string{"protocols", "bfd"}).bfd() }
+func TestAccBFD(t *testing.T) {
+	absent(policies(t), []string{"protocols", "bfd", "profile"}, []string{"protocols", "bfd", "peer"}).bfd()
+}
 
 func TestAccSyncGroup(t *testing.T) {
 	if os.Getenv("VYOS_TEST_VRRP") != "1" {
@@ -208,5 +220,23 @@ func TestAccRouteBasedIPsec(t *testing.T) {
 	if os.Getenv("VYOS_TEST_IPSEC") != "1" {
 		t.Skip("set VYOS_TEST_IPSEC=1 to add and remove vti900, the names tf-test and the options below vpn ipsec on the test router")
 	}
-	absent(acceptance(t), []string{"vpn", "ipsec"}, []string{"interfaces", "vti", "vti900"}).routeBased("dum986")
+	absent(acceptance(t), append(ipsecPaths[:len(ipsecPaths):len(ipsecPaths)], []string{"interfaces", "vti", "vti900"})...).routeBased("dum986")
+}
+
+func routing(t *testing.T) bench {
+	t.Helper()
+	if os.Getenv("VYOS_TEST_ROUTING") != "1" {
+		t.Skip("set VYOS_TEST_ROUTING=1 to add and remove protocols ospf, protocols ospfv3, the VRF tf-red and the names tf-test below pki on the test router")
+	}
+	return acceptance(t)
+}
+
+func TestAccVRF(t *testing.T) { absent(routing(t), []string{"vrf", "name", "tf-red"}).vrf("dum990") }
+
+func TestAccOSPF(t *testing.T) {
+	absent(routing(t), []string{"protocols", "ospf"}, []string{"protocols", "ospfv3"}).ospf("dum991")
+}
+
+func TestAccPKI(t *testing.T) {
+	absent(routing(t), []string{"pki", "ca"}, []string{"pki", "certificate"}, []string{"pki", "dh"}, []string{"pki", "key-pair"}, []string{"pki", "openssh"}).pki()
 }

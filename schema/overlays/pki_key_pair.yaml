@@ -1,0 +1,6 @@
+resource: vyos_pki_key_pair
+path: [pki, key-pair, "{name}"]
+attributes:
+  private/key: { sensitive: true }
+  private/password-protected: { sensitive: false }
+  public/key: { sensitive: false }

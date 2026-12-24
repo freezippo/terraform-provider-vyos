@@ -1,0 +1,97 @@
+resource: vyos_ospfv3
+path: [protocols, ospfv3]
+attributes:
+  area:
+    name: areas
+    attributes:
+      area-type/nssa:
+        attributes:
+          default-information-originate: {}
+          no-summary: {}
+      area-type/stub:
+        attributes:
+          no-summary: {}
+      export-list: {}
+      import-list: {}
+      range:
+        name: ranges
+        attributes:
+          advertise: {}
+          not-advertise: {}
+  auto-cost/reference-bandwidth: {}
+  default-information/originate:
+    attributes:
+      always: {}
+      metric: {}
+      metric-type: {}
+      route-map: {}
+  distance/global: {}
+  distance/ospfv3/external: {}
+  distance/ospfv3/inter-area: {}
+  distance/ospfv3/intra-area: {}
+  graceful-restart:
+    attributes:
+      grace-period: {}
+      helper/enable:
+        attributes:
+          router-id: { name: router_ids }
+      helper/lsa-check-disable: {}
+      helper/planned-only: {}
+      helper/supported-grace-time: {}
+  interface:
+    name: interfaces
+    attributes:
+      area: {}
+      bfd:
+        attributes:
+          profile: {}
+      cost: {}
+      dead-interval: {}
+      hello-interval: {}
+      ifmtu: {}
+      instance-id: {}
+      mtu-ignore: {}
+      network: {}
+      passive: {}
+      priority: {}
+      retransmit-interval: {}
+      transmit-delay: {}
+  log-adjacency-changes:
+    attributes:
+      detail: {}
+  parameters/router-id: {}
+  redistribute/babel:
+    attributes:
+      metric: {}
+      metric-type: {}
+      route-map: {}
+  redistribute/bgp:
+    attributes:
+      metric: {}
+      metric-type: {}
+      route-map: {}
+  redistribute/connected:
+    attributes:
+      metric: {}
+      metric-type: {}
+      route-map: {}
+  redistribute/isis:
+    attributes:
+      metric: {}
+      metric-type: {}
+      route-map: {}
+  redistribute/kernel:
+    attributes:
+      metric: {}
+      metric-type: {}
+      route-map: {}
+  redistribute/ripng:
+    attributes:
+      metric: {}
+      metric-type: {}
+      route-map: {}
+  redistribute/static:
+    attributes:
+      metric: {}
+      metric-type: {}
+      route-map: {}

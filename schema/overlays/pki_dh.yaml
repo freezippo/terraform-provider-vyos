@@ -1,0 +1,4 @@
+resource: vyos_pki_dh
+path: [pki, dh, "{name}"]
+attributes:
+  parameters: { required: true }

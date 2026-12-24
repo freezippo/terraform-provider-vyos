@@ -6,8 +6,6 @@ VRRP sync group.
 
 VyOS path: `high-availability vrrp sync-group {name}`
 
-The destroy operation also removes `high-availability vrrp sync-group`, if it has no other content.
-
 ## Import
 
 ```bash

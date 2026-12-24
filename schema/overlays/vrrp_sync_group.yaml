@@ -1,7 +1,5 @@
 resource: vyos_vrrp_sync_group
 path: [high-availability, vrrp, sync-group, "{name}"]
-# An empty sync-group node would prevent the removal of high-availability with the last VRRP group.
-prune: high-availability/vrrp/sync-group
 attributes:
   member: { name: members, required: true }
   health-check/failure-count: {}

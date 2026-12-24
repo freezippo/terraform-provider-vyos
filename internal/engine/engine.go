@@ -111,7 +111,7 @@ func (e *Engine) Delete(ctx context.Context, def *schema.Definition, base []stri
 	if prune, err := e.canPrune(ctx, def, base); err != nil {
 		return before, err
 	} else if prune {
-		cmds = []client.Command{remove(def.Prune, nil)}
+		cmds = []client.Command{remove(base[:len(def.Prune)], nil)}
 	}
 	complete := func(r Result) bool { return !r.Exists || len(Remove(def, base, r.full)) == 0 }
 	result, err := e.write(ctx, def, base, before, cmds, complete, secretValues(def, base, before.Managed))
@@ -127,9 +127,9 @@ func (e *Engine) canPrune(ctx context.Context, def *schema.Definition, base []st
 	if len(def.Prune) == 0 {
 		return false, nil
 	}
-	node, err := e.readRaw(ctx, def.Prune)
+	node, err := e.readRaw(ctx, base[:len(def.Prune)])
 	if err != nil {
-		return false, fmt.Errorf("cannot read %s: %w", strings.Join(def.Prune, " "), err)
+		return false, fmt.Errorf("cannot read %s: %w", strings.Join(base[:len(def.Prune)], " "), err)
 	}
 	for _, name := range base[len(def.Prune):] {
 		if node == nil || len(node.Children) != 1 || node.Children[name] == nil {

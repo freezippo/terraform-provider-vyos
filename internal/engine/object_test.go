@@ -148,3 +148,27 @@ func TestPartial(t *testing.T) {
 	}
 	counts(t, s, 2, 2)
 }
+
+// The prune path can contain a key.
+func TestPruneWithKey(t *testing.T) {
+	red := []string{"vrf", "name", "red"}
+	static := with(red, "protocols", "static")
+	base := with(static, "route", "192.0.2.0/24")
+	def := &schema.Definition{Prune: []string{"vrf", "name", "{vrf}", "protocols"},
+		Attributes: map[string]*schema.Attribute{"description": {Node: []string{"description"}, Kind: schema.String}}}
+	for name, other := range map[string][]string{"last route": nil, "other route": with(static, "route6", "2001:db8::/32")} {
+		t.Run(name, func(t *testing.T) {
+			s, e, _ := start(t)
+			s.Set(with(red, "table", "100")...)
+			s.Set(with(base, "description", "x")...)
+			if other != nil {
+				s.Set(other...)
+			}
+			_, err := e.Delete(ctx, def, base)
+			noError(t, err)
+			if s.Exists(base...) || s.Exists(with(red, "protocols")...) != (other != nil) || !s.Exists(with(red, "table", "100")...) {
+				t.Error("incorrect content after the delete")
+			}
+		})
+	}
+}

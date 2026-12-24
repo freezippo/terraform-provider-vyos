@@ -260,8 +260,19 @@ func (r *commonResource) ImportState(ctx context.Context, req resource.ImportSta
 		}
 		return
 	}
-	if len(r.def.Keys) != 1 {
-		resp.Diagnostics.AddError("Import is not possible", "The provider can import only a resource with one key.")
+	if len(r.def.Keys) > 1 {
+		values := strings.Fields(req.ID)
+		var names []string
+		for _, key := range r.def.Keys {
+			names = append(names, "<"+key.Name+">")
+		}
+		if len(values) != len(names) {
+			resp.Diagnostics.AddError("Incorrect import ID", "Use an ID with this format: "+strings.Join(names, " "))
+			return
+		}
+		for i, key := range r.def.Keys {
+			resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root(key.Name), values[i])...)
+		}
 		return
 	}
 	resource.ImportStatePassthroughID(ctx, path.Root(r.def.Keys[0].Name), req, resp)

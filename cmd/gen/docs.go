@@ -33,7 +33,11 @@ func document(def *schema.Definition) string {
 	line("## Import\n")
 	id := strings.Join(def.Path, " ")
 	if len(def.Keys) > 0 {
-		id = "<" + def.Keys[0].Name + ">"
+		var keys []string
+		for _, key := range def.Keys {
+			keys = append(keys, "<"+key.Name+">")
+		}
+		id = strings.Join(keys, " ")
 	}
 	line("```bash\ntofu import %s.example '%s'\n```\n", def.Name, id)
 	line("## Attributes\n")

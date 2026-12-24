@@ -27663,6 +27663,3148 @@
   }
  },
  {
+  "name": "vyos_ospf",
+  "path": [
+   "protocols",
+   "ospf"
+  ],
+  "help": "Open Shortest Path First (OSPF)",
+  "keys": [],
+  "attributes": {
+   "access_lists": {
+    "node": [
+     "access-list"
+    ],
+    "kind": "map",
+    "help": "Access list to filter networks in routing updates",
+    "constraint": {},
+    "key": {
+     "ranges": [
+      [
+       0,
+       4294967295
+      ]
+     ]
+    },
+    "children": {
+     "export": {
+      "node": [
+       "export"
+      ],
+      "kind": "set",
+      "help": "Filter for outgoing routing update",
+      "constraint": {
+       "patterns": [
+        "^(?:(bgp|connected|isis|kernel|rip|static))$"
+       ],
+       "message": "Must be bgp, connected, kernel, rip, or static"
+      }
+     }
+    }
+   },
+   "aggregation_timer": {
+    "node": [
+     "aggregation",
+     "timer"
+    ],
+    "kind": "int",
+    "help": "Delay timer",
+    "default": "5",
+    "constraint": {
+     "ranges": [
+      [
+       5,
+       1800
+      ]
+     ]
+    }
+   },
+   "areas": {
+    "node": [
+     "area"
+    ],
+    "kind": "map",
+    "help": "OSPF area settings",
+    "constraint": {},
+    "key": {
+     "ranges": [
+      [
+       0,
+       4294967295
+      ]
+     ],
+     "validators": [
+      {
+       "name": "ip-address"
+      }
+     ]
+    },
+    "children": {
+     "area_type_normal": {
+      "node": [
+       "area-type",
+       "normal"
+      ],
+      "kind": "flag",
+      "help": "Normal OSPF area",
+      "constraint": {}
+     },
+     "area_type_nssa": {
+      "node": [
+       "area-type",
+       "nssa"
+      ],
+      "kind": "object",
+      "help": "Not-So-Stubby OSPF area",
+      "constraint": {},
+      "children": {
+       "default_cost": {
+        "node": [
+         "default-cost"
+        ],
+        "kind": "int",
+        "help": "Summary-default cost of an NSSA area",
+        "constraint": {
+         "ranges": [
+          [
+           0,
+           16777215
+          ]
+         ]
+        }
+       },
+       "no_summary": {
+        "node": [
+         "no-summary"
+        ],
+        "kind": "flag",
+        "help": "Do not inject inter-area routes into stub",
+        "constraint": {}
+       },
+       "translate": {
+        "node": [
+         "translate"
+        ],
+        "kind": "string",
+        "help": "Configure NSSA-ABR",
+        "default": "candidate",
+        "constraint": {
+         "patterns": [
+          "^(?:(always|candidate|never))$"
+         ]
+        }
+       }
+      }
+     },
+     "area_type_stub": {
+      "node": [
+       "area-type",
+       "stub"
+      ],
+      "kind": "object",
+      "help": "Stub OSPF area",
+      "constraint": {},
+      "children": {
+       "default_cost": {
+        "node": [
+         "default-cost"
+        ],
+        "kind": "int",
+        "help": "Summary-default cost",
+        "constraint": {
+         "ranges": [
+          [
+           0,
+           16777215
+          ]
+         ]
+        }
+       },
+       "no_summary": {
+        "node": [
+         "no-summary"
+        ],
+        "kind": "flag",
+        "help": "Do not inject inter-area routes into the stub",
+        "constraint": {}
+       }
+      }
+     },
+     "authentication": {
+      "node": [
+       "authentication"
+      ],
+      "kind": "string",
+      "help": "OSPF area authentication type",
+      "constraint": {
+       "patterns": [
+        "^(?:(plaintext-password|md5))$"
+       ]
+      }
+     },
+     "export_list": {
+      "node": [
+       "export-list"
+      ],
+      "kind": "int",
+      "help": "Set the filter for networks announced to other areas",
+      "constraint": {
+       "ranges": [
+        [
+         0,
+         4294967295
+        ]
+       ]
+      }
+     },
+     "import_list": {
+      "node": [
+       "import-list"
+      ],
+      "kind": "int",
+      "help": "Set the filter for networks from other areas announced",
+      "constraint": {
+       "ranges": [
+        [
+         0,
+         4294967295
+        ]
+       ]
+      }
+     },
+     "networks": {
+      "node": [
+       "network"
+      ],
+      "kind": "set",
+      "help": "OSPF network",
+      "constraint": {
+       "validators": [
+        {
+         "name": "ipv4-prefix"
+        }
+       ]
+      }
+     },
+     "ranges": {
+      "node": [
+       "range"
+      ],
+      "kind": "map",
+      "help": "Summarize routes matching a prefix (border routers only)",
+      "constraint": {},
+      "key": {
+       "validators": [
+        {
+         "name": "ipv4-prefix"
+        }
+       ]
+      },
+      "children": {
+       "cost": {
+        "node": [
+         "cost"
+        ],
+        "kind": "int",
+        "help": "Metric for this range",
+        "constraint": {
+         "ranges": [
+          [
+           0,
+           16777215
+          ]
+         ]
+        }
+       },
+       "not_advertise": {
+        "node": [
+         "not-advertise"
+        ],
+        "kind": "flag",
+        "help": "Do not advertise this range",
+        "constraint": {}
+       },
+       "substitute": {
+        "node": [
+         "substitute"
+        ],
+        "kind": "string",
+        "help": "Advertise area range as another prefix",
+        "constraint": {
+         "validators": [
+          {
+           "name": "ipv4-prefix"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "shortcut": {
+      "node": [
+       "shortcut"
+      ],
+      "kind": "string",
+      "help": "Area shortcut mode",
+      "constraint": {
+       "patterns": [
+        "^(?:(default|disable|enable))$"
+       ]
+      }
+     },
+     "virtual_links": {
+      "node": [
+       "virtual-link"
+      ],
+      "kind": "map",
+      "help": "Virtual link",
+      "constraint": {},
+      "key": {
+       "ranges": [
+        [
+         0,
+         4294967295
+        ]
+       ],
+       "validators": [
+        {
+         "name": "ip-address"
+        }
+       ]
+      },
+      "children": {
+       "authentication_md5_keys": {
+        "node": [
+         "authentication",
+         "md5",
+         "key-id"
+        ],
+        "kind": "map",
+        "help": "MD5 key id",
+        "constraint": {},
+        "key": {
+         "ranges": [
+          [
+           1,
+           255
+          ]
+         ]
+        },
+        "children": {
+         "md5_key": {
+          "node": [
+           "md5-key"
+          ],
+          "kind": "string",
+          "required": true,
+          "sensitive": true,
+          "help": "MD5 authentication type",
+          "constraint": {
+           "patterns": [
+            "^(?:[^[:space:]]{1,16})$"
+           ],
+           "message": "Password must be 16 characters or less"
+          }
+         }
+        }
+       },
+       "authentication_null": {
+        "node": [
+         "authentication",
+         "null"
+        ],
+        "kind": "flag",
+        "help": "Do not use authentication",
+        "constraint": {}
+       },
+       "authentication_plaintext_password": {
+        "node": [
+         "authentication",
+         "plaintext-password"
+        ],
+        "kind": "string",
+        "sensitive": true,
+        "help": "Plain text password",
+        "constraint": {
+         "patterns": [
+          "^(?:[^[:space:]]{1,8})$"
+         ],
+         "message": "Password must be 8 characters or less"
+        }
+       },
+       "dead_interval": {
+        "node": [
+         "dead-interval"
+        ],
+        "kind": "int",
+        "help": "Interval after which a neighbor is declared dead",
+        "default": "40",
+        "constraint": {
+         "ranges": [
+          [
+           1,
+           65535
+          ]
+         ]
+        }
+       },
+       "hello_interval": {
+        "node": [
+         "hello-interval"
+        ],
+        "kind": "int",
+        "help": "Interval between hello packets",
+        "default": "10",
+        "constraint": {
+         "ranges": [
+          [
+           1,
+           65535
+          ]
+         ]
+        }
+       },
+       "retransmit_interval": {
+        "node": [
+         "retransmit-interval"
+        ],
+        "kind": "int",
+        "help": "Interval between retransmitting lost link state advertisements",
+        "default": "5",
+        "constraint": {
+         "ranges": [
+          [
+           1,
+           65535
+          ]
+         ]
+        }
+       },
+       "retransmit_window": {
+        "node": [
+         "retransmit-window"
+        ],
+        "kind": "string",
+        "help": "Time window for the retransmission in milliseconds",
+        "default": "50",
+        "constraint": {}
+       },
+       "transmit_delay": {
+        "node": [
+         "transmit-delay"
+        ],
+        "kind": "int",
+        "help": "Link state transmit delay",
+        "default": "1",
+        "constraint": {
+         "ranges": [
+          [
+           1,
+           65535
+          ]
+         ]
+        }
+       }
+      }
+     }
+    }
+   },
+   "auto_cost_reference_bandwidth": {
+    "node": [
+     "auto-cost",
+     "reference-bandwidth"
+    ],
+    "kind": "int",
+    "help": "Reference bandwidth method to assign cost",
+    "default": "100",
+    "constraint": {
+     "ranges": [
+      [
+       1,
+       4294967
+      ]
+     ]
+    }
+   },
+   "capability_opaque": {
+    "node": [
+     "capability",
+     "opaque"
+    ],
+    "kind": "flag",
+    "help": "Opaque LSA",
+    "constraint": {}
+   },
+   "default_information_originate": {
+    "node": [
+     "default-information",
+     "originate"
+    ],
+    "kind": "object",
+    "help": "Distribute a default route",
+    "constraint": {},
+    "children": {
+     "always": {
+      "node": [
+       "always"
+      ],
+      "kind": "flag",
+      "help": "Always advertise a default route",
+      "constraint": {}
+     },
+     "metric": {
+      "node": [
+       "metric"
+      ],
+      "kind": "int",
+      "help": "OSPF default metric",
+      "constraint": {
+       "ranges": [
+        [
+         0,
+         16777214
+        ]
+       ]
+      }
+     },
+     "metric_type": {
+      "node": [
+       "metric-type"
+      ],
+      "kind": "int",
+      "help": "OSPF metric type for default routes",
+      "default": "2",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         2
+        ]
+       ]
+      }
+     },
+     "route_map": {
+      "node": [
+       "route-map"
+      ],
+      "kind": "string",
+      "help": "Specify route-map name to use",
+      "constraint": {
+       "patterns": [
+        "^(?:[-_a-zA-Z0-9][\\w\\-\\.\\+]*)$"
+       ],
+       "message": "Name of route-map can only contain alpha-numeric letters, hyphen and underscores"
+      }
+     }
+    }
+   },
+   "default_metric": {
+    "node": [
+     "default-metric"
+    ],
+    "kind": "int",
+    "help": "Metric of redistributed routes",
+    "constraint": {
+     "ranges": [
+      [
+       0,
+       16777214
+      ]
+     ]
+    }
+   },
+   "distance_global": {
+    "node": [
+     "distance",
+     "global"
+    ],
+    "kind": "int",
+    "help": "Administrative distance",
+    "constraint": {
+     "ranges": [
+      [
+       1,
+       255
+      ]
+     ]
+    }
+   },
+   "distance_ospf_external": {
+    "node": [
+     "distance",
+     "ospf",
+     "external"
+    ],
+    "kind": "int",
+    "help": "Distance for external routes",
+    "constraint": {
+     "ranges": [
+      [
+       1,
+       255
+      ]
+     ]
+    }
+   },
+   "distance_ospf_inter_area": {
+    "node": [
+     "distance",
+     "ospf",
+     "inter-area"
+    ],
+    "kind": "int",
+    "help": "Distance for inter-area routes",
+    "constraint": {
+     "ranges": [
+      [
+       1,
+       255
+      ]
+     ]
+    }
+   },
+   "distance_ospf_intra_area": {
+    "node": [
+     "distance",
+     "ospf",
+     "intra-area"
+    ],
+    "kind": "int",
+    "help": "Distance for intra-area routes",
+    "constraint": {
+     "ranges": [
+      [
+       1,
+       255
+      ]
+     ]
+    }
+   },
+   "graceful_restart": {
+    "node": [
+     "graceful-restart"
+    ],
+    "kind": "object",
+    "help": "Graceful Restart",
+    "constraint": {},
+    "children": {
+     "grace_period": {
+      "node": [
+       "grace-period"
+      ],
+      "kind": "int",
+      "help": "Maximum length of the grace period",
+      "default": "120",
+      "constraint": {
+       "ranges": [
+        [
+         5,
+         1800
+        ]
+       ]
+      }
+     },
+     "helper_enable": {
+      "node": [
+       "helper",
+       "enable"
+      ],
+      "kind": "object",
+      "help": "Enable helper support",
+      "constraint": {},
+      "children": {
+       "router_ids": {
+        "node": [
+         "router-id"
+        ],
+        "kind": "set",
+        "help": "Advertising Router-ID",
+        "constraint": {
+         "validators": [
+          {
+           "name": "ipv4-address"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "helper_no_strict_lsa_checking": {
+      "node": [
+       "helper",
+       "no-strict-lsa-checking"
+      ],
+      "kind": "flag",
+      "help": "Disable strict LSA check",
+      "constraint": {}
+     },
+     "helper_planned_only": {
+      "node": [
+       "helper",
+       "planned-only"
+      ],
+      "kind": "flag",
+      "help": "Supported only planned restart",
+      "constraint": {}
+     },
+     "helper_supported_grace_time": {
+      "node": [
+       "helper",
+       "supported-grace-time"
+      ],
+      "kind": "int",
+      "help": "Supported grace timer",
+      "constraint": {
+       "ranges": [
+        [
+         10,
+         1800
+        ]
+       ]
+      }
+     }
+    }
+   },
+   "interfaces": {
+    "node": [
+     "interface"
+    ],
+    "kind": "map",
+    "help": "Interface configuration",
+    "constraint": {},
+    "key": {},
+    "children": {
+     "area": {
+      "node": [
+       "area"
+      ],
+      "kind": "string",
+      "help": "Enable OSPF on this interface",
+      "constraint": {
+       "ranges": [
+        [
+         0,
+         4294967295
+        ]
+       ],
+       "validators": [
+        {
+         "name": "ip-address"
+        }
+       ]
+      }
+     },
+     "authentication_md5_keys": {
+      "node": [
+       "authentication",
+       "md5",
+       "key-id"
+      ],
+      "kind": "map",
+      "help": "MD5 key id",
+      "constraint": {},
+      "key": {
+       "ranges": [
+        [
+         1,
+         255
+        ]
+       ]
+      },
+      "children": {
+       "md5_key": {
+        "node": [
+         "md5-key"
+        ],
+        "kind": "string",
+        "required": true,
+        "sensitive": true,
+        "help": "MD5 authentication type",
+        "constraint": {
+         "patterns": [
+          "^(?:[^[:space:]]{1,16})$"
+         ],
+         "message": "Password must be 16 characters or less"
+        }
+       }
+      }
+     },
+     "authentication_null": {
+      "node": [
+       "authentication",
+       "null"
+      ],
+      "kind": "flag",
+      "help": "Do not use authentication",
+      "constraint": {}
+     },
+     "authentication_plaintext_password": {
+      "node": [
+       "authentication",
+       "plaintext-password"
+      ],
+      "kind": "string",
+      "sensitive": true,
+      "help": "Plain text password",
+      "constraint": {
+       "patterns": [
+        "^(?:[^[:space:]]{1,8})$"
+       ],
+       "message": "Password must be 8 characters or less"
+      }
+     },
+     "bandwidth": {
+      "node": [
+       "bandwidth"
+      ],
+      "kind": "int",
+      "help": "Interface bandwidth (Mbit/s)",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         100000
+        ]
+       ]
+      }
+     },
+     "bfd": {
+      "node": [
+       "bfd"
+      ],
+      "kind": "object",
+      "help": "Enable Bidirectional Forwarding Detection (BFD)",
+      "constraint": {},
+      "children": {
+       "profile": {
+        "node": [
+         "profile"
+        ],
+        "kind": "string",
+        "help": "Use settings from BFD profile",
+        "constraint": {}
+       }
+      }
+     },
+     "cost": {
+      "node": [
+       "cost"
+      ],
+      "kind": "int",
+      "help": "Interface cost",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         65535
+        ]
+       ]
+      }
+     },
+     "dead_interval": {
+      "node": [
+       "dead-interval"
+      ],
+      "kind": "int",
+      "help": "Interval after which a neighbor is declared dead",
+      "default": "40",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         65535
+        ]
+       ]
+      }
+     },
+     "hello_interval": {
+      "node": [
+       "hello-interval"
+      ],
+      "kind": "int",
+      "help": "Interval between hello packets",
+      "default": "10",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         65535
+        ]
+       ]
+      }
+     },
+     "hello_multiplier": {
+      "node": [
+       "hello-multiplier"
+      ],
+      "kind": "int",
+      "help": "Hello multiplier factor",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         10
+        ]
+       ]
+      }
+     },
+     "ldp_sync": {
+      "node": [
+       "ldp-sync"
+      ],
+      "kind": "object",
+      "help": "LDP-IGP synchronization configuration for interface",
+      "constraint": {},
+      "children": {
+       "disable": {
+        "node": [
+         "disable"
+        ],
+        "kind": "flag",
+        "help": "Disable instance",
+        "constraint": {}
+       },
+       "holddown": {
+        "node": [
+         "holddown"
+        ],
+        "kind": "int",
+        "help": "Hold down timer for LDP-IGP cost restoration",
+        "constraint": {
+         "ranges": [
+          [
+           0,
+           10000
+          ]
+         ]
+        }
+       }
+      }
+     },
+     "mtu_ignore": {
+      "node": [
+       "mtu-ignore"
+      ],
+      "kind": "flag",
+      "help": "Disable Maximum Transmission Unit (MTU) mismatch detection",
+      "constraint": {}
+     },
+     "network": {
+      "node": [
+       "network"
+      ],
+      "kind": "string",
+      "help": "Network type",
+      "constraint": {
+       "patterns": [
+        "^(?:(broadcast|non-broadcast|point-to-multipoint|point-to-point))$"
+       ],
+       "message": "Must be broadcast, non-broadcast, point-to-multipoint or point-to-point"
+      }
+     },
+     "passive": {
+      "node": [
+       "passive"
+      ],
+      "kind": "object",
+      "help": "Suppress routing updates on an interface",
+      "constraint": {},
+      "children": {
+       "disable": {
+        "node": [
+         "disable"
+        ],
+        "kind": "flag",
+        "help": "Disable instance",
+        "constraint": {}
+       }
+      }
+     },
+     "priority": {
+      "node": [
+       "priority"
+      ],
+      "kind": "int",
+      "help": "Router priority",
+      "default": "1",
+      "constraint": {
+       "ranges": [
+        [
+         0,
+         255
+        ]
+       ]
+      }
+     },
+     "retransmit_interval": {
+      "node": [
+       "retransmit-interval"
+      ],
+      "kind": "int",
+      "help": "Interval between retransmitting lost link state advertisements",
+      "default": "5",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         65535
+        ]
+       ]
+      }
+     },
+     "retransmit_window": {
+      "node": [
+       "retransmit-window"
+      ],
+      "kind": "string",
+      "help": "Time window for the retransmission in milliseconds",
+      "default": "50",
+      "constraint": {}
+     },
+     "transmit_delay": {
+      "node": [
+       "transmit-delay"
+      ],
+      "kind": "int",
+      "help": "Link state transmit delay",
+      "default": "1",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         65535
+        ]
+       ]
+      }
+     }
+    }
+   },
+   "log_adjacency_changes": {
+    "node": [
+     "log-adjacency-changes"
+    ],
+    "kind": "object",
+    "help": "Log adjacency state changes",
+    "constraint": {},
+    "children": {
+     "detail": {
+      "node": [
+       "detail"
+      ],
+      "kind": "flag",
+      "help": "Log all state changes",
+      "constraint": {}
+     }
+    }
+   },
+   "max_metric_router_lsa_administrative": {
+    "node": [
+     "max-metric",
+     "router-lsa",
+     "administrative"
+    ],
+    "kind": "flag",
+    "help": "Administratively apply, for an indefinite period",
+    "constraint": {}
+   },
+   "max_metric_router_lsa_on_shutdown": {
+    "node": [
+     "max-metric",
+     "router-lsa",
+     "on-shutdown"
+    ],
+    "kind": "int",
+    "help": "Advertise stub-router prior to full shutdown of OSPF",
+    "constraint": {
+     "ranges": [
+      [
+       5,
+       100
+      ]
+     ]
+    }
+   },
+   "max_metric_router_lsa_on_startup": {
+    "node": [
+     "max-metric",
+     "router-lsa",
+     "on-startup"
+    ],
+    "kind": "int",
+    "help": "Automatically advertise stub Router-LSA on startup of OSPF",
+    "constraint": {
+     "ranges": [
+      [
+       5,
+       86400
+      ]
+     ]
+    }
+   },
+   "maximum_paths": {
+    "node": [
+     "maximum-paths"
+    ],
+    "kind": "int",
+    "help": "Maximum multiple paths (ECMP)",
+    "constraint": {
+     "ranges": [
+      [
+       1,
+       64
+      ]
+     ]
+    }
+   },
+   "neighbors": {
+    "node": [
+     "neighbor"
+    ],
+    "kind": "map",
+    "help": "Specify neighbor router",
+    "constraint": {},
+    "key": {
+     "validators": [
+      {
+       "name": "ipv4-address"
+      }
+     ]
+    },
+    "children": {
+     "poll_interval": {
+      "node": [
+       "poll-interval"
+      ],
+      "kind": "int",
+      "help": "Dead neighbor polling interval",
+      "default": "60",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         65535
+        ]
+       ]
+      }
+     },
+     "priority": {
+      "node": [
+       "priority"
+      ],
+      "kind": "int",
+      "help": "Neighbor priority in seconds",
+      "default": "0",
+      "constraint": {
+       "ranges": [
+        [
+         0,
+         255
+        ]
+       ]
+      }
+     }
+    }
+   },
+   "parameters_abr_type": {
+    "node": [
+     "parameters",
+     "abr-type"
+    ],
+    "kind": "string",
+    "help": "OSPF ABR type",
+    "default": "cisco",
+    "constraint": {
+     "patterns": [
+      "^(?:(cisco|ibm|shortcut|standard))$"
+     ]
+    }
+   },
+   "parameters_opaque_lsa": {
+    "node": [
+     "parameters",
+     "opaque-lsa"
+    ],
+    "kind": "flag",
+    "help": "Enable the Opaque-LSA capability (rfc2370)",
+    "constraint": {}
+   },
+   "parameters_rfc1583_compatibility": {
+    "node": [
+     "parameters",
+     "rfc1583-compatibility"
+    ],
+    "kind": "flag",
+    "help": "Enable RFC1583 criteria for handling AS external routes",
+    "constraint": {}
+   },
+   "parameters_router_id": {
+    "node": [
+     "parameters",
+     "router-id"
+    ],
+    "kind": "string",
+    "help": "Override default router identifier",
+    "constraint": {
+     "validators": [
+      {
+       "name": "ipv4-address"
+      }
+     ]
+    }
+   },
+   "passive_interface": {
+    "node": [
+     "passive-interface"
+    ],
+    "kind": "string",
+    "help": "Suppress routing updates on an interface",
+    "constraint": {
+     "patterns": [
+      "^(?:(default))$"
+     ]
+    }
+   },
+   "redistribute_babel": {
+    "node": [
+     "redistribute",
+     "babel"
+    ],
+    "kind": "object",
+    "help": "Redistribute Babel routes",
+    "constraint": {},
+    "children": {
+     "metric": {
+      "node": [
+       "metric"
+      ],
+      "kind": "int",
+      "help": "OSPF default metric",
+      "constraint": {
+       "ranges": [
+        [
+         0,
+         16777214
+        ]
+       ]
+      }
+     },
+     "metric_type": {
+      "node": [
+       "metric-type"
+      ],
+      "kind": "int",
+      "help": "OSPF metric type for default routes",
+      "default": "2",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         2
+        ]
+       ]
+      }
+     },
+     "route_map": {
+      "node": [
+       "route-map"
+      ],
+      "kind": "string",
+      "help": "Specify route-map name to use",
+      "constraint": {
+       "patterns": [
+        "^(?:[-_a-zA-Z0-9][\\w\\-\\.\\+]*)$"
+       ],
+       "message": "Name of route-map can only contain alpha-numeric letters, hyphen and underscores"
+      }
+     }
+    }
+   },
+   "redistribute_bgp": {
+    "node": [
+     "redistribute",
+     "bgp"
+    ],
+    "kind": "object",
+    "help": "Redistribute BGP routes",
+    "constraint": {},
+    "children": {
+     "metric": {
+      "node": [
+       "metric"
+      ],
+      "kind": "int",
+      "help": "OSPF default metric",
+      "constraint": {
+       "ranges": [
+        [
+         0,
+         16777214
+        ]
+       ]
+      }
+     },
+     "metric_type": {
+      "node": [
+       "metric-type"
+      ],
+      "kind": "int",
+      "help": "OSPF metric type for default routes",
+      "default": "2",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         2
+        ]
+       ]
+      }
+     },
+     "route_map": {
+      "node": [
+       "route-map"
+      ],
+      "kind": "string",
+      "help": "Specify route-map name to use",
+      "constraint": {
+       "patterns": [
+        "^(?:[-_a-zA-Z0-9][\\w\\-\\.\\+]*)$"
+       ],
+       "message": "Name of route-map can only contain alpha-numeric letters, hyphen and underscores"
+      }
+     }
+    }
+   },
+   "redistribute_connected": {
+    "node": [
+     "redistribute",
+     "connected"
+    ],
+    "kind": "object",
+    "help": "Redistribute connected routes",
+    "constraint": {},
+    "children": {
+     "metric": {
+      "node": [
+       "metric"
+      ],
+      "kind": "int",
+      "help": "OSPF default metric",
+      "constraint": {
+       "ranges": [
+        [
+         0,
+         16777214
+        ]
+       ]
+      }
+     },
+     "metric_type": {
+      "node": [
+       "metric-type"
+      ],
+      "kind": "int",
+      "help": "OSPF metric type for default routes",
+      "default": "2",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         2
+        ]
+       ]
+      }
+     },
+     "route_map": {
+      "node": [
+       "route-map"
+      ],
+      "kind": "string",
+      "help": "Specify route-map name to use",
+      "constraint": {
+       "patterns": [
+        "^(?:[-_a-zA-Z0-9][\\w\\-\\.\\+]*)$"
+       ],
+       "message": "Name of route-map can only contain alpha-numeric letters, hyphen and underscores"
+      }
+     }
+    }
+   },
+   "redistribute_isis": {
+    "node": [
+     "redistribute",
+     "isis"
+    ],
+    "kind": "object",
+    "help": "Redistribute IS-IS routes",
+    "constraint": {},
+    "children": {
+     "metric": {
+      "node": [
+       "metric"
+      ],
+      "kind": "int",
+      "help": "OSPF default metric",
+      "constraint": {
+       "ranges": [
+        [
+         0,
+         16777214
+        ]
+       ]
+      }
+     },
+     "metric_type": {
+      "node": [
+       "metric-type"
+      ],
+      "kind": "int",
+      "help": "OSPF metric type for default routes",
+      "default": "2",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         2
+        ]
+       ]
+      }
+     },
+     "route_map": {
+      "node": [
+       "route-map"
+      ],
+      "kind": "string",
+      "help": "Specify route-map name to use",
+      "constraint": {
+       "patterns": [
+        "^(?:[-_a-zA-Z0-9][\\w\\-\\.\\+]*)$"
+       ],
+       "message": "Name of route-map can only contain alpha-numeric letters, hyphen and underscores"
+      }
+     }
+    }
+   },
+   "redistribute_kernel": {
+    "node": [
+     "redistribute",
+     "kernel"
+    ],
+    "kind": "object",
+    "help": "Redistribute Kernel routes",
+    "constraint": {},
+    "children": {
+     "metric": {
+      "node": [
+       "metric"
+      ],
+      "kind": "int",
+      "help": "OSPF default metric",
+      "constraint": {
+       "ranges": [
+        [
+         0,
+         16777214
+        ]
+       ]
+      }
+     },
+     "metric_type": {
+      "node": [
+       "metric-type"
+      ],
+      "kind": "int",
+      "help": "OSPF metric type for default routes",
+      "default": "2",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         2
+        ]
+       ]
+      }
+     },
+     "route_map": {
+      "node": [
+       "route-map"
+      ],
+      "kind": "string",
+      "help": "Specify route-map name to use",
+      "constraint": {
+       "patterns": [
+        "^(?:[-_a-zA-Z0-9][\\w\\-\\.\\+]*)$"
+       ],
+       "message": "Name of route-map can only contain alpha-numeric letters, hyphen and underscores"
+      }
+     }
+    }
+   },
+   "redistribute_nhrp": {
+    "node": [
+     "redistribute",
+     "nhrp"
+    ],
+    "kind": "object",
+    "help": "",
+    "constraint": {},
+    "children": {
+     "metric": {
+      "node": [
+       "metric"
+      ],
+      "kind": "int",
+      "help": "Metric of the routes",
+      "constraint": {}
+     },
+     "metric_type": {
+      "node": [
+       "metric-type"
+      ],
+      "kind": "int",
+      "help": "OSPF metric type: 1 or 2",
+      "default": "2",
+      "constraint": {}
+     },
+     "route_map": {
+      "node": [
+       "route-map"
+      ],
+      "kind": "string",
+      "help": "Name of the route map",
+      "constraint": {}
+     }
+    }
+   },
+   "redistribute_rip": {
+    "node": [
+     "redistribute",
+     "rip"
+    ],
+    "kind": "object",
+    "help": "Redistribute RIP routes",
+    "constraint": {},
+    "children": {
+     "metric": {
+      "node": [
+       "metric"
+      ],
+      "kind": "int",
+      "help": "OSPF default metric",
+      "constraint": {
+       "ranges": [
+        [
+         0,
+         16777214
+        ]
+       ]
+      }
+     },
+     "metric_type": {
+      "node": [
+       "metric-type"
+      ],
+      "kind": "int",
+      "help": "OSPF metric type for default routes",
+      "default": "2",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         2
+        ]
+       ]
+      }
+     },
+     "route_map": {
+      "node": [
+       "route-map"
+      ],
+      "kind": "string",
+      "help": "Specify route-map name to use",
+      "constraint": {
+       "patterns": [
+        "^(?:[-_a-zA-Z0-9][\\w\\-\\.\\+]*)$"
+       ],
+       "message": "Name of route-map can only contain alpha-numeric letters, hyphen and underscores"
+      }
+     }
+    }
+   },
+   "redistribute_static": {
+    "node": [
+     "redistribute",
+     "static"
+    ],
+    "kind": "object",
+    "help": "Redistribute statically configured routes",
+    "constraint": {},
+    "children": {
+     "metric": {
+      "node": [
+       "metric"
+      ],
+      "kind": "int",
+      "help": "OSPF default metric",
+      "constraint": {
+       "ranges": [
+        [
+         0,
+         16777214
+        ]
+       ]
+      }
+     },
+     "metric_type": {
+      "node": [
+       "metric-type"
+      ],
+      "kind": "int",
+      "help": "OSPF metric type for default routes",
+      "default": "2",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         2
+        ]
+       ]
+      }
+     },
+     "route_map": {
+      "node": [
+       "route-map"
+      ],
+      "kind": "string",
+      "help": "Specify route-map name to use",
+      "constraint": {
+       "patterns": [
+        "^(?:[-_a-zA-Z0-9][\\w\\-\\.\\+]*)$"
+       ],
+       "message": "Name of route-map can only contain alpha-numeric letters, hyphen and underscores"
+      }
+     }
+    }
+   },
+   "redistribute_table": {
+    "node": [
+     "redistribute",
+     "table"
+    ],
+    "kind": "map",
+    "help": "Redistribute non-main Kernel Routing Table",
+    "constraint": {},
+    "key": {},
+    "children": {
+     "metric": {
+      "node": [
+       "metric"
+      ],
+      "kind": "int",
+      "help": "OSPF default metric",
+      "constraint": {
+       "ranges": [
+        [
+         0,
+         16777214
+        ]
+       ]
+      }
+     },
+     "metric_type": {
+      "node": [
+       "metric-type"
+      ],
+      "kind": "int",
+      "help": "OSPF metric type for default routes",
+      "default": "2",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         2
+        ]
+       ]
+      }
+     },
+     "route_map": {
+      "node": [
+       "route-map"
+      ],
+      "kind": "string",
+      "help": "Specify route-map name to use",
+      "constraint": {
+       "patterns": [
+        "^(?:[-_a-zA-Z0-9][\\w\\-\\.\\+]*)$"
+       ],
+       "message": "Name of route-map can only contain alpha-numeric letters, hyphen and underscores"
+      }
+     }
+    }
+   },
+   "refresh_timers": {
+    "node": [
+     "refresh",
+     "timers"
+    ],
+    "kind": "int",
+    "help": "Refresh timer",
+    "constraint": {
+     "ranges": [
+      [
+       10,
+       1800
+      ]
+     ]
+    }
+   },
+   "summary_addresses": {
+    "node": [
+     "summary-address"
+    ],
+    "kind": "map",
+    "help": "External summary address",
+    "constraint": {},
+    "key": {
+     "validators": [
+      {
+       "name": "ipv4-prefix"
+      }
+     ]
+    },
+    "children": {
+     "no_advertise": {
+      "node": [
+       "no-advertise"
+      ],
+      "kind": "flag",
+      "help": "Don not advertise summary route",
+      "constraint": {}
+     },
+     "tag": {
+      "node": [
+       "tag"
+      ],
+      "kind": "int",
+      "help": "Router tag",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         4294967295
+        ]
+       ]
+      }
+     }
+    }
+   },
+   "timers_throttle_spf_delay": {
+    "node": [
+     "timers",
+     "throttle",
+     "spf",
+     "delay"
+    ],
+    "kind": "int",
+    "help": "Delay from the first change received to SPF calculation",
+    "default": "200",
+    "constraint": {
+     "ranges": [
+      [
+       0,
+       600000
+      ]
+     ]
+    }
+   },
+   "timers_throttle_spf_initial_holdtime": {
+    "node": [
+     "timers",
+     "throttle",
+     "spf",
+     "initial-holdtime"
+    ],
+    "kind": "int",
+    "help": "Initial hold time between consecutive SPF calculations",
+    "default": "1000",
+    "constraint": {
+     "ranges": [
+      [
+       0,
+       600000
+      ]
+     ]
+    }
+   },
+   "timers_throttle_spf_max_holdtime": {
+    "node": [
+     "timers",
+     "throttle",
+     "spf",
+     "max-holdtime"
+    ],
+    "kind": "int",
+    "help": "Maximum hold time",
+    "default": "10000",
+    "constraint": {
+     "ranges": [
+      [
+       0,
+       600000
+      ]
+     ]
+    }
+   }
+  }
+ },
+ {
+  "name": "vyos_ospfv3",
+  "path": [
+   "protocols",
+   "ospfv3"
+  ],
+  "help": "Open Shortest Path First (OSPF) for IPv6",
+  "keys": [],
+  "attributes": {
+   "areas": {
+    "node": [
+     "area"
+    ],
+    "kind": "map",
+    "help": "OSPFv3 Area",
+    "constraint": {},
+    "key": {
+     "ranges": [
+      [
+       0,
+       4294967295
+      ]
+     ],
+     "validators": [
+      {
+       "name": "ip-address"
+      }
+     ]
+    },
+    "children": {
+     "area_type_nssa": {
+      "node": [
+       "area-type",
+       "nssa"
+      ],
+      "kind": "object",
+      "help": "NSSA OSPFv3 area",
+      "constraint": {},
+      "children": {
+       "default_information_originate": {
+        "node": [
+         "default-information-originate"
+        ],
+        "kind": "flag",
+        "help": "Originate Type 7 default into NSSA area",
+        "constraint": {}
+       },
+       "no_summary": {
+        "node": [
+         "no-summary"
+        ],
+        "kind": "flag",
+        "help": "Do not inject inter-area routes into the stub",
+        "constraint": {}
+       }
+      }
+     },
+     "area_type_stub": {
+      "node": [
+       "area-type",
+       "stub"
+      ],
+      "kind": "object",
+      "help": "Stub OSPFv3 area",
+      "constraint": {},
+      "children": {
+       "no_summary": {
+        "node": [
+         "no-summary"
+        ],
+        "kind": "flag",
+        "help": "Do not inject inter-area routes into the stub",
+        "constraint": {}
+       }
+      }
+     },
+     "export_list": {
+      "node": [
+       "export-list"
+      ],
+      "kind": "string",
+      "help": "Name of export-list",
+      "constraint": {}
+     },
+     "import_list": {
+      "node": [
+       "import-list"
+      ],
+      "kind": "string",
+      "help": "Name of import-list",
+      "constraint": {}
+     },
+     "ranges": {
+      "node": [
+       "range"
+      ],
+      "kind": "map",
+      "help": "Specify IPv6 prefix (border routers only)",
+      "constraint": {},
+      "key": {
+       "validators": [
+        {
+         "name": "ipv6-prefix"
+        }
+       ]
+      },
+      "children": {
+       "advertise": {
+        "node": [
+         "advertise"
+        ],
+        "kind": "flag",
+        "help": "Advertise this range",
+        "constraint": {}
+       },
+       "not_advertise": {
+        "node": [
+         "not-advertise"
+        ],
+        "kind": "flag",
+        "help": "Do not advertise this range",
+        "constraint": {}
+       }
+      }
+     }
+    }
+   },
+   "auto_cost_reference_bandwidth": {
+    "node": [
+     "auto-cost",
+     "reference-bandwidth"
+    ],
+    "kind": "int",
+    "help": "Reference bandwidth method to assign cost",
+    "default": "100",
+    "constraint": {
+     "ranges": [
+      [
+       1,
+       4294967
+      ]
+     ]
+    }
+   },
+   "default_information_originate": {
+    "node": [
+     "default-information",
+     "originate"
+    ],
+    "kind": "object",
+    "help": "Distribute a default route",
+    "constraint": {},
+    "children": {
+     "always": {
+      "node": [
+       "always"
+      ],
+      "kind": "flag",
+      "help": "Always advertise a default route",
+      "constraint": {}
+     },
+     "metric": {
+      "node": [
+       "metric"
+      ],
+      "kind": "int",
+      "help": "OSPF default metric",
+      "constraint": {
+       "ranges": [
+        [
+         0,
+         16777214
+        ]
+       ]
+      }
+     },
+     "metric_type": {
+      "node": [
+       "metric-type"
+      ],
+      "kind": "int",
+      "help": "OSPF metric type for default routes",
+      "default": "2",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         2
+        ]
+       ]
+      }
+     },
+     "route_map": {
+      "node": [
+       "route-map"
+      ],
+      "kind": "string",
+      "help": "Specify route-map name to use",
+      "constraint": {
+       "patterns": [
+        "^(?:[-_a-zA-Z0-9][\\w\\-\\.\\+]*)$"
+       ],
+       "message": "Name of route-map can only contain alpha-numeric letters, hyphen and underscores"
+      }
+     }
+    }
+   },
+   "distance_global": {
+    "node": [
+     "distance",
+     "global"
+    ],
+    "kind": "int",
+    "help": "Administrative distance",
+    "constraint": {
+     "ranges": [
+      [
+       1,
+       255
+      ]
+     ]
+    }
+   },
+   "distance_ospfv3_external": {
+    "node": [
+     "distance",
+     "ospfv3",
+     "external"
+    ],
+    "kind": "int",
+    "help": "Distance for external routes",
+    "constraint": {
+     "ranges": [
+      [
+       1,
+       255
+      ]
+     ]
+    }
+   },
+   "distance_ospfv3_inter_area": {
+    "node": [
+     "distance",
+     "ospfv3",
+     "inter-area"
+    ],
+    "kind": "int",
+    "help": "Distance for inter-area routes",
+    "constraint": {
+     "ranges": [
+      [
+       1,
+       255
+      ]
+     ]
+    }
+   },
+   "distance_ospfv3_intra_area": {
+    "node": [
+     "distance",
+     "ospfv3",
+     "intra-area"
+    ],
+    "kind": "int",
+    "help": "Distance for intra-area routes",
+    "constraint": {
+     "ranges": [
+      [
+       1,
+       255
+      ]
+     ]
+    }
+   },
+   "graceful_restart": {
+    "node": [
+     "graceful-restart"
+    ],
+    "kind": "object",
+    "help": "Graceful Restart",
+    "constraint": {},
+    "children": {
+     "grace_period": {
+      "node": [
+       "grace-period"
+      ],
+      "kind": "int",
+      "help": "Maximum length of the grace period",
+      "default": "120",
+      "constraint": {
+       "ranges": [
+        [
+         5,
+         1800
+        ]
+       ]
+      }
+     },
+     "helper_enable": {
+      "node": [
+       "helper",
+       "enable"
+      ],
+      "kind": "object",
+      "help": "Enable helper support",
+      "constraint": {},
+      "children": {
+       "router_ids": {
+        "node": [
+         "router-id"
+        ],
+        "kind": "set",
+        "help": "Advertising Router-ID",
+        "constraint": {
+         "validators": [
+          {
+           "name": "ipv4-address"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "helper_lsa_check_disable": {
+      "node": [
+       "helper",
+       "lsa-check-disable"
+      ],
+      "kind": "flag",
+      "help": "Disable strict LSA check",
+      "constraint": {}
+     },
+     "helper_planned_only": {
+      "node": [
+       "helper",
+       "planned-only"
+      ],
+      "kind": "flag",
+      "help": "Supported only planned restart",
+      "constraint": {}
+     },
+     "helper_supported_grace_time": {
+      "node": [
+       "helper",
+       "supported-grace-time"
+      ],
+      "kind": "int",
+      "help": "Supported grace timer",
+      "constraint": {
+       "ranges": [
+        [
+         10,
+         1800
+        ]
+       ]
+      }
+     }
+    }
+   },
+   "interfaces": {
+    "node": [
+     "interface"
+    ],
+    "kind": "map",
+    "help": "Enable routing on an IPv6 interface",
+    "constraint": {},
+    "key": {},
+    "children": {
+     "area": {
+      "node": [
+       "area"
+      ],
+      "kind": "string",
+      "help": "Enable OSPF on this interface",
+      "constraint": {
+       "ranges": [
+        [
+         0,
+         4294967295
+        ]
+       ],
+       "validators": [
+        {
+         "name": "ip-address"
+        }
+       ]
+      }
+     },
+     "bfd": {
+      "node": [
+       "bfd"
+      ],
+      "kind": "object",
+      "help": "Enable Bidirectional Forwarding Detection (BFD)",
+      "constraint": {},
+      "children": {
+       "profile": {
+        "node": [
+         "profile"
+        ],
+        "kind": "string",
+        "help": "Use settings from BFD profile",
+        "constraint": {}
+       }
+      }
+     },
+     "cost": {
+      "node": [
+       "cost"
+      ],
+      "kind": "int",
+      "help": "Interface cost",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         65535
+        ]
+       ]
+      }
+     },
+     "dead_interval": {
+      "node": [
+       "dead-interval"
+      ],
+      "kind": "int",
+      "help": "Interval after which a neighbor is declared dead",
+      "default": "40",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         65535
+        ]
+       ]
+      }
+     },
+     "hello_interval": {
+      "node": [
+       "hello-interval"
+      ],
+      "kind": "int",
+      "help": "Interval between hello packets",
+      "default": "10",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         65535
+        ]
+       ]
+      }
+     },
+     "ifmtu": {
+      "node": [
+       "ifmtu"
+      ],
+      "kind": "int",
+      "help": "Interface MTU",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         65535
+        ]
+       ]
+      }
+     },
+     "instance_id": {
+      "node": [
+       "instance-id"
+      ],
+      "kind": "int",
+      "help": "Instance ID",
+      "default": "0",
+      "constraint": {
+       "ranges": [
+        [
+         0,
+         255
+        ]
+       ]
+      }
+     },
+     "mtu_ignore": {
+      "node": [
+       "mtu-ignore"
+      ],
+      "kind": "flag",
+      "help": "Disable Maximum Transmission Unit (MTU) mismatch detection",
+      "constraint": {}
+     },
+     "network": {
+      "node": [
+       "network"
+      ],
+      "kind": "string",
+      "help": "Network type",
+      "constraint": {
+       "patterns": [
+        "^(?:(broadcast|point-to-point))$"
+       ],
+       "message": "Must be broadcast or point-to-point"
+      }
+     },
+     "passive": {
+      "node": [
+       "passive"
+      ],
+      "kind": "flag",
+      "help": "Configure passive mode for interface",
+      "constraint": {}
+     },
+     "priority": {
+      "node": [
+       "priority"
+      ],
+      "kind": "int",
+      "help": "Router priority",
+      "default": "1",
+      "constraint": {
+       "ranges": [
+        [
+         0,
+         255
+        ]
+       ]
+      }
+     },
+     "retransmit_interval": {
+      "node": [
+       "retransmit-interval"
+      ],
+      "kind": "int",
+      "help": "Interval between retransmitting lost link state advertisements",
+      "default": "5",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         65535
+        ]
+       ]
+      }
+     },
+     "transmit_delay": {
+      "node": [
+       "transmit-delay"
+      ],
+      "kind": "int",
+      "help": "Link state transmit delay",
+      "default": "1",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         65535
+        ]
+       ]
+      }
+     }
+    }
+   },
+   "log_adjacency_changes": {
+    "node": [
+     "log-adjacency-changes"
+    ],
+    "kind": "object",
+    "help": "Log adjacency state changes",
+    "constraint": {},
+    "children": {
+     "detail": {
+      "node": [
+       "detail"
+      ],
+      "kind": "flag",
+      "help": "Log all state changes",
+      "constraint": {}
+     }
+    }
+   },
+   "parameters_router_id": {
+    "node": [
+     "parameters",
+     "router-id"
+    ],
+    "kind": "string",
+    "help": "Override default router identifier",
+    "constraint": {
+     "validators": [
+      {
+       "name": "ipv4-address"
+      }
+     ]
+    }
+   },
+   "redistribute_babel": {
+    "node": [
+     "redistribute",
+     "babel"
+    ],
+    "kind": "object",
+    "help": "Redistribute Babel routes",
+    "constraint": {},
+    "children": {
+     "metric": {
+      "node": [
+       "metric"
+      ],
+      "kind": "int",
+      "help": "OSPF default metric",
+      "constraint": {
+       "ranges": [
+        [
+         0,
+         16777214
+        ]
+       ]
+      }
+     },
+     "metric_type": {
+      "node": [
+       "metric-type"
+      ],
+      "kind": "int",
+      "help": "OSPF metric type for default routes",
+      "default": "2",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         2
+        ]
+       ]
+      }
+     },
+     "route_map": {
+      "node": [
+       "route-map"
+      ],
+      "kind": "string",
+      "help": "Specify route-map name to use",
+      "constraint": {
+       "patterns": [
+        "^(?:[-_a-zA-Z0-9][\\w\\-\\.\\+]*)$"
+       ],
+       "message": "Name of route-map can only contain alpha-numeric letters, hyphen and underscores"
+      }
+     }
+    }
+   },
+   "redistribute_bgp": {
+    "node": [
+     "redistribute",
+     "bgp"
+    ],
+    "kind": "object",
+    "help": "Redistribute BGP routes",
+    "constraint": {},
+    "children": {
+     "metric": {
+      "node": [
+       "metric"
+      ],
+      "kind": "int",
+      "help": "OSPF default metric",
+      "constraint": {
+       "ranges": [
+        [
+         0,
+         16777214
+        ]
+       ]
+      }
+     },
+     "metric_type": {
+      "node": [
+       "metric-type"
+      ],
+      "kind": "int",
+      "help": "OSPF metric type for default routes",
+      "default": "2",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         2
+        ]
+       ]
+      }
+     },
+     "route_map": {
+      "node": [
+       "route-map"
+      ],
+      "kind": "string",
+      "help": "Specify route-map name to use",
+      "constraint": {
+       "patterns": [
+        "^(?:[-_a-zA-Z0-9][\\w\\-\\.\\+]*)$"
+       ],
+       "message": "Name of route-map can only contain alpha-numeric letters, hyphen and underscores"
+      }
+     }
+    }
+   },
+   "redistribute_connected": {
+    "node": [
+     "redistribute",
+     "connected"
+    ],
+    "kind": "object",
+    "help": "Redistribute connected routes",
+    "constraint": {},
+    "children": {
+     "metric": {
+      "node": [
+       "metric"
+      ],
+      "kind": "int",
+      "help": "OSPF default metric",
+      "constraint": {
+       "ranges": [
+        [
+         0,
+         16777214
+        ]
+       ]
+      }
+     },
+     "metric_type": {
+      "node": [
+       "metric-type"
+      ],
+      "kind": "int",
+      "help": "OSPF metric type for default routes",
+      "default": "2",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         2
+        ]
+       ]
+      }
+     },
+     "route_map": {
+      "node": [
+       "route-map"
+      ],
+      "kind": "string",
+      "help": "Specify route-map name to use",
+      "constraint": {
+       "patterns": [
+        "^(?:[-_a-zA-Z0-9][\\w\\-\\.\\+]*)$"
+       ],
+       "message": "Name of route-map can only contain alpha-numeric letters, hyphen and underscores"
+      }
+     }
+    }
+   },
+   "redistribute_isis": {
+    "node": [
+     "redistribute",
+     "isis"
+    ],
+    "kind": "object",
+    "help": "Redistribute IS-IS routes",
+    "constraint": {},
+    "children": {
+     "metric": {
+      "node": [
+       "metric"
+      ],
+      "kind": "int",
+      "help": "OSPF default metric",
+      "constraint": {
+       "ranges": [
+        [
+         0,
+         16777214
+        ]
+       ]
+      }
+     },
+     "metric_type": {
+      "node": [
+       "metric-type"
+      ],
+      "kind": "int",
+      "help": "OSPF metric type for default routes",
+      "default": "2",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         2
+        ]
+       ]
+      }
+     },
+     "route_map": {
+      "node": [
+       "route-map"
+      ],
+      "kind": "string",
+      "help": "Specify route-map name to use",
+      "constraint": {
+       "patterns": [
+        "^(?:[-_a-zA-Z0-9][\\w\\-\\.\\+]*)$"
+       ],
+       "message": "Name of route-map can only contain alpha-numeric letters, hyphen and underscores"
+      }
+     }
+    }
+   },
+   "redistribute_kernel": {
+    "node": [
+     "redistribute",
+     "kernel"
+    ],
+    "kind": "object",
+    "help": "Redistribute kernel routes",
+    "constraint": {},
+    "children": {
+     "metric": {
+      "node": [
+       "metric"
+      ],
+      "kind": "int",
+      "help": "OSPF default metric",
+      "constraint": {
+       "ranges": [
+        [
+         0,
+         16777214
+        ]
+       ]
+      }
+     },
+     "metric_type": {
+      "node": [
+       "metric-type"
+      ],
+      "kind": "int",
+      "help": "OSPF metric type for default routes",
+      "default": "2",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         2
+        ]
+       ]
+      }
+     },
+     "route_map": {
+      "node": [
+       "route-map"
+      ],
+      "kind": "string",
+      "help": "Specify route-map name to use",
+      "constraint": {
+       "patterns": [
+        "^(?:[-_a-zA-Z0-9][\\w\\-\\.\\+]*)$"
+       ],
+       "message": "Name of route-map can only contain alpha-numeric letters, hyphen and underscores"
+      }
+     }
+    }
+   },
+   "redistribute_ripng": {
+    "node": [
+     "redistribute",
+     "ripng"
+    ],
+    "kind": "object",
+    "help": "Redistribute RIPNG routes",
+    "constraint": {},
+    "children": {
+     "metric": {
+      "node": [
+       "metric"
+      ],
+      "kind": "int",
+      "help": "OSPF default metric",
+      "constraint": {
+       "ranges": [
+        [
+         0,
+         16777214
+        ]
+       ]
+      }
+     },
+     "metric_type": {
+      "node": [
+       "metric-type"
+      ],
+      "kind": "int",
+      "help": "OSPF metric type for default routes",
+      "default": "2",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         2
+        ]
+       ]
+      }
+     },
+     "route_map": {
+      "node": [
+       "route-map"
+      ],
+      "kind": "string",
+      "help": "Specify route-map name to use",
+      "constraint": {
+       "patterns": [
+        "^(?:[-_a-zA-Z0-9][\\w\\-\\.\\+]*)$"
+       ],
+       "message": "Name of route-map can only contain alpha-numeric letters, hyphen and underscores"
+      }
+     }
+    }
+   },
+   "redistribute_static": {
+    "node": [
+     "redistribute",
+     "static"
+    ],
+    "kind": "object",
+    "help": "Redistribute static routes",
+    "constraint": {},
+    "children": {
+     "metric": {
+      "node": [
+       "metric"
+      ],
+      "kind": "int",
+      "help": "OSPF default metric",
+      "constraint": {
+       "ranges": [
+        [
+         0,
+         16777214
+        ]
+       ]
+      }
+     },
+     "metric_type": {
+      "node": [
+       "metric-type"
+      ],
+      "kind": "int",
+      "help": "OSPF metric type for default routes",
+      "default": "2",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         2
+        ]
+       ]
+      }
+     },
+     "route_map": {
+      "node": [
+       "route-map"
+      ],
+      "kind": "string",
+      "help": "Specify route-map name to use",
+      "constraint": {
+       "patterns": [
+        "^(?:[-_a-zA-Z0-9][\\w\\-\\.\\+]*)$"
+       ],
+       "message": "Name of route-map can only contain alpha-numeric letters, hyphen and underscores"
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "vyos_pki_ca",
+  "path": [
+   "pki",
+   "ca",
+   "{name}"
+  ],
+  "help": "Certificate Authority",
+  "keys": [
+   {
+    "name": "name",
+    "help": "Certificate Authority",
+    "constraint": {
+     "patterns": [
+      "^(?:[-_a-zA-Z0-9][\\w\\-\\.\\+]*)$"
+     ]
+    }
+   }
+  ],
+  "attributes": {
+   "certificate": {
+    "node": [
+     "certificate"
+    ],
+    "kind": "string",
+    "help": "Certificate in PEM format",
+    "constraint": {}
+   },
+   "crls": {
+    "node": [
+     "crl"
+    ],
+    "kind": "set",
+    "help": "Certificate revocation list in PEM format",
+    "constraint": {}
+   },
+   "description": {
+    "node": [
+     "description"
+    ],
+    "kind": "string",
+    "help": "Description",
+    "constraint": {
+     "patterns": [
+      "^(?:.{0,255})$"
+     ],
+     "message": "Description too long (limit 255 characters)"
+    }
+   },
+   "private_key": {
+    "node": [
+     "private",
+     "key"
+    ],
+    "kind": "string",
+    "sensitive": true,
+    "help": "Private key in PEM format",
+    "constraint": {}
+   },
+   "private_password_protected": {
+    "node": [
+     "private",
+     "password-protected"
+    ],
+    "kind": "flag",
+    "help": "Private key portion is password protected",
+    "constraint": {}
+   },
+   "revoke": {
+    "node": [
+     "revoke"
+    ],
+    "kind": "flag",
+    "help": "Include certificate in parent CRL",
+    "constraint": {}
+   },
+   "system_install": {
+    "node": [
+     "system-install"
+    ],
+    "kind": "flag",
+    "help": "Add this certificate authority to the trusted certificates of the operating system",
+    "constraint": {}
+   }
+  }
+ },
+ {
+  "name": "vyos_pki_certificate",
+  "path": [
+   "pki",
+   "certificate",
+   "{name}"
+  ],
+  "help": "Certificate",
+  "keys": [
+   {
+    "name": "name",
+    "help": "Certificate",
+    "constraint": {
+     "patterns": [
+      "^(?:[-_a-zA-Z0-9][\\w\\-\\.\\+]*)$"
+     ]
+    }
+   }
+  ],
+  "attributes": {
+   "acme": {
+    "node": [
+     "acme"
+    ],
+    "kind": "object",
+    "help": "Automatic Certificate Management Environment (ACME) request",
+    "constraint": {},
+    "children": {
+     "domain_names": {
+      "node": [
+       "domain-name"
+      ],
+      "kind": "set",
+      "help": "Domain Name",
+      "constraint": {
+       "validators": [
+        {
+         "name": "fqdn"
+        }
+       ],
+       "message": "Invalid domain name (RFC 1123 section 2). May only contain letters, numbers and .-_"
+      }
+     },
+     "email": {
+      "node": [
+       "email"
+      ],
+      "kind": "string",
+      "help": "Email address to associate with certificate",
+      "constraint": {
+       "patterns": [
+        "^(?:[^\\s@]+@([^\\s@.,]+\\.)+[^\\s@.,]{2,})$"
+       ]
+      }
+     },
+     "listen_address": {
+      "node": [
+       "listen-address"
+      ],
+      "kind": "string",
+      "help": "Local IPv4 addresses to listen on",
+      "constraint": {
+       "validators": [
+        {
+         "name": "ipv4-address"
+        }
+       ]
+      }
+     },
+     "rsa_key_size": {
+      "node": [
+       "rsa-key-size"
+      ],
+      "kind": "string",
+      "help": "Size of the RSA key",
+      "default": "2048",
+      "constraint": {
+       "patterns": [
+        "^(?:(2048|3072|4096))$"
+       ]
+      }
+     },
+     "url": {
+      "node": [
+       "url"
+      ],
+      "kind": "string",
+      "help": "Remote URL",
+      "default": "https://acme-v02.api.letsencrypt.org/directory",
+      "constraint": {}
+     }
+    }
+   },
+   "certificate": {
+    "node": [
+     "certificate"
+    ],
+    "kind": "string",
+    "help": "Certificate in PEM format",
+    "constraint": {}
+   },
+   "description": {
+    "node": [
+     "description"
+    ],
+    "kind": "string",
+    "help": "Description",
+    "constraint": {
+     "patterns": [
+      "^(?:.{0,255})$"
+     ],
+     "message": "Description too long (limit 255 characters)"
+    }
+   },
+   "private_key": {
+    "node": [
+     "private",
+     "key"
+    ],
+    "kind": "string",
+    "sensitive": true,
+    "help": "Private key in PEM format",
+    "constraint": {}
+   },
+   "private_password_protected": {
+    "node": [
+     "private",
+     "password-protected"
+    ],
+    "kind": "flag",
+    "help": "Private key portion is password protected",
+    "constraint": {}
+   },
+   "revoke": {
+    "node": [
+     "revoke"
+    ],
+    "kind": "flag",
+    "help": "Include certificate in parent CRL",
+    "constraint": {}
+   }
+  }
+ },
+ {
+  "name": "vyos_pki_dh",
+  "path": [
+   "pki",
+   "dh",
+   "{name}"
+  ],
+  "help": "Diffie-Hellman parameters",
+  "keys": [
+   {
+    "name": "name",
+    "help": "Diffie-Hellman parameters",
+    "constraint": {
+     "patterns": [
+      "^(?:[-_a-zA-Z0-9][\\w\\-\\.\\+]*)$"
+     ]
+    }
+   }
+  ],
+  "attributes": {
+   "parameters": {
+    "node": [
+     "parameters"
+    ],
+    "kind": "string",
+    "required": true,
+    "help": "DH parameters in PEM format",
+    "constraint": {}
+   }
+  }
+ },
+ {
+  "name": "vyos_pki_key_pair",
+  "path": [
+   "pki",
+   "key-pair",
+   "{name}"
+  ],
+  "help": "Public and private keys",
+  "keys": [
+   {
+    "name": "name",
+    "help": "Public and private keys",
+    "constraint": {}
+   }
+  ],
+  "attributes": {
+   "private_key": {
+    "node": [
+     "private",
+     "key"
+    ],
+    "kind": "string",
+    "sensitive": true,
+    "help": "Private key in PEM format",
+    "constraint": {}
+   },
+   "private_password_protected": {
+    "node": [
+     "private",
+     "password-protected"
+    ],
+    "kind": "flag",
+    "help": "Private key portion is password protected",
+    "constraint": {}
+   },
+   "public_key": {
+    "node": [
+     "public",
+     "key"
+    ],
+    "kind": "string",
+    "help": "Public key in PEM format",
+    "constraint": {}
+   }
+  }
+ },
+ {
+  "name": "vyos_pki_openssh",
+  "path": [
+   "pki",
+   "openssh",
+   "{name}"
+  ],
+  "help": "OpenSSH public and private keys",
+  "keys": [
+   {
+    "name": "name",
+    "help": "OpenSSH public and private keys",
+    "constraint": {}
+   }
+  ],
+  "attributes": {
+   "private_key": {
+    "node": [
+     "private",
+     "key"
+    ],
+    "kind": "string",
+    "sensitive": true,
+    "help": "Private key in PEM format",
+    "constraint": {}
+   },
+   "private_password_protected": {
+    "node": [
+     "private",
+     "password-protected"
+    ],
+    "kind": "flag",
+    "help": "Private key portion is password protected",
+    "constraint": {}
+   },
+   "public_key": {
+    "node": [
+     "public",
+     "key"
+    ],
+    "kind": "string",
+    "help": "Public key in PEM format",
+    "constraint": {}
+   },
+   "public_type": {
+    "node": [
+     "public",
+     "type"
+    ],
+    "kind": "string",
+    "help": "SSH public key type",
+    "constraint": {
+     "patterns": [
+      "^(?:(ssh-rsa))$"
+     ]
+    }
+   }
+  }
+ },
+ {
   "name": "vyos_prefix_list",
   "path": [
    "policy",
@@ -30694,6 +33836,760 @@
   }
  },
  {
+  "name": "vyos_vrf",
+  "path": [
+   "vrf",
+   "name",
+   "{name}"
+  ],
+  "help": "Virtual Routing and Forwarding instance",
+  "keys": [
+   {
+    "name": "name",
+    "help": "Virtual Routing and Forwarding instance",
+    "constraint": {
+     "validators": [
+      {
+       "name": "vrf-name"
+      }
+     ],
+     "message": "VRF instance name must be 15 characters or less and can not be named as regular network interfaces. A name must starts from a letter."
+    }
+   }
+  ],
+  "attributes": {
+   "description": {
+    "node": [
+     "description"
+    ],
+    "kind": "string",
+    "help": "Description",
+    "constraint": {
+     "patterns": [
+      "^(?:.{0,255})$"
+     ],
+     "message": "Description too long (limit 255 characters)"
+    }
+   },
+   "disable": {
+    "node": [
+     "disable"
+    ],
+    "kind": "flag",
+    "help": "Administratively disable interface",
+    "constraint": {}
+   },
+   "ip_disable_forwarding": {
+    "node": [
+     "ip",
+     "disable-forwarding"
+    ],
+    "kind": "flag",
+    "help": "Disable IP forwarding on this interface",
+    "constraint": {}
+   },
+   "ip_nht_no_resolve_via_default": {
+    "node": [
+     "ip",
+     "nht",
+     "no-resolve-via-default"
+    ],
+    "kind": "flag",
+    "help": "Do not resolve via default route",
+    "constraint": {}
+   },
+   "ip_protocol": {
+    "node": [
+     "ip",
+     "protocol"
+    ],
+    "kind": "map",
+    "help": "Filter routing info exchanged between routing protocol and zebra",
+    "constraint": {},
+    "key": {
+     "patterns": [
+      "^(?:(any|babel|bgp|connected|eigrp|isis|kernel|ospf|rip|static|table))$"
+     ]
+    },
+    "children": {
+     "route_map": {
+      "node": [
+       "route-map"
+      ],
+      "kind": "string",
+      "help": "Specify route-map name to use",
+      "constraint": {
+       "patterns": [
+        "^(?:[-_a-zA-Z0-9][\\w\\-\\.\\+]*)$"
+       ],
+       "message": "Name of route-map can only contain alpha-numeric letters, hyphen and underscores"
+      }
+     }
+    }
+   },
+   "ipv6_disable_forwarding": {
+    "node": [
+     "ipv6",
+     "disable-forwarding"
+    ],
+    "kind": "flag",
+    "help": "Disable IP forwarding on this interface",
+    "constraint": {}
+   },
+   "ipv6_nht_no_resolve_via_default": {
+    "node": [
+     "ipv6",
+     "nht",
+     "no-resolve-via-default"
+    ],
+    "kind": "flag",
+    "help": "Do not resolve via default route",
+    "constraint": {}
+   },
+   "ipv6_protocol": {
+    "node": [
+     "ipv6",
+     "protocol"
+    ],
+    "kind": "map",
+    "help": "Filter routing info exchanged between routing protocol and zebra",
+    "constraint": {},
+    "key": {
+     "patterns": [
+      "^(?:(any|babel|bgp|connected|isis|kernel|ospfv3|ripng|static|table))$"
+     ]
+    },
+    "children": {
+     "route_map": {
+      "node": [
+       "route-map"
+      ],
+      "kind": "string",
+      "help": "Specify route-map name to use",
+      "constraint": {
+       "patterns": [
+        "^(?:[-_a-zA-Z0-9][\\w\\-\\.\\+]*)$"
+       ],
+       "message": "Name of route-map can only contain alpha-numeric letters, hyphen and underscores"
+      }
+     }
+    }
+   },
+   "table": {
+    "node": [
+     "table"
+    ],
+    "kind": "int",
+    "required": true,
+    "help": "Routing table associated with this instance",
+    "constraint": {
+     "ranges": [
+      [
+       100,
+       65535
+      ]
+     ],
+     "message": "VRF routing table must be in range from 100 to 65535"
+    }
+   },
+   "vni": {
+    "node": [
+     "vni"
+    ],
+    "kind": "int",
+    "help": "Virtual Network Identifier",
+    "constraint": {
+     "ranges": [
+      [
+       0,
+       16777214
+      ]
+     ]
+    }
+   }
+  },
+  "exclude": [
+   [
+    "protocols"
+   ],
+   [
+    "service"
+   ]
+  ]
+ },
+ {
+  "name": "vyos_vrf_static_route",
+  "path": [
+   "vrf",
+   "name",
+   "{vrf}",
+   "protocols",
+   "static",
+   "route",
+   "{prefix}"
+  ],
+  "help": "Static IPv4 route",
+  "keys": [
+   {
+    "name": "vrf",
+    "help": "Virtual Routing and Forwarding instance",
+    "constraint": {
+     "validators": [
+      {
+       "name": "vrf-name"
+      }
+     ],
+     "message": "VRF instance name must be 15 characters or less and can not be named as regular network interfaces. A name must starts from a letter."
+    }
+   },
+   {
+    "name": "prefix",
+    "help": "Static IPv4 route",
+    "constraint": {
+     "validators": [
+      {
+       "name": "ipv4-prefix"
+      }
+     ]
+    }
+   }
+  ],
+  "attributes": {
+   "blackhole": {
+    "node": [
+     "blackhole"
+    ],
+    "kind": "object",
+    "help": "Silently discard pkts when matched",
+    "constraint": {},
+    "children": {
+     "distance": {
+      "node": [
+       "distance"
+      ],
+      "kind": "int",
+      "help": "Distance for this route",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         255
+        ]
+       ]
+      }
+     },
+     "tag": {
+      "node": [
+       "tag"
+      ],
+      "kind": "int",
+      "help": "Tag value for this route",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         4294967295
+        ]
+       ]
+      }
+     }
+    }
+   },
+   "description": {
+    "node": [
+     "description"
+    ],
+    "kind": "string",
+    "help": "Description",
+    "constraint": {
+     "patterns": [
+      "^(?:.{0,255})$"
+     ],
+     "message": "Description too long (limit 255 characters)"
+    }
+   },
+   "dhcp_interfaces": {
+    "node": [
+     "dhcp-interface"
+    ],
+    "kind": "set",
+    "help": "DHCP interface supplying next-hop IP address",
+    "constraint": {}
+   },
+   "interface": {
+    "node": [
+     "interface"
+    ],
+    "kind": "map",
+    "help": "Next-hop IPv4 router interface",
+    "constraint": {},
+    "key": {},
+    "children": {
+     "disable": {
+      "node": [
+       "disable"
+      ],
+      "kind": "flag",
+      "help": "Disable instance",
+      "constraint": {}
+     },
+     "distance": {
+      "node": [
+       "distance"
+      ],
+      "kind": "int",
+      "help": "Distance for this route",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         255
+        ]
+       ]
+      }
+     },
+     "vrf": {
+      "node": [
+       "vrf"
+      ],
+      "kind": "string",
+      "help": "VRF to leak route",
+      "constraint": {
+       "patterns": [
+        "^(?:(default))$"
+       ],
+       "validators": [
+        {
+         "name": "vrf-name"
+        }
+       ]
+      }
+     }
+    }
+   },
+   "next_hop": {
+    "node": [
+     "next-hop"
+    ],
+    "kind": "map",
+    "help": "Next-hop IPv4 router address",
+    "constraint": {},
+    "key": {
+     "validators": [
+      {
+       "name": "ipv4-address"
+      }
+     ]
+    },
+    "children": {
+     "bfd": {
+      "node": [
+       "bfd"
+      ],
+      "kind": "object",
+      "help": "BFD monitoring",
+      "constraint": {},
+      "children": {
+       "multi_hop_source_address": {
+        "node": [
+         "multi-hop",
+         "source-address"
+        ],
+        "kind": "string",
+        "help": "",
+        "constraint": {}
+       },
+       "profile": {
+        "node": [
+         "profile"
+        ],
+        "kind": "string",
+        "help": "Use settings from BFD profile",
+        "constraint": {}
+       }
+      }
+     },
+     "disable": {
+      "node": [
+       "disable"
+      ],
+      "kind": "flag",
+      "help": "Disable instance",
+      "constraint": {}
+     },
+     "distance": {
+      "node": [
+       "distance"
+      ],
+      "kind": "int",
+      "help": "Distance for this route",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         255
+        ]
+       ]
+      }
+     },
+     "interface": {
+      "node": [
+       "interface"
+      ],
+      "kind": "string",
+      "help": "Gateway interface name",
+      "constraint": {}
+     },
+     "vrf": {
+      "node": [
+       "vrf"
+      ],
+      "kind": "string",
+      "help": "VRF to leak route",
+      "constraint": {
+       "patterns": [
+        "^(?:(default))$"
+       ],
+       "validators": [
+        {
+         "name": "vrf-name"
+        }
+       ]
+      }
+     }
+    }
+   },
+   "reject": {
+    "node": [
+     "reject"
+    ],
+    "kind": "object",
+    "help": "Emit an ICMP unreachable when matched",
+    "constraint": {},
+    "children": {
+     "distance": {
+      "node": [
+       "distance"
+      ],
+      "kind": "int",
+      "help": "Distance for this route",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         255
+        ]
+       ]
+      }
+     },
+     "tag": {
+      "node": [
+       "tag"
+      ],
+      "kind": "int",
+      "help": "Tag value for this route",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         4294967295
+        ]
+       ]
+      }
+     }
+    }
+   }
+  },
+  "prune": [
+   "vrf",
+   "name",
+   "{vrf}",
+   "protocols"
+  ]
+ },
+ {
+  "name": "vyos_vrf_static_route6",
+  "path": [
+   "vrf",
+   "name",
+   "{vrf}",
+   "protocols",
+   "static",
+   "route6",
+   "{prefix}"
+  ],
+  "help": "Static IPv6 route",
+  "keys": [
+   {
+    "name": "vrf",
+    "help": "Virtual Routing and Forwarding instance",
+    "constraint": {
+     "validators": [
+      {
+       "name": "vrf-name"
+      }
+     ],
+     "message": "VRF instance name must be 15 characters or less and can not be named as regular network interfaces. A name must starts from a letter."
+    }
+   },
+   {
+    "name": "prefix",
+    "help": "Static IPv6 route",
+    "constraint": {
+     "validators": [
+      {
+       "name": "ipv6-prefix"
+      }
+     ]
+    }
+   }
+  ],
+  "attributes": {
+   "blackhole": {
+    "node": [
+     "blackhole"
+    ],
+    "kind": "object",
+    "help": "Silently discard pkts when matched",
+    "constraint": {},
+    "children": {
+     "distance": {
+      "node": [
+       "distance"
+      ],
+      "kind": "int",
+      "help": "Distance for this route",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         255
+        ]
+       ]
+      }
+     },
+     "tag": {
+      "node": [
+       "tag"
+      ],
+      "kind": "int",
+      "help": "Tag value for this route",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         4294967295
+        ]
+       ]
+      }
+     }
+    }
+   },
+   "description": {
+    "node": [
+     "description"
+    ],
+    "kind": "string",
+    "help": "Description",
+    "constraint": {
+     "patterns": [
+      "^(?:.{0,255})$"
+     ],
+     "message": "Description too long (limit 255 characters)"
+    }
+   },
+   "interface": {
+    "node": [
+     "interface"
+    ],
+    "kind": "map",
+    "help": "IPv6 gateway interface name",
+    "constraint": {},
+    "key": {},
+    "children": {
+     "disable": {
+      "node": [
+       "disable"
+      ],
+      "kind": "flag",
+      "help": "Disable instance",
+      "constraint": {}
+     },
+     "distance": {
+      "node": [
+       "distance"
+      ],
+      "kind": "int",
+      "help": "Distance for this route",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         255
+        ]
+       ]
+      }
+     },
+     "vrf": {
+      "node": [
+       "vrf"
+      ],
+      "kind": "string",
+      "help": "VRF to leak route",
+      "constraint": {
+       "patterns": [
+        "^(?:(default))$"
+       ],
+       "validators": [
+        {
+         "name": "vrf-name"
+        }
+       ]
+      }
+     }
+    }
+   },
+   "next_hop": {
+    "node": [
+     "next-hop"
+    ],
+    "kind": "map",
+    "help": "IPv6 gateway address",
+    "constraint": {},
+    "key": {
+     "validators": [
+      {
+       "name": "ipv6-address"
+      }
+     ]
+    },
+    "children": {
+     "bfd": {
+      "node": [
+       "bfd"
+      ],
+      "kind": "object",
+      "help": "BFD monitoring",
+      "constraint": {},
+      "children": {
+       "multi_hop_source_address": {
+        "node": [
+         "multi-hop",
+         "source-address"
+        ],
+        "kind": "string",
+        "help": "",
+        "constraint": {}
+       },
+       "profile": {
+        "node": [
+         "profile"
+        ],
+        "kind": "string",
+        "help": "Use settings from BFD profile",
+        "constraint": {}
+       }
+      }
+     },
+     "disable": {
+      "node": [
+       "disable"
+      ],
+      "kind": "flag",
+      "help": "Disable instance",
+      "constraint": {}
+     },
+     "distance": {
+      "node": [
+       "distance"
+      ],
+      "kind": "int",
+      "help": "Distance for this route",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         255
+        ]
+       ]
+      }
+     },
+     "interface": {
+      "node": [
+       "interface"
+      ],
+      "kind": "string",
+      "help": "Gateway interface name",
+      "constraint": {}
+     },
+     "vrf": {
+      "node": [
+       "vrf"
+      ],
+      "kind": "string",
+      "help": "VRF to leak route",
+      "constraint": {
+       "patterns": [
+        "^(?:(default))$"
+       ],
+       "validators": [
+        {
+         "name": "vrf-name"
+        }
+       ]
+      }
+     }
+    }
+   },
+   "reject": {
+    "node": [
+     "reject"
+    ],
+    "kind": "object",
+    "help": "Emit an ICMP unreachable when matched",
+    "constraint": {},
+    "children": {
+     "distance": {
+      "node": [
+       "distance"
+      ],
+      "kind": "int",
+      "help": "Distance for this route",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         255
+        ]
+       ]
+      }
+     },
+     "tag": {
+      "node": [
+       "tag"
+      ],
+      "kind": "int",
+      "help": "Tag value for this route",
+      "constraint": {
+       "ranges": [
+        [
+         1,
+         4294967295
+        ]
+       ]
+      }
+     }
+    }
+   }
+  },
+  "prune": [
+   "vrf",
+   "name",
+   "{vrf}",
+   "protocols"
+  ]
+ },
+ {
   "name": "vyos_vrrp_group",
   "path": [
    "high-availability",
@@ -31221,11 +35117,6 @@
     "help": "Script to run on VRRP state transition to stop",
     "constraint": {}
    }
-  },
-  "prune": [
-   "high-availability",
-   "vrrp",
-   "sync-group"
-  ]
+  }
  }
 ]

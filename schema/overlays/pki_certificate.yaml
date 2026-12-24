@@ -1,0 +1,15 @@
+resource: vyos_pki_certificate
+path: [pki, certificate, "{name}"]
+attributes:
+  acme:
+    attributes:
+      domain-name: { name: domain_names }
+      email: {}
+      listen-address: {}
+      rsa-key-size: { sensitive: false }
+      url: {}
+  certificate: {}
+  description: {}
+  private/key: { sensitive: true }
+  private/password-protected: { sensitive: false }
+  revoke: {}

@@ -1,0 +1,10 @@
+resource: vyos_pki_ca
+path: [pki, ca, "{name}"]
+attributes:
+  certificate: {}
+  crl: { name: crls }
+  description: {}
+  private/key: { sensitive: true }
+  private/password-protected: { sensitive: false }
+  revoke: {}
+  system-install: { help: Add this certificate authority to the trusted certificates of the operating system }
