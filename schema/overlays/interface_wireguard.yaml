@@ -1,0 +1,45 @@
+resource: vyos_interface_wireguard
+path: [interfaces, wireguard, "{name}"]
+attributes:
+  address: { name: addresses }
+  description: {}
+  disable: {}
+  fwmark: {}
+  ip/adjust-mss: {}
+  ip/arp-cache-timeout: {}
+  ip/disable-arp-filter: {}
+  ip/disable-forwarding: {}
+  ip/enable-arp-accept: {}
+  ip/enable-arp-announce: {}
+  ip/enable-arp-ignore: {}
+  ip/enable-directed-broadcast: {}
+  ip/enable-proxy-arp: {}
+  ip/proxy-arp-pvlan: {}
+  ip/source-validation: {}
+  ipv6/accept-dad: {}
+  ipv6/address/autoconf: {}
+  ipv6/address/eui64: {}
+  ipv6/address/no-default-link-local: {}
+  ipv6/adjust-mss: {}
+  ipv6/base-reachable-time: {}
+  ipv6/disable-forwarding: {}
+  ipv6/dup-addr-detect-transmits: {}
+  ipv6/source-validation: {}
+  max-dns-retry: {}
+  mtu: {}
+  peer:
+    name: peers
+    attributes:
+      address: {}
+      allowed-ips: { name: allowed_ips, required: true }
+      description: {}
+      disable: {}
+      host-name: {}
+      persistent-keepalive: {}
+      port: {}
+      preshared-key: { sensitive: true }
+      public-key: { required: true, sensitive: false }
+  per-client-thread: {}
+  port: {}
+  private-key: { required: true, sensitive: true }
+  vrf: {}

@@ -1,0 +1,16 @@
+resource: vyos_ipsec
+path: [vpn, ipsec]
+# The path also contains the groups, the keys and the peers.
+partial: true
+attributes:
+  disable-uniqreqids: {}
+  interface: { name: interfaces }
+  log/level: {}
+  log/subsystem: { name: log_subsystems }
+  options/disable-route-autoinstall: {}
+  options/flexvpn: {}
+  options/interface: {}
+  options/retransmission/attempts: {}
+  options/retransmission/base: {}
+  options/retransmission/timeout: {}
+  options/virtual-ip: {}

@@ -1,0 +1,49 @@
+resource: vyos_interface_tunnel
+path: [interfaces, tunnel, "{name}"]
+attributes:
+  6rd-prefix: { name: sixrd_prefix }
+  6rd-relay-prefix: { name: sixrd_relay_prefix }
+  address: { name: addresses }
+  description: {}
+  disable: {}
+  disable-link-detect: {}
+  enable-multicast: {}
+  encapsulation: { required: true }
+  ip/adjust-mss: {}
+  ip/arp-cache-timeout: {}
+  ip/disable-arp-filter: {}
+  ip/disable-forwarding: {}
+  ip/enable-arp-accept: {}
+  ip/enable-arp-announce: {}
+  ip/enable-arp-ignore: {}
+  ip/enable-directed-broadcast: {}
+  ip/enable-proxy-arp: {}
+  ip/proxy-arp-pvlan: {}
+  ip/source-validation: {}
+  ipv6/accept-dad: {}
+  ipv6/address/autoconf: {}
+  ipv6/address/eui64: {}
+  ipv6/address/no-default-link-local: {}
+  ipv6/adjust-mss: {}
+  ipv6/base-reachable-time: {}
+  ipv6/disable-forwarding: {}
+  ipv6/dup-addr-detect-transmits: {}
+  ipv6/source-validation: {}
+  mtu: {}
+  parameters/erspan/direction: {}
+  parameters/erspan/hw-id: {}
+  parameters/erspan/index: {}
+  parameters/erspan/version: {}
+  parameters/ip/ignore-df: {}
+  parameters/ip/key: { sensitive: false }
+  parameters/ip/no-pmtu-discovery: {}
+  parameters/ip/tos: {}
+  parameters/ip/ttl: {}
+  parameters/ipv6/encaplimit: {}
+  parameters/ipv6/flowlabel: {}
+  parameters/ipv6/hoplimit: {}
+  parameters/ipv6/tclass: {}
+  remote: {}
+  source-address: {}
+  source-interface: {}
+  vrf: {}

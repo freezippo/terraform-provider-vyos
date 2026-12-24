@@ -195,3 +195,18 @@ func TestAccFirewall(t *testing.T) {
 func TestAccZones(t *testing.T) {
 	absent(firewalls(t), []string{"firewall", "zone"}).zones("dum982", "dum983")
 }
+
+func TestAccTunnels(t *testing.T) {
+	absent(ports(t), []string{"interfaces", "wireguard", "wg900"}, []string{"interfaces", "tunnel", "tun900"}).tunnels("dum984")
+}
+
+func TestAccBridge(t *testing.T) {
+	absent(ports(t), []string{"interfaces", "bridge", "br900"}).bridge("eth2", "eth3")
+}
+
+func TestAccRouteBasedIPsec(t *testing.T) {
+	if os.Getenv("VYOS_TEST_IPSEC") != "1" {
+		t.Skip("set VYOS_TEST_IPSEC=1 to add and remove vti900, the names tf-test and the options below vpn ipsec on the test router")
+	}
+	absent(acceptance(t), []string{"vpn", "ipsec"}, []string{"interfaces", "vti", "vti900"}).routeBased("dum986")
+}
