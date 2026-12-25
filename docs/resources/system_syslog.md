@@ -26,7 +26,7 @@ resource "vyos_system_syslog" "main" {
     "10.0.0.70" = {
       protocol = "tcp"
       port     = 514
-      facility = { all = { level = "notice" } }
+      facility = { all = { level = "info" } } # "err" sends only the errors
     }
   }
 }
@@ -42,6 +42,10 @@ VyOS needs these items first. Refer to them, or write `depends_on`:
 
 - A router has only one resource of this type.
 - A new VyOS installation contains this configuration. Import it first.
+- Each server in `remote` needs `facility`, and each facility needs `level`. Without `facility`, VyOS sends nothing to the server. Without `level`, it sends only errors, and thus no firewall log. VyOS gives no error for this, but the provider does. If you want only the errors, write `level = "err"`.
+- The firewall logs a packet only if the rule has `log = true`, or if the chain has `default_log = true`. The level of these messages is usually lower than `err`.
+- For Grafana Loki, send the messages to a collector with a syslog input, for example Grafana Alloy or Vector.
+- With `tls`, the default `auth_mode` is `anon`: VyOS encrypts the messages, but does not examine the server. Set `auth_mode` and `ca_certificate`.
 
 ## Schema
 
@@ -64,16 +68,19 @@ Optional:
 <a id="nested--local_facility"></a>
 ### Nested schema for `local_facility.<key>`
 
-Optional:
+Required:
 
 - `level` (String) Lowest severity of the messages, for example info, err or debug. VyOS default: `err`.
 
 <a id="nested--remote"></a>
 ### Nested schema for `remote.<key>`
 
-Optional:
+Required:
 
 - `facility` (Map of Object) Facility for logging. See the [nested schema](#nested--remote--facility).
+
+Optional:
+
 - `format_include_timezone` (Boolean) Write the time zone in the messages.
 - `format_octet_counted` (Boolean) Send the length of each message. This lets a message contain line breaks.
 - `port` (Number) Port of the server. VyOS default: `514`.
@@ -85,7 +92,7 @@ Optional:
 <a id="nested--remote--facility"></a>
 ### Nested schema for `remote.<key>.facility.<key>`
 
-Optional:
+Required:
 
 - `level` (String) Lowest severity of the messages, for example info, err or debug. VyOS default: `err`.
 

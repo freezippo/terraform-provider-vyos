@@ -51,6 +51,7 @@ type Attribute struct {
 	Node       []string              `json:"node"` // relative to the parent
 	Kind       Kind                  `json:"kind"`
 	Required   bool                  `json:"required,omitempty"`
+	ReadOnly   bool                  `json:"-"` // only in the documentation of a data source
 	Sensitive  bool                  `json:"sensitive,omitempty"`
 	Help       string                `json:"help"`
 	Default    *string               `json:"default,omitempty"`

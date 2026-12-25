@@ -64925,6 +64925,7 @@
        "level"
       ],
       "kind": "string",
+      "required": true,
       "help": "Lowest severity of the messages, for example info, err or debug",
       "default": "err",
       "constraint": {}
@@ -64972,6 +64973,7 @@
        "facility"
       ],
       "kind": "map",
+      "required": true,
       "help": "Facility for logging",
       "constraint": {},
       "key": {},
@@ -64981,6 +64983,7 @@
          "level"
         ],
         "kind": "string",
+        "required": true,
         "help": "Lowest severity of the messages, for example info, err or debug",
         "default": "err",
         "constraint": {}

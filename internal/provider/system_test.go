@@ -306,3 +306,21 @@ func TestIgnoreRuleWithoutCondition(t *testing.T) {
 		}
 	}
 }
+
+// VyOS sends nothing to a server without a facility, and only errors without a level. It gives no error for this.
+func TestSyslogNeedsLevel(t *testing.T) {
+	s, b := simulated(t)
+	var steps []resource.TestStep
+	for _, tt := range []struct{ line, message string }{
+		{`remote = { "192.0.2.7" = {} }`, `attribute "facility" is required`},
+		{`remote = { "192.0.2.7" = { facility = {} } }`, "at least 1"},
+		{`remote = { "192.0.2.7" = { facility = { all = {} } } }`, `attribute "level" is required`},
+		{`local_facility = { all = {} }`, `attribute "level" is required`},
+	} {
+		steps = append(steps, resource.TestStep{Config: b.config("resource \"vyos_system_syslog\" \"test\" {\n  " + tt.line + "\n}"), ExpectError: matches(tt.message)})
+	}
+	b.testPaths(nil, steps...)
+	if n := len(s.Requests()); n != 0 {
+		t.Errorf("the provider sent %d requests", n)
+	}
+}
