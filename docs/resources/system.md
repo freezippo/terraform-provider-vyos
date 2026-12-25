@@ -81,4 +81,5 @@ import {
 
 - [`vyos_ntp`](ntp.md)
 - [`vyos_dns_forwarding`](dns_forwarding.md)
+- Data source [`vyos_system_info`](../data-sources/system_info.md)
 - [Guide: Import an existing router](../guides/import-existing-router.md)

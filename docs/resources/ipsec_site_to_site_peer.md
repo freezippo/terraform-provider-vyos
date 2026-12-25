@@ -77,7 +77,8 @@ VyOS needs these items first. Refer to them, or write `depends_on`:
 ## Notes
 
 - The PSK is not an attribute of the peer. Write `depends_on` for the `vyos_ipsec_psk` resource.
-- On one side, set `connection_type = "initiate"`. On the other side, use `"none"`.
+- On one side, set `connection_type = "initiate"`. On the other side, use `"none"`, and apply that side first.
+- If the side with `"initiate"` gets `NO_PROPOSAL_CHOSEN` because the other side is not ready, it does not try again. Run `reset vpn ipsec site-to-site peer <name>` on the router, or set `"initiate"` on both sides.
 - Accept UDP ports 500 and 4500 and the protocol `esp` in `vyos_firewall_ipv4_input`.
 - For a policy-based VPN, exclude the traffic from the source NAT. See `vyos_nat_source_rule`.
 
@@ -157,4 +158,6 @@ import {
 - [`vyos_ipsec_ike_group`](ipsec_ike_group.md)
 - [`vyos_ipsec_esp_group`](ipsec_esp_group.md)
 - [`vyos_interface_vti`](interface_vti.md)
+- Data source [`vyos_ipsec_status`](../data-sources/ipsec_status.md)
 - [Guide: Site-to-site VPN](../guides/site-to-site-vpn.md)
+- [Guide: VPN and BGP with checks](../guides/vpn-with-checks.md)

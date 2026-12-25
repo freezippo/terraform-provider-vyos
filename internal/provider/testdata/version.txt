@@ -1,0 +1,19 @@
+Version:          VyOS 2026.03
+Release train:    circinus
+Release flavor:   generic
+
+Built by:         autobuild@vyos.net
+Built on:         Wed 18 Mar 2026 20:03 UTC
+Build UUID:       3969e1c7-a4bb-459a-ac7f-54749c153d21
+Build commit ID:  1cac4fd63750b0
+
+Architecture:     x86_64
+Boot via:         livecd
+System type:      KVM guest
+
+Hardware vendor:  QEMU
+Hardware model:   Standard PC (Q35 + ICH9, 2009)
+Hardware S/N:     
+Hardware UUID:    3d7e82f9-ac9d-442f-9182-1e6c7a779596
+
+Copyright:        VyOS maintainers and contributors

@@ -26,6 +26,7 @@ const exampleKey = "yAnz5TF+lXXJte14tji3zlMNq+hd2rYUIgJBgB3fBmk="
 var (
 	variableUse = regexp.MustCompile(`\bvar\.(\w+)`)
 	providerURL = regexp.MustCompile(`(?m)^  url +=.*\n  ca_cert_file +=.*$`)
+	checkData   = regexp.MustCompile(`(?m)^  data "(\w+)" "(\w+)" \{$`)
 	fileUse     = regexp.MustCompile(`file\("([^"]+)"\)`)
 )
 
@@ -232,6 +233,8 @@ func TestGuideExamples(t *testing.T) {
 	testGuides(t, func(t *testing.T) (string, string, func(string) string) {
 		t.Parallel()
 		server := vyostest.New(t)
+		operational(t, server)
+		server.Delete("interfaces", "ethernet", "eth1")
 		return server.URL(), server.Key(), func(config string) string { return config }
 	})
 }
@@ -270,9 +273,11 @@ func testGuides(t *testing.T, router func(*testing.T) (string, string, func(stri
 						env = append(env, "TF_VAR_"+use[1]+"=secret-1")
 					}
 				}
-				for _, arguments := range [][]string{
-					{"apply", "-auto-approve"}, {"plan", "-detailed-exitcode"}, {"destroy", "-auto-approve"},
-				} {
+				plan := []string{"plan", "-detailed-exitcode"}
+				for _, data := range checkData.FindAllStringSubmatch(config, -1) {
+					plan = append(plan, "-exclude=data."+data[1]+"."+data[2]) // OpenTofu always reads the data of a check again
+				}
+				for _, arguments := range [][]string{{"apply", "-auto-approve"}, plan, {"destroy", "-auto-approve"}} {
 					command := exec.Command("tofu", append(arguments, "-no-color", "-input=false")...)
 					command.Dir, command.Env = work, env
 					if out, err := command.CombinedOutput(); err != nil {

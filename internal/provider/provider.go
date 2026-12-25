@@ -160,7 +160,7 @@ func (p *vyosProvider) Configure(ctx context.Context, req provider.ConfigureRequ
 		Poll:    p.poll,
 		Confirm: int(confirm),
 	}
-	resp.ResourceData = e
+	resp.ResourceData, resp.DataSourceData = e, e
 }
 
 func (p *vyosProvider) Resources(context.Context) []func() resource.Resource {
@@ -175,4 +175,8 @@ func (p *vyosProvider) Resources(context.Context) []func() resource.Resource {
 	return result
 }
 
-func (p *vyosProvider) DataSources(context.Context) []func() datasource.DataSource { return nil }
+func (p *vyosProvider) DataSources(context.Context) []func() datasource.DataSource {
+	return []func() datasource.DataSource{
+		newConfigData, newSystemInfoData, newInterfacesData, newBGPNeighborsData, newIPsecStatusData, newRoutesData, newShowData,
+	}
+}

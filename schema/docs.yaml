@@ -1,5 +1,5 @@
 # The part of the resource documentation that a person writes. "make gen" adds the schema and the example
-# from examples/resources, and writes docs/resources. Use Simplified Technical English.
+# from examples, and writes docs/resources and docs/data-sources. Use Simplified Technical English.
 #
 # The first sentence of "description" also goes into the catalog. "import" is only for vyos_config.
 common:
@@ -59,7 +59,7 @@ categories:
             configuration to keep them.
           - *vlan
           - The provider never removes `hw-id`. VyOS uses it to connect the name to the physical port.
-        related: [vyos_interface_bonding, vyos_interface_bridge, vyos_interface_pppoe]
+        related: [vyos_interface_bonding, vyos_interface_bridge, vyos_interface_pppoe, data.vyos_interfaces]
         guides: [internet-gateway, import-existing-router]
       - name: vyos_interface_bonding
         description: Joins two or more Ethernet ports to one logical port, for example with LACP. This gives redundancy and more bandwidth.
@@ -156,7 +156,7 @@ categories:
         notes:
           - Many gateways with the same `distance` share the traffic. A gateway with a larger `distance` is a reserve.
           - VyOS uses the reserve only if the interface of the first gateway is down. To examine the gateway itself, use `bfd` or `vyos_failover_route`.
-        related: [vyos_static_route6, vyos_failover_route, vyos_static_table, vyos_vrf_static_route]
+        related: [vyos_static_route6, vyos_failover_route, vyos_static_table, vyos_vrf_static_route, data.vyos_routes]
       - name: vyos_static_route6
         description: Configures one static IPv6 route. The target is a gateway, an interface, or nothing (`blackhole` and `reject`).
         notes:
@@ -211,8 +211,8 @@ categories:
           - A neighbor exchanges prefixes only for the address families that exist. Write at least `ipv4_unicast = {}`.
           - "`remote_as` is a number, or `internal`, `external` or `auto`."
           - For an internal peer, set `update_source` to the address of a loopback or dummy interface.
-        related: [vyos_bgp, vyos_prefix_list, vyos_route_map, vyos_bfd_profile]
-        guides: [bgp-edge]
+        related: [vyos_bgp, vyos_prefix_list, vyos_route_map, vyos_bfd_profile, data.vyos_bgp_neighbors]
+        guides: [bgp-edge, vpn-with-checks]
       - name: vyos_ospf
         description: Configures OSPF for IPv4 with its areas and interfaces.
         needs: ["The interfaces, the access lists and the route maps"]
@@ -742,7 +742,7 @@ categories:
         description: Configures the host name, the domain, the DNS servers of the router itself, the time zone and static host names.
         notes:
           - A new VyOS installation contains a host name. Import this resource first.
-        related: [vyos_ntp, vyos_dns_forwarding]
+        related: [vyos_ntp, vyos_dns_forwarding, data.vyos_system_info]
         guides: [import-existing-router]
       - name: vyos_system_login
         description: Configures RADIUS, TACACS+, the banners and the timeout for the users of the router.
@@ -785,6 +785,15 @@ categories:
         needs: ["The PKI resources, if you use TLS"]
         notes:
           - A new VyOS installation contains this configuration. Import it first.
+          - >-
+            Each server in `remote` needs `facility`, and each facility needs `level`. Without `facility`, VyOS sends nothing to the server. Without `level`, it sends
+            only errors, and thus no firewall log. VyOS gives no error for this, but the provider does. If you want only the errors, write `level = "err"`.
+          - >-
+            The firewall logs a packet only if the rule has `log = true`, or if the chain has `default_log = true`. The level of these messages is usually lower than `err`.
+          - >-
+            For Grafana Loki, send the messages to a collector with a syslog input, for example Grafana Alloy or Vector.
+          - >-
+            With `tls`, the default `auth_mode` is `anon`: VyOS encrypts the messages, but does not examine the server. Set `auth_mode` and `ca_certificate`.
 
   - name: High availability
     description: Two routers that replace each other, and the synchronization between them.
@@ -914,11 +923,13 @@ categories:
         notes:
           - >-
             The PSK is not an attribute of the peer. Write `depends_on` for the `vyos_ipsec_psk` resource.
-          - On one side, set `connection_type = "initiate"`. On the other side, use `"none"`.
+          - On one side, set `connection_type = "initiate"`. On the other side, use `"none"`, and apply that side first.
+          - >-
+            If the side with `"initiate"` gets `NO_PROPOSAL_CHOSEN` because the other side is not ready, it does not try again. Run `reset vpn ipsec site-to-site peer <name>` on the router, or set `"initiate"` on both sides.
           - Accept UDP ports 500 and 4500 and the protocol `esp` in `vyos_firewall_ipv4_input`.
           - For a policy-based VPN, exclude the traffic from the source NAT. See `vyos_nat_source_rule`.
-        related: [vyos_ipsec_psk, vyos_ipsec_ike_group, vyos_ipsec_esp_group, vyos_interface_vti]
-        guides: [site-to-site-vpn]
+        related: [vyos_ipsec_psk, vyos_ipsec_ike_group, vyos_ipsec_esp_group, vyos_interface_vti, data.vyos_ipsec_status]
+        guides: [site-to-site-vpn, vpn-with-checks]
       - name: vyos_ipsec_remote_access
         description: Configures the RADIUS servers and the DHCP options for all IPsec connections of remote users.
         related: [vyos_ipsec_remote_access_connection]
@@ -1083,4 +1094,77 @@ categories:
           - Do not manage one path with two resources. The provider cannot always find this mistake.
           - >-
             If VyOS changes a value during the commit, OpenTofu shows an error. For example, write `encrypted-password` and not `plaintext-password`.
+        related: [data.vyos_config]
         guides: [import-existing-router]
+
+# "category" gives the group in the menu of the registry. The attributes are in internal/provider/data_*.go.
+data_sources:
+  - name: vyos_config
+    category: Other configuration
+    description: Reads the configuration below any VyOS path. Use it for a part of the router that a different state, a person or VyOS itself manages.
+    warnings:
+      - >-
+        The result can contain passwords and keys. OpenTofu does not show it, but it is in the state as plain text. Read the longest possible path, and use
+        [state encryption](https://opentofu.org/docs/language/state/encryption/).
+    notes:
+      - Read `exists` first. A path that does not exist gives no error, and `config` is `{}`.
+      - "`config` is sensitive. OpenTofu then does not accept it in `for_each` and in a usual output. If the data contains no secret, use `nonsensitive(...)`."
+      - "If your configuration manages the path, use the attributes of the resource instead, for example `vyos_interface_ethernet.wan.addresses`."
+    related: [vyos_config]
+    guides: [data-source-recipes, import-existing-router]
+  - name: vyos_system_info
+    category: System
+    description: Reads the version, the host name and the hardware of the router.
+    notes:
+      - With `timeout`, the data source waits until a new or restarted router answers. An incorrect API key or certificate gives an error immediately.
+      - The `url` of the provider must be known during the plan. Thus the first apply cannot make a virtual machine with a random address and configure it.
+    related: [vyos_system]
+    guides: [data-source-recipes]
+  - name: vyos_interfaces
+    category: Interfaces
+    description: Reads the current state of all interfaces, also the addresses from DHCP and PPPoE.
+    notes:
+      - The result contains all interfaces of the system, also interfaces that VyOS makes itself, for example `lo`.
+      - The result does not contain counters, because they change continuously. An output with a counter changes in each plan.
+    related: [vyos_interface_ethernet, vyos_interface_pppoe]
+    guides: [data-source-recipes]
+  - name: vyos_bgp_neighbors
+    category: Dynamic routing
+    description: Reads the state of the BGP sessions.
+    notes:
+      - Set `depends_on` to the neighbor resource. Without it, OpenTofu can read the state before it configures the session.
+      - The result does not contain the uptime, because it changes continuously.
+      - If `parameters_ebgp_requires_policy` is set in `vyos_bgp`, `accepted_prefixes` of an external neighbor stays 0 until the neighbor has an import policy.
+    related: [vyos_bgp, vyos_bgp_neighbor, vyos_vrf_bgp]
+    guides: [vpn-with-checks, data-source-recipes]
+  - name: vyos_ipsec_status
+    category: VPN
+    description: Reads the state of the IPsec connections. The result contains all configured peers, also the peers that are down.
+    notes:
+      - Set `depends_on` to the peer resource. Without it, OpenTofu can read the state before it configures the VPN.
+      - >-
+        A peer with `connection_type = "none"` waits for the other side. If the other side does not start the connection, `wait_for_up` ends with an error.
+      - The data comes from the table of `show vpn ipsec connections`, because VyOS has no JSON for it. If VyOS changes the table, the data source gives an error, and not an incorrect state.
+    related: [vyos_ipsec_site_to_site_peer]
+    guides: [vpn-with-checks, data-source-recipes]
+  - name: vyos_routes
+    category: Static routing
+    description: Reads the routing table of the router.
+    notes:
+      - Always set `prefix` if you need one network. The state then contains only this network.
+      - "`prefix` must be the network in the table. The data source does not search for the best route to an address."
+      - >-
+        VyOS always sends the full table to the provider. A router with a full internet table can give more than the limit of 64 MiB, and the data source then gives an error.
+        Use `vyos_show` with the path `["ip", "route", "10.0.0.0/16"]` there.
+    related: [vyos_static_route, vyos_static_route6]
+    guides: [data-source-recipes]
+  - name: vyos_show
+    category: Other configuration
+    description: Gives the output of any `show` command. Use it if there is no typed data source for the information.
+    warnings:
+      - "`output` is not sensitive. Do not read commands that show secrets, for example `show configuration`. Use `vyos_config` for the configuration."
+    notes:
+      - The output is a text for persons. A new VyOS version can change it. Examine your expression after each update.
+      - "Some commands give JSON, for example `show ip ospf neighbor json`. Use `jsondecode` for them."
+      - Do not put an output with times or counters into a resource. The plan then always shows a change.
+    guides: [data-source-recipes]

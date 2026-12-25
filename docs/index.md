@@ -6,9 +6,10 @@ description: |-
 
 # VyOS provider
 
-This provider configures VyOS 1.5 routers with OpenTofu. It uses the HTTPS API of the router. It has 141 resources with types for interfaces, routing, firewall, NAT, VPN, services, high availability and QoS, and the resource `vyos_config` for all other paths.
+This provider configures VyOS 1.5 routers with OpenTofu. It uses the HTTPS API of the router. It has 141 resources with types for interfaces, routing, firewall, NAT, VPN, services, high availability and QoS, and the resource `vyos_config` for all other paths. Its 7 data sources read the state of the router, for example the VPN, the BGP sessions and the addresses from DHCP.
 
 - [All resources by category](guides/resources.md)
+- [Data sources](guides/resources.md#data-sources)
 - [Guides](#guides)
 
 ## Example Usage
@@ -70,6 +71,7 @@ You can also set the address and the TLS settings with variables. An argument in
 | `ca_cert_file` | `VYOS_CA_CERT_FILE` |
 | `tls_server_name` | `VYOS_TLS_SERVER_NAME` |
 | `insecure` | `VYOS_INSECURE` |
+| `confirm_minutes` | `VYOS_CONFIRM_MINUTES` |
 
 ## TLS
 
@@ -126,6 +128,7 @@ For many equal routers, use one directory with a variable for the differences, a
 - **Unknown nodes.** If a person adds a node that the resource does not know, the plan shows a warning and the provider does not change the node. But the destroy operation removes the full path of the resource.
 - **Changes on the router.** If a person changes a managed value on the router, the next plan shows the difference and sets it back.
 - **Save.** After each change, the provider saves the configuration on the disk of the router. With `save = false`, a reboot restores the last saved configuration. See [Safe changes](guides/safe-changes.md).
+- **Rollback.** With `confirm_minutes`, VyOS restores the old configuration if a change stops the access to the router. See [Rollback](guides/rollback.md).
 
 > **Warning:** The state contains all secrets as plain text, for example the keys of WireGuard and IPsec. Use [state encryption](https://opentofu.org/docs/language/state/encryption/), and permit the access to the state only to administrators.
 
@@ -137,6 +140,7 @@ All arguments are optional in the `provider` block. `url` and `api_key` must com
 
 - `api_key` (String, Sensitive) API key of the router.
 - `ca_cert_file` (String) File with the CA certificate of the router, in the PEM format. Default: the certificate authorities of the computer.
+- `confirm_minutes` (Number) Restore the old configuration automatically if the provider cannot connect to the router after a commit. VyOS waits this number of minutes (1 to 60). Default: `0`, no automatic restore. See [Rollback](guides/rollback.md).
 - `insecure` (Boolean) Do not examine the certificate of the router. Default: `false`.
 - `save` (Boolean) Save the configuration after each change. Default: `true`.
 - `timeout` (String) Time limit of one request, for example `90s`. Default: `120s`.
@@ -156,10 +160,13 @@ The router tests of the provider pass on VyOS Stream 2026.03 in virtual machines
 | [Getting started](guides/getting-started.md) | Install the provider, connect to a router, make the first resource |
 | [Import an existing router](guides/import-existing-router.md) | Manage a router that already has a configuration |
 | [Safe changes](guides/safe-changes.md) | Do not lose the access to the router, and correct errors |
+| [Rollback](guides/rollback.md) | Go back to the old configuration, automatically or manually |
 | [Internet gateway](guides/internet-gateway.md) | Office router with DHCP, DNS, NAT, a guest network and a firewall |
 | [Zone firewall](guides/zone-firewall.md) | WAN, LAN and DMZ with rulesets between the zones |
 | [Site-to-site VPN](guides/site-to-site-vpn.md) | Route-based IPsec between two sites |
+| [VPN and BGP with checks](guides/vpn-with-checks.md) | BGP through the VPN, and a check of the state after each apply |
 | [Remote access VPN](guides/remote-access-vpn.md) | WireGuard for users, and the alternatives |
 | [BGP with two providers](guides/bgp-edge.md) | Edge router with filters, RPKI and communities |
 | [Two internet providers](guides/two-providers.md) | Failover and policy routing without BGP |
 | [High availability](guides/high-availability.md) | Two routers with VRRP, connection sync and DHCP failover |
+| [Solve problems with data sources](guides/data-source-recipes.md) | Addresses from DHCP, checks, waiting, versions and other problems |

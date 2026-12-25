@@ -1,0 +1,32 @@
+{
+ "10.0.255.2": {
+  "remoteAs": 65002,
+  "localAs": 65001,
+  "bgpState": "Established",
+  "remoteRouterId": "10.99.77.3",
+  "addressFamilyInfo": {
+   "ipv4Unicast": {
+    "updateGroupId": 1,
+    "subGroupId": 1,
+    "packetQueueLength": 0,
+    "commAttriSentToNbr": "extendedAndStandard",
+    "acceptedPrefixCounter": 1,
+    "sentPrefixCounter": 2
+   }
+  },
+  "bgpTimerUpString": "00:00:42"
+ },
+ "192.0.2.9": {
+  "nbrDesc": "Unused",
+  "remoteAs": 0,
+  "localAs": 65001,
+  "bgpState": "Active",
+  "remoteRouterId": "0.0.0.0",
+  "addressFamilyInfo": {
+   "ipv4Unicast": {
+    "commAttriSentToNbr": "extendedAndStandard",
+    "acceptedPrefixCounter": 0
+   }
+  }
+ }
+}

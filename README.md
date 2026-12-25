@@ -1,6 +1,6 @@
 # VyOS provider for OpenTofu
 
-This provider configures VyOS 1.5 routers through the HTTPS API. It has 141 resources with types, and the resource `vyos_config` for all other paths. It is made for [OpenTofu](https://opentofu.org) first, and all tests use OpenTofu.
+This provider configures VyOS 1.5 routers through the HTTPS API. It has 141 resources with types, the resource `vyos_config` for all other paths, and 7 data sources for the state of the router. It is made for [OpenTofu](https://opentofu.org) first, and all tests use OpenTofu.
 
 - [Provider documentation](docs/index.md): the preparation of the router, authentication, TLS, all arguments
 - [Resources by category](docs/guides/resources.md): examples, notes, attributes and import IDs
@@ -36,7 +36,7 @@ resource "vyos_interface_dummy" "first" {
 3. Write a configuration and run `tofu init`. This command installs the provider from the OpenTofu registry.
 4. Run `tofu plan`, examine the plan, then run `tofu apply`.
 
-If the router already has a configuration, [import it](docs/guides/import-existing-router.md) first. Before you change the firewall or the management interface, read [Safe changes](docs/guides/safe-changes.md).
+If the router already has a configuration, [import it](docs/guides/import-existing-router.md) first. Before you change the firewall or the management interface, read [Safe changes](docs/guides/safe-changes.md) and [Rollback](docs/guides/rollback.md).
 
 ## Resource categories
 
@@ -58,10 +58,11 @@ If the router already has a configuration, [import it](docs/guides/import-existi
 | [PKI](docs/guides/resources.md#pki) | Certificates and keys for the VPN, HAProxy and other services. |
 | [QoS](docs/guides/resources.md#qos) | Priorities and limits for the traffic. |
 | [Other configuration](docs/guides/resources.md#other-configuration) | All VyOS paths that have no resource of their own. |
+| [Data sources](docs/guides/resources.md#data-sources) | The state of interfaces, BGP, IPsec and routes, the version, the configuration and the output of any `show` command. |
 
 ## Examples
 
-The directory [`examples`](examples) contains one example for each resource and the complete configurations of the guides. The unit tests apply each of them on a simulated router, and import each resource with the ID in its document. The simulated router knows the structure of the configuration, but it does not do the commit validation of VyOS.
+The directory [`examples`](examples) contains one example for each resource and data source, and the complete configurations of the guides. The unit tests apply each of them on a simulated router, and import each resource with the ID in its document. The simulated router knows the structure of the configuration, but it does not do the commit validation of VyOS.
 
 ## Limits
 

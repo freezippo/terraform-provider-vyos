@@ -1,0 +1,150 @@
+[
+ {
+  "ifname": "lo",
+  "flags": [
+   "LOOPBACK",
+   "UP",
+   "LOWER_UP"
+  ],
+  "mtu": 65536,
+  "operstate": "UNKNOWN",
+  "link_type": "loopback",
+  "address": "00:00:00:00:00:00",
+  "addr_info": [
+   {
+    "family": "inet",
+    "local": "127.0.0.1",
+    "prefixlen": 8,
+    "scope": "host",
+    "label": "lo",
+    "valid_life_time": 4294967295,
+    "preferred_life_time": 4294967295
+   },
+   {
+    "family": "inet6",
+    "local": "fe80::200:ff:fe00:0",
+    "prefixlen": 64,
+    "scope": "link",
+    "valid_life_time": 4294967295,
+    "preferred_life_time": 4294967295
+   },
+   {
+    "family": "inet6",
+    "local": "::1",
+    "prefixlen": 128,
+    "scope": "host",
+    "noprefixroute": true,
+    "valid_life_time": 4294967295,
+    "preferred_life_time": 4294967295
+   }
+  ]
+ },
+ {
+  "ifname": "eth0",
+  "flags": [
+   "BROADCAST",
+   "MULTICAST",
+   "UP",
+   "LOWER_UP"
+  ],
+  "mtu": 1500,
+  "operstate": "UP",
+  "link_type": "ether",
+  "address": "52:54:00:99:77:02",
+  "addr_info": [
+   {
+    "family": "inet",
+    "local": "198.51.100.20",
+    "prefixlen": 24,
+    "broadcast": "198.51.100.255",
+    "scope": "global",
+    "dynamic": true,
+    "label": "eth0"
+   },
+   {
+    "family": "inet6",
+    "local": "fe80::5054:ff:fe99:7702",
+    "prefixlen": 64,
+    "scope": "link",
+    "valid_life_time": 4294967295,
+    "preferred_life_time": 4294967295
+   }
+  ],
+  "ifalias": "WAN"
+ },
+ {
+  "ifname": "eth4",
+  "flags": [
+   "BROADCAST",
+   "MULTICAST",
+   "UP",
+   "LOWER_UP"
+  ],
+  "mtu": 1500,
+  "operstate": "UP",
+  "link_type": "ether",
+  "address": "52:54:00:99:77:14",
+  "addr_info": [
+   {
+    "family": "inet",
+    "local": "10.99.77.2",
+    "prefixlen": 24,
+    "broadcast": "10.99.77.255",
+    "scope": "global",
+    "label": "eth4",
+    "valid_life_time": 4294967295,
+    "preferred_life_time": 4294967295
+   },
+   {
+    "family": "inet6",
+    "local": "fe80::5054:ff:fe99:7714",
+    "prefixlen": 64,
+    "scope": "link",
+    "valid_life_time": 4294967295,
+    "preferred_life_time": 4294967295
+   }
+  ]
+ },
+ {
+  "ifname": "gre0",
+  "flags": [
+   "NOARP"
+  ],
+  "mtu": 1476,
+  "operstate": "DOWN",
+  "link_type": "gre",
+  "address": "0.0.0.0",
+  "addr_info": []
+ },
+ {
+  "ifname": "vti1",
+  "flags": [
+   "NOARP",
+   "UP",
+   "LOWER_UP"
+  ],
+  "mtu": 1500,
+  "operstate": "UNKNOWN",
+  "link_type": "none",
+  "addr_info": [
+   {
+    "family": "inet",
+    "local": "10.0.255.1",
+    "prefixlen": 30,
+    "broadcast": "10.0.255.3",
+    "scope": "global",
+    "label": "vti1",
+    "valid_life_time": 4294967295,
+    "preferred_life_time": 4294967295
+   },
+   {
+    "family": "inet6",
+    "local": "fe80::f0b2:11ff:feff:3f0e",
+    "prefixlen": 64,
+    "scope": "link",
+    "valid_life_time": 4294967295,
+    "preferred_life_time": 4294967295
+   }
+  ]
+ }
+]

@@ -1,14 +1,14 @@
 ---
 page_title: "Resources by category"
 description: |-
-  All resources of the provider, by category.
+  All resources and data sources of the provider, by category.
 ---
 
 # Resources by category
 
 <!-- cmd/gen makes this file from schema/docs.yaml, the schema and the example. Do not change it. -->
 
-Each page contains examples, the notes, the attributes and the import ID.
+Each page contains examples, the notes, the attributes and the import ID. The [data sources](#data-sources) are at the end.
 
 ## Interfaces
 
@@ -263,3 +263,17 @@ All VyOS paths that have no resource of their own.
 | Resource | Function |
 |---|---|
 | [`vyos_config`](../resources/config.md) | Manages any VyOS path as JSON. |
+
+## Data sources
+
+A data source reads the router and changes nothing. For examples, see [Solve problems with data sources](data-source-recipes.md).
+
+| Data source | Function |
+|---|---|
+| [`vyos_config`](../data-sources/config.md) | Reads the configuration below any VyOS path. |
+| [`vyos_system_info`](../data-sources/system_info.md) | Reads the version, the host name and the hardware of the router. |
+| [`vyos_interfaces`](../data-sources/interfaces.md) | Reads the current state of all interfaces, also the addresses from DHCP and PPPoE. |
+| [`vyos_bgp_neighbors`](../data-sources/bgp_neighbors.md) | Reads the state of the BGP sessions. |
+| [`vyos_ipsec_status`](../data-sources/ipsec_status.md) | Reads the state of the IPsec connections. |
+| [`vyos_routes`](../data-sources/routes.md) | Reads the routing table of the router. |
+| [`vyos_show`](../data-sources/show.md) | Gives the output of any `show` command. |

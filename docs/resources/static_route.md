@@ -122,3 +122,4 @@ import {
 - [`vyos_failover_route`](failover_route.md)
 - [`vyos_static_table`](static_table.md)
 - [`vyos_vrf_static_route`](vrf_static_route.md)
+- Data source [`vyos_routes`](../data-sources/routes.md)

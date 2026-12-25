@@ -62,4 +62,5 @@ import {
 
 ## Related documents
 
+- Data source [`vyos_config`](../data-sources/config.md)
 - [Guide: Import an existing router](../guides/import-existing-router.md)

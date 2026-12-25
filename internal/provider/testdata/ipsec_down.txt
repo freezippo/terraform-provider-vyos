@@ -1,0 +1,9 @@
+PPK Codes: none - Not Configured, opt - PPK is Optional, req - PPK is required, no - PPK not negotiated, yes - PPK negotiated
+Connection       State    Type    Remote address    Local TS     Remote TS    Local id    Remote id    Proposal    PPK
+---------------  -------  ------  ----------------  -----------  -----------  ----------  -----------  ----------  -------
+site-b           down     IKEv2   10.99.77.3        -            -            10.99.77.2  10.99.77.3   -           none/no
+site-b-vti       down     IPsec   10.99.77.3        0.0.0.0/0    0.0.0.0/0    10.99.77.2  10.99.77.3   -           -
+                                                    ::/0         ::/0
+site-c           down     IKEv2   10.99.77.9        -            -            10.99.77.2  10.99.77.9   -           none/no
+site-c-tunnel-0           IPsec   10.99.77.9        10.1.0.0/16  10.9.0.0/16  10.99.77.2  10.99.77.9   -           -
+                                                    10.3.0.0/16

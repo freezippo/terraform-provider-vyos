@@ -131,7 +131,7 @@ Use the same file with these changes:
 
 - `local  = { address = "198.51.100.2", tunnel = "10.0.255.2/30" }`
 - `remote = { address = "203.0.113.2", network = "10.0.0.0/16" }`
-- `connection_type = "none"`, thus only site A starts the connection.
+- `connection_type = "none"`, thus only site A starts the connection. Apply site B before site A.
 - A different `url` in the `provider` block.
 
 The key, the IKE group and the ESP group must be the same.
@@ -147,13 +147,15 @@ show interfaces vti
 show ip route 10.1.0.5
 ```
 
+OpenTofu can also examine the tunnel after each apply. See [VPN and BGP with checks](vpn-with-checks.md).
+
 ## If the tunnel does not start
 
 | Symptom | Cause |
 |---|---|
 | No IKE SA | The firewall drops UDP port 500 or 4500, or `remote_addresses` is incorrect. |
 | Authentication fails | `ids` of the key does not contain the two IDs, or the keys are different. |
-| `NO_PROPOSAL_CHOSEN` in `show log ipsec` | The proposals of the two sites are different. |
+| `NO_PROPOSAL_CHOSEN` in `show log ipsec` | The proposals of the two sites are different, or the other site had no configuration for this peer at that time. In the second case, site A does not try again: run `reset vpn ipsec site-to-site peer site-b` on the router of site A. To prevent this, apply the site with `"none"` first, or use `"initiate"` on both sites. |
 | The tunnel is up, but there is no traffic | A route is absent on one side, or the forward chain drops the traffic. |
 | Small packets pass, large packets do not | `mtu` or `ip_adjust_mss` is absent on the VTI. |
 

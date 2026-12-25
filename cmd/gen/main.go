@@ -44,8 +44,10 @@ func writeDocs(data []byte) error {
 	if err := json.Unmarshal(data, &definitions); err != nil {
 		return err
 	}
-	if err := os.MkdirAll(docsDir, 0o755); err != nil {
-		return err
+	for _, directory := range []string{docsDir, dataDocsDir} {
+		if err := os.MkdirAll(directory, 0o755); err != nil {
+			return err
+		}
 	}
 	files, err := documents(definitions)
 	if err != nil {

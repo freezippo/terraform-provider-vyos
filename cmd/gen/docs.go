@@ -22,8 +22,9 @@ const (
 
 // metadata is the part of the documentation that a person writes.
 type metadata struct {
-	Common     any        `yaml:"common"` // a place for YAML anchors
-	Categories []category `yaml:"categories"`
+	Common      any        `yaml:"common"` // a place for YAML anchors
+	Categories  []category `yaml:"categories"`
+	DataSources []*page    `yaml:"data_sources"`
 }
 
 type category struct {
@@ -41,9 +42,9 @@ type page struct {
 	Related     []string
 	Guides      []string
 	Import      string // only if the generator cannot find the ID in the example
+	Category    string // only for a data source. A resource gets it from its position in the file
 
-	category string
-	example  string
+	example string
 }
 
 var typeNames = map[schema.Kind]string{
@@ -76,7 +77,7 @@ func documents(definitions []schema.Definition) (map[string]string, error) {
 			if pages[p.Name] != nil {
 				return nil, fmt.Errorf("%s: %s occurs two times", metadataFile, p.Name)
 			}
-			p.category = c.Name
+			p.Category = c.Name
 			pages[p.Name] = p
 		}
 	}
@@ -84,7 +85,7 @@ func documents(definitions []schema.Definition) (map[string]string, error) {
 	for i := range definitions {
 		all[definitions[i].Name] = &definitions[i]
 	}
-	files := map[string]string{catalogFile: catalogPage(data.Categories)}
+	files := map[string]string{catalogFile: catalogPage(data)}
 	for _, name := range sortedKeys(pages) {
 		if all[name] == nil {
 			return nil, fmt.Errorf("%s: there is no resource %s", metadataFile, name)
@@ -96,7 +97,7 @@ func documents(definitions []schema.Definition) (map[string]string, error) {
 			return nil, fmt.Errorf("%s: no description of %s", metadataFile, name)
 		}
 		for _, other := range p.Related {
-			if all[other] == nil {
+			if all[other] == nil && !isDataSource(data, other) {
 				return nil, fmt.Errorf("%s: %s refers to %s, which does not exist", metadataFile, name, other)
 			}
 		}
@@ -123,6 +124,9 @@ func documents(definitions []schema.Definition) (map[string]string, error) {
 		}
 		files[filepath.Join(docsDir, pageFile(name))] = document(all[name], p, address, id)
 		files[filepath.Join(directory, "import.sh")] = fmt.Sprintf("tofu import %s '%s'\n", address, id)
+	}
+	if err := dataSourceDocuments(data, all, files); err != nil {
+		return nil, err
 	}
 	guides, _ := filepath.Glob("docs/guides/*.md")
 	for _, name := range append(guides, "docs/index.md", "README.md") {
@@ -158,15 +162,20 @@ func insertFiles(page string) (string, error) {
 // pageFile gives the name of a page. The registry needs it without the prefix of the provider.
 func pageFile(resource string) string { return strings.TrimPrefix(resource, "vyos_") + ".md" }
 
-func catalogPage(categories []category) string {
+func catalogPage(data metadata) string {
 	var out strings.Builder
-	out.WriteString("---\npage_title: \"Resources by category\"\ndescription: |-\n  All resources of the provider, by category.\n---\n\n# Resources by category\n\n" + generated + "\n\nEach page contains examples, the notes, the attributes and the import ID.\n")
-	for _, c := range categories {
+	out.WriteString("---\npage_title: \"Resources by category\"\ndescription: |-\n  All resources and data sources of the provider, by category.\n---\n\n# Resources by category\n\n" + generated + "\n\nEach page contains examples, the notes, the attributes and the import ID. The [data sources](#data-sources) are at the end.\n")
+	for _, c := range data.Categories {
 		fmt.Fprintf(&out, "\n## %s\n\n%s\n\n| Resource | Function |\n|---|---|\n", c.Name, strings.TrimSpace(c.Description))
 		for _, p := range c.Resources {
 			first, _, _ := strings.Cut(oneLine(p.Description), ". ")
 			fmt.Fprintf(&out, "| [`%s`](../resources/%s) | %s. |\n", p.Name, pageFile(p.Name), strings.ReplaceAll(strings.TrimRight(first, "."), "|", `\|`))
 		}
+	}
+	out.WriteString("\n## Data sources\n\nA data source reads the router and changes nothing. For examples, see [Solve problems with data sources](data-source-recipes.md).\n\n| Data source | Function |\n|---|---|\n")
+	for _, p := range data.DataSources {
+		first, _, _ := strings.Cut(oneLine(p.Description), ". ")
+		fmt.Fprintf(&out, "| [`%s`](../data-sources/%s) | %s. |\n", p.Name, pageFile(p.Name), strings.TrimRight(first, "."))
 	}
 	return out.String()
 }
@@ -176,7 +185,7 @@ func document(def *schema.Definition, p *page, address, id string) string {
 	var out strings.Builder
 	line := func(format string, args ...any) { fmt.Fprintf(&out, format+"\n", args...) }
 	summary, _, _ := strings.Cut(oneLine(p.Description), ". ")
-	line("---\npage_title: %q\nsubcategory: %q\ndescription: |-\n  %s.\n---\n", def.Name+" Resource", p.category, strings.TrimRight(summary, "."))
+	line("---\npage_title: %q\nsubcategory: %q\ndescription: |-\n  %s.\n---\n", def.Name+" Resource", p.Category, strings.TrimRight(summary, "."))
 	line("%s\n", generated)
 	line("# %s\n\n%s\n", def.Name, strings.TrimSpace(p.Description))
 	if !def.Raw {
@@ -225,19 +234,10 @@ func document(def *schema.Definition, p *page, address, id string) string {
 		keys[key.Name] = &schema.Attribute{Kind: schema.String, Required: true, Constraint: key.Constraint,
 			Help: strings.TrimRight(key.Help, ".") + ". A change replaces the resource"}
 	}
-	var rest []*nested
 	for _, name := range sortedKeys(def.Attributes) {
 		keys[name] = def.Attributes[name]
 	}
-	list(line, "### ", "", keys, &rest)
-	for len(rest) > 0 {
-		n := rest[0]
-		rest = rest[1:]
-		line("<a id=\"%s\"></a>\n### Nested schema for `%s`\n", anchor(n.path), n.path)
-		var inner []*nested
-		list(line, "", n.path+".", n.children, &inner)
-		rest = append(inner, rest...)
-	}
+	attributeLists(line, keys)
 
 	line("## Import\n")
 	switch {
@@ -260,16 +260,45 @@ func document(def *schema.Definition, p *page, address, id string) string {
 	line("As an alternative, write an `import` block. OpenTofu then shows the import in the plan:\n")
 	line("```hcl\nimport {\n  to = %s\n  id = %q\n}\n```", address, id)
 
-	if len(p.Related)+len(p.Guides) > 0 {
-		line("\n## Related documents\n")
-		for _, name := range p.Related {
-			line("- [`%s`](%s)", name, pageFile(name))
-		}
-		for _, name := range p.Guides {
-			line("- [Guide: %s](../guides/%s.md)", guideTitle(name), name)
-		}
-	}
+	related(line, p, docsDir)
 	return strings.TrimRight(out.String(), "\n") + "\n"
+}
+
+// attributeLists writes all attributes, and one section for each nested object.
+func attributeLists(line func(string, ...any), attributes map[string]*schema.Attribute) {
+	var rest []*nested
+	list(line, "### ", "", attributes, &rest)
+	for len(rest) > 0 {
+		n := rest[0]
+		rest = rest[1:]
+		line("<a id=\"%s\"></a>\n### Nested schema for `%s`\n", anchor(n.path), n.path)
+		var inner []*nested
+		list(line, "", n.path+".", n.children, &inner)
+		rest = append(inner, rest...)
+	}
+}
+
+// related writes the links to other documents. A data source has the name data.vyos_... in schema/docs.yaml.
+func related(line func(string, ...any), p *page, from string) {
+	if len(p.Related)+len(p.Guides) == 0 {
+		return
+	}
+	line("\n## Related documents\n")
+	for _, name := range p.Related {
+		kind, directory := "", docsDir
+		if data, ok := strings.CutPrefix(name, "data."); ok {
+			name, kind, directory = data, "Data source ", dataDocsDir
+		}
+		if directory == from {
+			directory = ""
+		} else {
+			directory = "../" + filepath.Base(directory) + "/"
+		}
+		line("- %s[`%s`](%s%s)", kind, name, directory, pageFile(name))
+	}
+	for _, name := range p.Guides {
+		line("- [Guide: %s](../guides/%s.md)", guideTitle(name), name)
+	}
 }
 
 type nested struct {
@@ -277,16 +306,18 @@ type nested struct {
 	children map[string]*schema.Attribute
 }
 
-// list writes the attributes of one level: the required attributes first.
+// list writes the attributes of one level: the required attributes first, and the read-only attributes last.
 func list(line func(string, ...any), heading, prefix string, attributes map[string]*schema.Attribute, rest *[]*nested) {
-	for _, required := range []bool{true, false} {
-		title := "Optional"
-		if required {
-			title = "Required"
-		}
+	for _, title := range []string{"Required", "Optional", "Read-Only"} {
 		var names []string
 		for _, name := range sortedKeys(attributes) {
-			if attributes[name].Required == required {
+			group := "Optional"
+			if attributes[name].Required {
+				group = "Required"
+			} else if attributes[name].ReadOnly {
+				group = "Read-Only"
+			}
+			if group == title {
 				names = append(names, name)
 			}
 		}
@@ -301,6 +332,9 @@ func list(line func(string, ...any), heading, prefix string, attributes map[stri
 		for _, name := range names {
 			a := attributes[name]
 			kind := typeNames[a.Kind]
+			if a.Kind == schema.List && len(a.Children) > 0 {
+				kind = "List of Object"
+			}
 			if a.Sensitive {
 				kind += ", Sensitive"
 			}

@@ -36,7 +36,7 @@ func TestDocuments(t *testing.T) {
 			t.Errorf("%s: the document is different. Run make gen.", name)
 		}
 	}
-	for _, directory := range []string{docsDir, examplesDir} {
+	for _, directory := range []string{docsDir, dataDocsDir, examplesDir} {
 		entries, err := os.ReadDir(directory)
 		if err != nil {
 			t.Fatal(err)
@@ -95,7 +95,7 @@ func TestExamples(t *testing.T) {
 func pages(t *testing.T) []string {
 	t.Helper()
 	result := []string{"README.md", "NOTICE.md"}
-	for _, pattern := range []string{"docs/*.md", "docs/guides/*.md", "docs/resources/*.md"} {
+	for _, pattern := range []string{"docs/*.md", "docs/guides/*.md", "docs/resources/*.md", "docs/data-sources/*.md"} {
 		files, err := filepath.Glob(pattern)
 		if err != nil {
 			t.Fatal(err)

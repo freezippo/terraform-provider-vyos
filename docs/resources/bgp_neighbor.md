@@ -313,4 +313,6 @@ import {
 - [`vyos_prefix_list`](prefix_list.md)
 - [`vyos_route_map`](route_map.md)
 - [`vyos_bfd_profile`](bfd_profile.md)
+- Data source [`vyos_bgp_neighbors`](../data-sources/bgp_neighbors.md)
 - [Guide: BGP with two providers](../guides/bgp-edge.md)
+- [Guide: VPN and BGP with checks](../guides/vpn-with-checks.md)

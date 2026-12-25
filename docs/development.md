@@ -13,7 +13,7 @@ This document tells you how to build, install and test the provider.
 | Command | Result |
 |---|---|
 | `make build` | Builds `bin/terraform-provider-vyos` |
-| `make gen` | Writes `internal/schema/definitions.json`, `docs/resources` and the `import.sh` files, and puts the examples into the guides |
+| `make gen` | Writes `internal/schema/definitions.json`, `docs/resources`, `docs/data-sources` and the `import.sh` files, and puts the examples into the guides |
 | `make test` | Runs the unit tests and the provider tests with a simulated router |
 | `make testacc` | Runs the acceptance tests on a real router |
 | `make lint` | Examines the code |
@@ -89,6 +89,15 @@ This document tells you how to build, install and test the provider.
 5. Write the provider tests and the acceptance tests.
 6. If the resource needs a rule between two attributes, add a function in `internal/provider/hooks.go`.
 
+## Add a data source
+
+1. Write the model, the attributes and the read function in `internal/provider/data_*.go`. Use `dataSource`, and `waitFor` if the user can wait for a state.
+2. Prefer a `show` command with JSON. Ignore unknown fields. If a text has an unknown format, give `errFormat` and not a guess.
+3. Do not give counters or times, because they change in each plan.
+4. Add the function to `DataSources` in `internal/provider/provider.go`.
+5. Write `data_sources` in `schema/docs.yaml` and the example in `examples/data-sources/<name>/data-source.tf`. Then run `make gen`.
+6. Put a real output in `internal/provider/testdata`, and use it in the tests.
+
 ### Overlay items
 
 | Item | Function |
@@ -112,7 +121,7 @@ This document tells you how to build, install and test the provider.
 
 ## Documentation
 
-The generator makes each page in `docs/resources` from these sources:
+The generator makes each page in `docs/data-sources` from `schema/docs.yaml`, the example and the Go code. It makes each page in `docs/resources` from these sources:
 
 | Source | Contents |
 |---|---|

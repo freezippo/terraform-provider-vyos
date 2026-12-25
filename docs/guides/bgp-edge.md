@@ -144,6 +144,8 @@ show rpki cache-connection
 
 The output of the second command must contain only `203.0.113.0/24`.
 
+To examine the sessions with OpenTofu, use [`vyos_bgp_neighbors`](../data-sources/bgp_neighbors.md).
+
 ## IPv6
 
 IPv6 needs its own neighbors, [`vyos_prefix_list6`](../resources/prefix_list6.md) and `match_ipv6_address_prefix_list` in the route maps. In the neighbor, use `ipv6_unicast`.

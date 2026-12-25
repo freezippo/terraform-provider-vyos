@@ -230,5 +230,6 @@ import {
 - [`vyos_interface_bonding`](interface_bonding.md)
 - [`vyos_interface_bridge`](interface_bridge.md)
 - [`vyos_interface_pppoe`](interface_pppoe.md)
+- Data source [`vyos_interfaces`](../data-sources/interfaces.md)
 - [Guide: Internet gateway](../guides/internet-gateway.md)
 - [Guide: Import an existing router](../guides/import-existing-router.md)
