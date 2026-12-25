@@ -48,4 +48,4 @@ jobs:
 
       # The race detector makes the provider tests many times slower. "make test" on a computer examines all packages with it.
       - name: Run the other tests with the race detector
-        run: go test -race $(go list ./... | grep -v /internal/provider)
+        run: go list ./... | grep -v /internal/provider | xargs go test -race
