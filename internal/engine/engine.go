@@ -266,7 +266,7 @@ func (e *Engine) write(ctx context.Context, def *schema.Definition, base []strin
 // If this is not possible, it waits until VyOS restores the old configuration.
 func (e *Engine) confirm(ctx context.Context, def *schema.Definition, base []string, complete func(Result) bool) (noTimer bool, err error) {
 	limit := time.Duration(e.Confirm) * value(e.Minute, time.Minute)
-	start, idle := time.Now(), 0
+	start, idle := time.Now().Round(0), 0 // without the monotonic clock, which stops while the computer sleeps
 	for {
 		pending, err := e.confirmOnce(ctx)
 		switch {
