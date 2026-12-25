@@ -48,51 +48,13 @@ signs:
       - --detach-sign
       - "${artifact}"
 
+# release-please writes the release notes and makes the draft. GoReleaser adds the files and publishes it.
 release:
-  header: |
-    ```hcl
-    terraform {
-      required_providers {
-        vyos = {
-          source  = "freezippo/vyos"
-          version = "{{ .Version }}"
-        }
-      }
-    }
-    ```
-
-    See [Getting started](https://github.com/freezippo/terraform-provider-vyos/blob/{{ .Tag }}/docs/guides/getting-started.md) and the [resources](https://github.com/freezippo/terraform-provider-vyos/blob/{{ .Tag }}/docs/guides/resources.md).
+  use_existing_draft: true
+  mode: keep-existing
   extra_files:
     - glob: terraform-registry-manifest.json
       name_template: "{{ .ProjectName }}_{{ .Version }}_manifest.json"
 
-# The release notes come from the commit messages (Conventional Commits).
 changelog:
-  use: git
-  sort: asc
-  format: "{{ .Message }} ({{ .SHA }})" # GitHub changes the SHA to a short link
-  filters:
-    exclude:
-      - "^(test|ci|chore|refactor):"
-      - "^Merge "
-  groups:
-    - title: Breaking changes
-      regexp: '^\w+(\([^)]+\))?!:.+$'
-      order: 0
-    - title: Dependencies
-      regexp: '^\w+\(deps\):.+$'
-      order: 5
-    - title: New features
-      regexp: '^feat(\([^)]+\))?:.+$'
-      order: 1
-    - title: Corrections
-      regexp: '^fix(\([^)]+\))?:.+$'
-      order: 2
-    - title: Performance
-      regexp: '^perf(\([^)]+\))?:.+$'
-      order: 3
-    - title: Documentation
-      regexp: '^docs(\([^)]+\))?:.+$'
-      order: 4
-    - title: Other changes
-      order: 9
+  disable: true
