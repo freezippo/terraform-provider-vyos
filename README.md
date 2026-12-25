@@ -85,6 +85,8 @@ It is possible to use only `NewRequest` and `Do` of the library. But then the pr
 
 The library has functions that this provider does not need: `show`, `generate`, `reset`, restart and images. It has no types for the VyOS configuration, thus it does not replace the schema of this provider.
 
-## Upstream files
+## License
 
-The directory `schema/upstream` contains files from [vyos-1x](https://github.com/vyos/vyos-1x), with their own license files. See [SOURCE.md](schema/upstream/xml/SOURCE.md). VyOS does not maintain or support this provider.
+[GNU General Public License, version 3](LICENSE) or later. Your OpenTofu configurations are not part of the provider, and this license does not apply to them.
+
+The provider contains descriptions of the configuration commands from [vyos-1x](https://github.com/vyos/vyos-1x), Copyright (C) VyOS maintainers and contributors, with the license GPL-2.0 or later. [NOTICE.md](NOTICE.md) gives the files, their sources and the changes. This is an independent project: VyOS does not maintain or support it.

@@ -264,4 +264,4 @@ The user builds the binary. The project file `dev.tfrc` contains a `dev_override
 
 ## 12. License
 
-The upstream schema comes from vyos-1x, which contains GPL and LGPL license files. Local use is the only use in v1. Examine the license effect on the generated files before you publish the provider.
+The upstream schema comes from vyos-1x (GPL-2.0 or later). Thus the license of the provider is GPL-3.0 or later. See `NOTICE.md`.

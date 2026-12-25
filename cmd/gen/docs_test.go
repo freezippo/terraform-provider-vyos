@@ -94,7 +94,7 @@ func TestExamples(t *testing.T) {
 
 func pages(t *testing.T) []string {
 	t.Helper()
-	result := []string{"README.md"}
+	result := []string{"README.md", "NOTICE.md"}
 	for _, pattern := range []string{"docs/*.md", "docs/guides/*.md", "docs/resources/*.md"} {
 		files, err := filepath.Glob(pattern)
 		if err != nil {
