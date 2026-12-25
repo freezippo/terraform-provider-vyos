@@ -149,10 +149,10 @@ The generator makes each page in `docs/data-sources` from `schema/docs.yaml`, th
 
 The repository needs the secrets `GPG_PRIVATE_KEY` and `PASSPHRASE`. The registry must know the public key.
 
-1. Make sure that all checks on `main` pass.
-2. Make and push a tag: `git tag v0.1.0`, then `git push origin v0.1.0`.
-3. Read the release notes on GitHub. GoReleaser makes them from the commit messages, thus write each message as a [Conventional Commit](https://www.conventionalcommits.org). The notes contain the types `feat`, `fix`, `perf` and `docs`, and all changes with `!`.
-4. For the first release only, submit the provider and the public key to the [OpenTofu registry](https://github.com/opentofu/registry) with the issue forms on the web page. The registry does not accept other methods.
+1. Write each commit message as a [Conventional Commit](https://www.conventionalcommits.org). `fix` and `deps` increase the last number of the version, `feat` increases the second number. Before 1.0.0, a change with `!` also increases the second number.
+2. release-please keeps a pull request open with the next version and `CHANGELOG.md`. Examine it. GitHub does not run the checks on this pull request, thus make sure that all checks on `main` pass.
+3. Merge the pull request. The workflow makes the tag, builds and signs the files, and publishes the release.
+4. If the build fails, correct the cause and start the workflow "Release" by hand with the tag.
 
 **Caution:** The registry does not remove or change a version. Do not use a version number two times.
 
