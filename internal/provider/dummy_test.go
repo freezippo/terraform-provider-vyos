@@ -60,7 +60,10 @@ type bench struct {
 	run    func(resource.TestCase)
 }
 
+// simulated makes a simulated router for one test. Each test has its own router, thus the tests can run at the same time.
 func simulated(t *testing.T) (*vyostest.Server, bench) {
+	t.Helper()
+	t.Parallel()
 	s := vyostest.New(t)
 	return s, bench{
 		t: t, router: s,

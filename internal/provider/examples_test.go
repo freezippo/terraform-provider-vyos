@@ -86,7 +86,6 @@ func TestExamples(t *testing.T) {
 	in := newExampleInput(t)
 	for _, directory := range directories {
 		t.Run(filepath.Base(directory), func(t *testing.T) {
-			t.Parallel()
 			example, err := os.ReadFile(filepath.Join(directory, "resource.tf"))
 			if err != nil {
 				t.Fatal(err)

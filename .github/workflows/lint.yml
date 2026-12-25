@@ -9,6 +9,11 @@ on:
 permissions:
   contents: read
 
+# A new commit stops the checks of the commit before it.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   golangci-lint:
     name: golangci-lint
