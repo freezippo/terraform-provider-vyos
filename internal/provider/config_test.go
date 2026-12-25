@@ -8,7 +8,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 
-	"local/terraform-provider-vyos/internal/engine"
+	"github.com/freezippo/terraform-provider-vyos/internal/engine"
 )
 
 func TestParseConfig(t *testing.T) {

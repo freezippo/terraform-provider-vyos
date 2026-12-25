@@ -7,7 +7,7 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 
-	"local/terraform-provider-vyos/internal/schema"
+	"github.com/freezippo/terraform-provider-vyos/internal/schema"
 )
 
 // constraint accepts a value if one item of the VyOS constraint accepts it.

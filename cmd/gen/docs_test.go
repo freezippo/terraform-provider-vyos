@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"local/terraform-provider-vyos/internal/schema"
+	"github.com/freezippo/terraform-provider-vyos/internal/schema"
 )
 
 func load(t *testing.T) []schema.Definition {

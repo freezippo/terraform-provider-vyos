@@ -1,3 +1,7 @@
+---
+page_title: "Import an existing router"
+---
+
 # Import an existing router
 
 The provider does not overwrite a path that exists on the router. To manage it, import it into the state. The import does not change the router.
@@ -6,14 +10,14 @@ Also a new VyOS installation has some configuration. Import at least these resou
 
 | Path on the router | Resource | Import ID |
 |---|---|---|
-| `interfaces ethernet eth0` | [`vyos_interface_ethernet`](../resources/vyos_interface_ethernet.md) | `eth0` |
-| `interfaces loopback lo` | [`vyos_interface_loopback`](../resources/vyos_interface_loopback.md) | `lo` |
-| `service ntp` | [`vyos_ntp`](../resources/vyos_ntp.md) | `service ntp` |
-| `service ssh` | [`vyos_ssh`](../resources/vyos_ssh.md) | `service ssh` |
-| `system host-name` and others | [`vyos_system`](../resources/vyos_system.md) | `system` |
-| `system login user vyos` | [`vyos_system_login_user`](../resources/vyos_system_login_user.md) | `vyos` |
-| `system option` | [`vyos_system_option`](../resources/vyos_system_option.md) | `system option` |
-| `system syslog` | [`vyos_system_syslog`](../resources/vyos_system_syslog.md) | `system syslog` |
+| `interfaces ethernet eth0` | [`vyos_interface_ethernet`](../resources/interface_ethernet.md) | `eth0` |
+| `interfaces loopback lo` | [`vyos_interface_loopback`](../resources/interface_loopback.md) | `lo` |
+| `service ntp` | [`vyos_ntp`](../resources/ntp.md) | `service ntp` |
+| `service ssh` | [`vyos_ssh`](../resources/ssh.md) | `service ssh` |
+| `system host-name` and others | [`vyos_system`](../resources/system.md) | `system` |
+| `system login user vyos` | [`vyos_system_login_user`](../resources/system_login_user.md) | `vyos` |
+| `system option` | [`vyos_system_option`](../resources/system_option.md) | `system option` |
+| `system syslog` | [`vyos_system_syslog`](../resources/system_syslog.md) | `system syslog` |
 
 You can import the router step by step. The provider ignores all paths that no resource manages.
 
@@ -23,7 +27,7 @@ You can import the router step by step. The provider ignores all paths that no r
 vyos@router:~$ show configuration commands
 ```
 
-For each part, find the resource in the [catalog](../resources/README.md). The first words of the command agree with the *VyOS path* on the page of the resource.
+For each part, find the resource in the [catalog](resources.md). The first words of the command agree with the *VyOS path* on the page of the resource.
 
 ## 2. Write import blocks
 
@@ -82,7 +86,7 @@ This writes only the state. After this, remove `imports.tf`.
 
 ## Paths without a resource
 
-For a path that has no typed resource, use [`vyos_config`](../resources/vyos_config.md). To find the structure, use this command on the router:
+For a path that has no typed resource, use [`vyos_config`](../resources/config.md). To find the structure, use this command on the router:
 
 ```text
 vyos@router:~$ show configuration json pretty

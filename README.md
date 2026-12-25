@@ -1,9 +1,9 @@
 # VyOS provider for OpenTofu
 
-This provider configures VyOS 1.5 routers through the HTTPS API. It has 141 resources with types, and the resource `vyos_config` for all other paths. It is for local use only, and it is not in the OpenTofu registry.
+This provider configures VyOS 1.5 routers through the HTTPS API. It has 141 resources with types, and the resource `vyos_config` for all other paths. It is made for [OpenTofu](https://opentofu.org) first, and all tests use OpenTofu. There is no release in the registry yet: build the provider from the source.
 
 - [Provider documentation](docs/index.md): the preparation of the router, authentication, TLS, all arguments
-- [Resources by category](docs/resources/README.md): examples, notes, attributes and import IDs
+- [Resources by category](docs/guides/resources.md): examples, notes, attributes and import IDs
 - [Guides](docs/index.md#guides): complete configurations, for example an internet gateway, a VPN and two routers with high availability
 - [Development](docs/development.md): build, test and extend the provider
 
@@ -13,7 +13,7 @@ This provider configures VyOS 1.5 routers through the HTTPS API. It has 141 reso
 ```hcl
 terraform {
   required_providers {
-    vyos = { source = "local/vyos" }
+    vyos = { source = "freezippo/vyos" }
   }
 }
 
@@ -41,22 +41,22 @@ If the router already has a configuration, [import it](docs/guides/import-existi
 
 | Category | Contents |
 |---|---|
-| [Interfaces](docs/resources/README.md#interfaces) | Physical ports, bonds, bridges, tunnels and virtual interfaces. |
-| [Static routing](docs/resources/README.md#static-routing) | Static routes, routing tables and ARP entries. |
-| [Dynamic routing](docs/resources/README.md#dynamic-routing) | BGP, OSPF, IS-IS, MPLS, segment routing, BFD and RPKI. |
-| [Routing policy](docs/resources/README.md#routing-policy) | Filters for routes, and routing that depends on the source or the type of the traffic. |
-| [VRF](docs/resources/README.md#vrf) | Independent routing tables on one router, and the protocols in them. |
-| [Firewall](docs/resources/README.md#firewall) | Chains, rulesets, zones and global options of the firewall. |
-| [Firewall groups](docs/resources/README.md#firewall-groups) | Lists of addresses, networks, ports and interfaces for the firewall, NAT and policy routes. |
-| [NAT](docs/resources/README.md#nat) | Address translation. |
-| [Services](docs/resources/README.md#services) | DHCP, DNS, NTP, SSH, SNMP and the monitoring exporters. |
-| [System](docs/resources/README.md#system) | The host name, users, logs, kernel parameters and connection tracking. |
-| [High availability](docs/resources/README.md#high-availability) | Two routers that replace each other, and the synchronization between them. |
-| [Load balancing](docs/resources/README.md#load-balancing) | The distribution of connections to servers or to internet providers. |
-| [VPN](docs/resources/README.md#vpn) | IPsec between sites, and access for remote users. WireGuard and OpenVPN are in the category Interfaces. |
-| [PKI](docs/resources/README.md#pki) | Certificates and keys for the VPN, HAProxy and other services. |
-| [QoS](docs/resources/README.md#qos) | Priorities and limits for the traffic. |
-| [Other configuration](docs/resources/README.md#other-configuration) | All VyOS paths that have no resource of their own. |
+| [Interfaces](docs/guides/resources.md#interfaces) | Physical ports, bonds, bridges, tunnels and virtual interfaces. |
+| [Static routing](docs/guides/resources.md#static-routing) | Static routes, routing tables and ARP entries. |
+| [Dynamic routing](docs/guides/resources.md#dynamic-routing) | BGP, OSPF, IS-IS, MPLS, segment routing, BFD and RPKI. |
+| [Routing policy](docs/guides/resources.md#routing-policy) | Filters for routes, and routing that depends on the source or the type of the traffic. |
+| [VRF](docs/guides/resources.md#vrf) | Independent routing tables on one router, and the protocols in them. |
+| [Firewall](docs/guides/resources.md#firewall) | Chains, rulesets, zones and global options of the firewall. |
+| [Firewall groups](docs/guides/resources.md#firewall-groups) | Lists of addresses, networks, ports and interfaces for the firewall, NAT and policy routes. |
+| [NAT](docs/guides/resources.md#nat) | Address translation. |
+| [Services](docs/guides/resources.md#services) | DHCP, DNS, NTP, SSH, SNMP and the monitoring exporters. |
+| [System](docs/guides/resources.md#system) | The host name, users, logs, kernel parameters and connection tracking. |
+| [High availability](docs/guides/resources.md#high-availability) | Two routers that replace each other, and the synchronization between them. |
+| [Load balancing](docs/guides/resources.md#load-balancing) | The distribution of connections to servers or to internet providers. |
+| [VPN](docs/guides/resources.md#vpn) | IPsec between sites, and access for remote users. WireGuard and OpenVPN are in the category Interfaces. |
+| [PKI](docs/guides/resources.md#pki) | Certificates and keys for the VPN, HAProxy and other services. |
+| [QoS](docs/guides/resources.md#qos) | Priorities and limits for the traffic. |
+| [Other configuration](docs/guides/resources.md#other-configuration) | All VyOS paths that have no resource of their own. |
 
 ## Examples
 
@@ -84,3 +84,7 @@ The VyOS documentation refers to [go-vyos](https://docs.vyos.io/en/rolling/autom
 It is possible to use only `NewRequest` and `Do` of the library. But then the provider must do all of the work above itself, and the library gives almost no advantage.
 
 The library has functions that this provider does not need: `show`, `generate`, `reset`, restart and images. It has no types for the VyOS configuration, thus it does not replace the schema of this provider.
+
+## Upstream files
+
+The directory `schema/upstream` contains files from [vyos-1x](https://github.com/vyos/vyos-1x), with their own license files. See [SOURCE.md](schema/upstream/xml/SOURCE.md). VyOS does not maintain or support this provider.

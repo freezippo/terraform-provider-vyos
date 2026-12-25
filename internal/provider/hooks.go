@@ -13,7 +13,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
 
-	"local/terraform-provider-vyos/internal/engine"
+	"github.com/freezippo/terraform-provider-vyos/internal/engine"
 )
 
 // hook is the manual code for one resource type. Each function is optional.
@@ -183,8 +183,8 @@ func withoutCondition(config tfsdk.Config, attribute, summary string, applicable
 		for name, v := range rule {
 			var flag bool
 			isFalse := v.IsKnown() && v.As(&flag) == nil && !flag // also for null
-			conditional = conditional || selectsPackets(name) && !v.IsNull() && !(v.Type().Is(tftypes.Bool) && isFalse) &&
-				!(name == "protocol" && isText(v, "all"))
+			conditional = conditional || selectsPackets(name) && !v.IsNull() && (!v.Type().Is(tftypes.Bool) || !isFalse) &&
+				(name != "protocol" || !isText(v, "all"))
 		}
 		if !conditional {
 			diags.AddAttributeWarning(path.Root(attribute).AtMapKey(number), summary,

@@ -13,8 +13,8 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 
-	"local/terraform-provider-vyos/internal/schema"
-	"local/terraform-provider-vyos/internal/vyostest"
+	"github.com/freezippo/terraform-provider-vyos/internal/schema"
+	"github.com/freezippo/terraform-provider-vyos/internal/vyostest"
 )
 
 const exampleKey = "yAnz5TF+lXXJte14tji3zlMNq+hd2rYUIgJBgB3fBmk="
@@ -140,7 +140,7 @@ func buildProvider(t *testing.T, directory string) string {
 		t.Fatalf("%v\n%s", err, out)
 	}
 	settings := filepath.Join(directory, "tofurc")
-	text := fmt.Sprintf("provider_installation {\n  dev_overrides {\n    \"registry.opentofu.org/local/vyos\" = %q\n  }\n  direct {}\n}\n", directory)
+	text := fmt.Sprintf("provider_installation {\n  dev_overrides {\n    \"registry.opentofu.org/freezippo/vyos\" = %q\n  }\n  direct {}\n}\n", directory)
 	if err := os.WriteFile(settings, []byte(text), 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -164,7 +164,7 @@ func TestGenerateConfiguration(t *testing.T) {
 	} {
 		server.Set(path...)
 	}
-	config := fmt.Sprintf("terraform {\n  required_providers {\n    vyos = { source = \"local/vyos\" }\n  }\n}\nprovider \"vyos\" {\n  url = %q\n  insecure = true\n}\n", server.URL())
+	config := fmt.Sprintf("terraform {\n  required_providers {\n    vyos = { source = \"freezippo/vyos\" }\n  }\n}\nprovider \"vyos\" {\n  url = %q\n  insecure = true\n}\n", server.URL())
 	for address, id := range map[string]string{
 		"vyos_interface_ethernet.wan": "eth0", "vyos_system.main": "system", "vyos_nat_source_rule.internet": "100",
 		"vyos_firewall_ipv4_input.main": "firewall ipv4 input filter",

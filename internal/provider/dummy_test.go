@@ -15,7 +15,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 
-	"local/terraform-provider-vyos/internal/vyostest"
+	"github.com/freezippo/terraform-provider-vyos/internal/vyostest"
 )
 
 const dummyType = "vyos_interface_dummy"
@@ -38,7 +38,7 @@ func TestMain(m *testing.M) {
 		"TF_CLI_CONFIG_FILE":        file,
 		"TF_ACC_TERRAFORM_PATH":     tofu,
 		"TF_ACC_PROVIDER_HOST":      "registry.opentofu.org",
-		"TF_ACC_PROVIDER_NAMESPACE": "local",
+		"TF_ACC_PROVIDER_NAMESPACE": "freezippo",
 	} {
 		_ = os.Setenv(name, value)
 	}
@@ -99,7 +99,7 @@ func (b bench) testPaths(absent [][]string, steps ...resource.TestStep) {
 }
 
 func (b bench) config(resources ...string) string {
-	return "terraform {\n  required_providers {\n    vyos = { source = \"local/vyos\" }\n  }\n}\n" +
+	return "terraform {\n  required_providers {\n    vyos = { source = \"freezippo/vyos\" }\n  }\n}\n" +
 		"provider \"vyos\" {\n" + b.block + "\n}\n" + strings.Join(resources, "\n")
 }
 

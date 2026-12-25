@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"local/terraform-provider-vyos/internal/client"
-	"local/terraform-provider-vyos/internal/schema"
+	"github.com/freezippo/terraform-provider-vyos/internal/client"
+	"github.com/freezippo/terraform-provider-vyos/internal/schema"
 )
 
 func dummy(t testing.TB) *schema.Definition {

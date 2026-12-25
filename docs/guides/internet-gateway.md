@@ -1,3 +1,7 @@
+---
+page_title: "Internet gateway"
+---
+
 # Internet gateway
 
 This guide makes a complete office router:
@@ -26,7 +30,7 @@ This guide makes a complete office router:
 ```hcl
 terraform {
   required_providers {
-    vyos = { source = "local/vyos" }
+    vyos = { source = "freezippo/vyos" }
   }
 }
 
@@ -194,7 +198,7 @@ show firewall ipv4 input filter
 
 ## Extensions
 
-- If your provider uses PPPoE, add [`vyos_interface_pppoe`](../resources/vyos_interface_pppoe.md) and use `pppoe0` as the WAN interface.
-- For IPv6, add [`vyos_firewall_ipv6_input`](../resources/vyos_firewall_ipv6_input.md) and [`vyos_firewall_ipv6_forward`](../resources/vyos_firewall_ipv6_forward.md). The IPv4 firewall does not protect IPv6.
-- For a slow line, add [`vyos_qos_policy_cake`](../resources/vyos_qos_policy_cake.md).
+- If your provider uses PPPoE, add [`vyos_interface_pppoe`](../resources/interface_pppoe.md) and use `pppoe0` as the WAN interface.
+- For IPv6, add [`vyos_firewall_ipv6_input`](../resources/firewall_ipv6_input.md) and [`vyos_firewall_ipv6_forward`](../resources/firewall_ipv6_forward.md). The IPv4 firewall does not protect IPv6.
+- For a slow line, add [`vyos_qos_policy_cake`](../resources/qos_policy_cake.md).
 - For more than three networks, a [zone firewall](zone-firewall.md) is easier to read.

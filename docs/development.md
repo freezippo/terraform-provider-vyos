@@ -4,7 +4,7 @@ This document tells you how to build, install and test the provider.
 
 ## Requirements
 
-- Go 1.24 or later. The Go tool downloads the necessary version automatically.
+- Go 1.25 or later. The Go tool downloads the necessary version automatically.
 - OpenTofu 1.10 or later.
 - Python 3, only to update the upstream schema.
 
@@ -26,20 +26,20 @@ This document tells you how to build, install and test the provider.
    ```hcl
    provider_installation {
      dev_overrides {
-       "registry.opentofu.org/local/vyos" = "/full/path/vyos_tf_provider/bin"
+       "registry.opentofu.org/freezippo/vyos" = "/full/path/terraform-provider-vyos/bin"
      }
      direct {}
    }
    ```
 
-3. Select this file: `export TF_CLI_CONFIG_FILE=/full/path/vyos_tf_provider/dev.tfrc`.
+3. Select this file: `export TF_CLI_CONFIG_FILE=/full/path/terraform-provider-vyos/dev.tfrc`.
 4. Set the router address and the API key: `VYOS_URL` and `VYOS_API_KEY`.
 5. Write a configuration:
 
    ```hcl
    terraform {
      required_providers {
-       vyos = { source = "local/vyos" }
+       vyos = { source = "freezippo/vyos" }
      }
    }
 
@@ -126,6 +126,25 @@ The generator makes each page in `docs/resources` from these sources:
 - In a guide, the generator replaces the code block after `<!-- file: <path> -->` with the contents of the file.
 - `go test ./...` applies all examples on the simulated router and examines all relative links.
 - Write in Simplified Technical English. Use only addresses for documentation or private addresses.
+
+## Checks on GitHub
+
+| Workflow | Function |
+|---|---|
+| Tests | Builds the provider and runs all tests with the oldest OpenTofu version that the provider supports, and with the newest |
+| Lint | Runs `golangci-lint` and examines the format of the examples |
+| Docs Drift | Runs `make gen` and fails if a generated file changes |
+| Release | Makes a signed release for a tag that starts with `v` |
+
+## Make a release
+
+The repository needs the secrets `GPG_PRIVATE_KEY` and `PASSPHRASE`. The registry must know the public key.
+
+1. Make sure that all checks on `main` pass.
+2. Make and push a tag: `git tag v0.1.0`, then `git push origin v0.1.0`.
+3. For the first release only, submit the provider and the public key to the [OpenTofu registry](https://github.com/opentofu/registry) with the issue forms on the web page. The registry does not accept other methods.
+
+**Caution:** The registry does not remove or change a version. Do not use a version number two times.
 
 ## Update the upstream schema
 

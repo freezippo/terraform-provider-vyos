@@ -10,9 +10,9 @@ import (
 	"testing"
 	"time"
 
-	"local/terraform-provider-vyos/internal/client"
-	"local/terraform-provider-vyos/internal/schema"
-	"local/terraform-provider-vyos/internal/vyostest"
+	"github.com/freezippo/terraform-provider-vyos/internal/client"
+	"github.com/freezippo/terraform-provider-vyos/internal/schema"
+	"github.com/freezippo/terraform-provider-vyos/internal/vyostest"
 )
 
 var (

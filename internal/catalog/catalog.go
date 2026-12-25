@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"sync"
 
-	upstream "local/terraform-provider-vyos/schema"
+	upstream "github.com/freezippo/terraform-provider-vyos/schema"
 )
 
 // Node types.

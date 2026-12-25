@@ -1,3 +1,7 @@
+---
+page_title: "Getting started"
+---
+
 # Getting started
 
 This guide installs the provider, connects it to a router and makes the first resource. Use a test router, not a router in production.
@@ -5,14 +9,16 @@ This guide installs the provider, connects it to a router and makes the first re
 ## What you need
 
 - [OpenTofu](https://opentofu.org/docs/intro/install/) 1.10 or later.
-- Go 1.24 or later, to build the provider.
+- Go 1.25 or later, to build the provider.
 - A VyOS 1.5 router that you can reach with HTTPS. The guide uses the address `10.0.0.1`.
 
 ## 1. Build the provider
 
-The provider is not in the OpenTofu registry. Build it in the root of this repository:
+The provider has no release in the OpenTofu registry yet. Build it from the source:
 
 ```bash
+git clone https://github.com/freezippo/terraform-provider-vyos.git
+cd terraform-provider-vyos
 make build
 ```
 
@@ -21,7 +27,7 @@ Tell OpenTofu where the program is. Write the file `dev.tfrc`, with the full pat
 ```text
 provider_installation {
   dev_overrides {
-    "registry.opentofu.org/local/vyos" = "/full/path/vyos_tf_provider/bin"
+    "registry.opentofu.org/freezippo/vyos" = "/full/path/terraform-provider-vyos/bin"
   }
   direct {}
 }
@@ -49,7 +55,7 @@ Make a new directory with the file `main.tf`:
 ```hcl
 terraform {
   required_providers {
-    vyos = { source = "local/vyos" }
+    vyos = { source = "freezippo/vyos" }
   }
 }
 
@@ -98,4 +104,4 @@ To remove the interface, delete the resource from `main.tf` and run `tofu apply`
 - If the router already has a configuration, read [Import an existing router](import-existing-router.md).
 - Before you change the firewall or the management interface, read [Safe changes](safe-changes.md).
 - For a full example, see [Internet gateway](internet-gateway.md).
-- For all resources, see the [catalog](../resources/README.md).
+- For all resources, see the [catalog](resources.md).

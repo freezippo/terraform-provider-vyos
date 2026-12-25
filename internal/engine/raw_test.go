@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"local/terraform-provider-vyos/internal/schema"
+	"github.com/freezippo/terraform-provider-vyos/internal/schema"
 )
 
 func TestRawDiff(t *testing.T) {

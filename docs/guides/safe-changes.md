@@ -1,3 +1,7 @@
+---
+page_title: "Safe changes"
+---
+
 # Safe changes
 
 The provider uses the network to change the network. Thus an incorrect change can stop the access to the router. This guide shows how to prevent this, and how to correct errors.
@@ -6,17 +10,17 @@ The provider uses the network to change the network. Thus an incorrect change ca
 
 | Change | Risk |
 |---|---|
-| [`vyos_firewall_ipv4_input`](../resources/vyos_firewall_ipv4_input.md) with `default_action = "drop"` | No rule accepts TCP port 443 from your network |
-| [`vyos_firewall_ipv4_output`](../resources/vyos_firewall_ipv4_output.md) with `default_action = "drop"` | The firewall drops the replies of the router |
-| [`vyos_firewall_zones`](../resources/vyos_firewall_zones.md) with a local zone | A direction between the management zone and the local zone has no ruleset |
+| [`vyos_firewall_ipv4_input`](../resources/firewall_ipv4_input.md) with `default_action = "drop"` | No rule accepts TCP port 443 from your network |
+| [`vyos_firewall_ipv4_output`](../resources/firewall_ipv4_output.md) with `default_action = "drop"` | The firewall drops the replies of the router |
+| [`vyos_firewall_zones`](../resources/firewall_zones.md) with a local zone | A direction between the management zone and the local zone has no ruleset |
 | `vyos_firewall_*_raw` with `default_action = "drop"`, or `notrack` for the management traffic | These chains operate before `input` |
-| [`vyos_firewall_bridge_*`](../resources/vyos_firewall_bridge_forward.md) with `default_action = "drop"` | The management traffic goes through a bridge |
-| [`vyos_firewall_global_options`](../resources/vyos_firewall_global_options.md) | A state policy drops established connections |
-| [`vyos_interface_ethernet`](../resources/vyos_interface_ethernet.md) of the management port | The address, the VLAN or the VRF changes |
-| [`vyos_policy_route`](../resources/vyos_policy_route.md) on the management port | The replies use a different routing table |
-| [`vyos_failover_route`](../resources/vyos_failover_route.md) or [`vyos_static_route`](../resources/vyos_static_route.md) for `0.0.0.0/0` | The path to your computer changes |
+| [`vyos_firewall_bridge_*`](../resources/firewall_bridge_forward.md) with `default_action = "drop"` | The management traffic goes through a bridge |
+| [`vyos_firewall_global_options`](../resources/firewall_global_options.md) | A state policy drops established connections |
+| [`vyos_interface_ethernet`](../resources/interface_ethernet.md) of the management port | The address, the VLAN or the VRF changes |
+| [`vyos_policy_route`](../resources/policy_route.md) on the management port | The replies use a different routing table |
+| [`vyos_failover_route`](../resources/failover_route.md) or [`vyos_static_route`](../resources/static_route.md) for `0.0.0.0/0` | The path to your computer changes |
 | OpenConnect, SSTP, HAProxy or a virtual server on TCP port 443 | The service takes the port of the HTTPS API |
-| Destroy of [`vyos_ssh`](../resources/vyos_ssh.md) or [`vyos_system_login_user`](../resources/vyos_system_login_user.md) | SSH stops, or the account is lost |
+| Destroy of [`vyos_ssh`](../resources/ssh.md) or [`vyos_system_login_user`](../resources/system_login_user.md) | SSH stops, or the account is lost |
 
 ## Before the change
 

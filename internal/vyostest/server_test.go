@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"local/terraform-provider-vyos/internal/client"
+	"github.com/freezippo/terraform-provider-vyos/internal/client"
 )
 
 var dum = []string{"interfaces", "dummy", "dum7"}

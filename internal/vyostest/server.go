@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"local/terraform-provider-vyos/internal/catalog"
+	"github.com/freezippo/terraform-provider-vyos/internal/catalog"
 )
 
 const apiKey = "simulated-key"

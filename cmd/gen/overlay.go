@@ -12,8 +12,8 @@ import (
 
 	"go.yaml.in/yaml/v3"
 
-	"local/terraform-provider-vyos/internal/catalog"
-	"local/terraform-provider-vyos/internal/schema"
+	"github.com/freezippo/terraform-provider-vyos/internal/catalog"
+	"github.com/freezippo/terraform-provider-vyos/internal/schema"
 )
 
 type overlay struct {

@@ -1,6 +1,6 @@
 terraform {
   required_providers {
-    vyos = { source = "local/vyos" }
+    vyos = { source = "freezippo/vyos" }
   }
 }
 

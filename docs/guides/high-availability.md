@@ -1,3 +1,7 @@
+---
+page_title: "High availability"
+---
+
 # High availability
 
 This guide joins two routers. If one router stops, the other router continues in some seconds:
@@ -43,7 +47,7 @@ For the subsequent changes, use `tofu workspace select primary` first. Change th
 ```hcl
 terraform {
   required_providers {
-    vyos = { source = "local/vyos" }
+    vyos = { source = "freezippo/vyos" }
   }
 }
 
@@ -174,4 +178,4 @@ For a test, start a long download, then restart the primary router. The download
 
 ## Keep the configurations equal
 
-In this guide, OpenTofu writes the firewall and the NAT to the two routers. This is the recommended method. [`vyos_config_sync`](../resources/vyos_config_sync.md) is a different method: the primary router sends the sections itself. Do not use the two methods for the same sections.
+In this guide, OpenTofu writes the firewall and the NAT to the two routers. This is the recommended method. [`vyos_config_sync`](../resources/config_sync.md) is a different method: the primary router sends the sections itself. Do not use the two methods for the same sections.

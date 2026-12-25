@@ -20,9 +20,9 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 
-	"local/terraform-provider-vyos/internal/catalog"
-	"local/terraform-provider-vyos/internal/engine"
-	"local/terraform-provider-vyos/internal/schema"
+	"github.com/freezippo/terraform-provider-vyos/internal/catalog"
+	"github.com/freezippo/terraform-provider-vyos/internal/engine"
+	"github.com/freezippo/terraform-provider-vyos/internal/schema"
 )
 
 // configResource manages all nodes below one path. The content is a JSON text.

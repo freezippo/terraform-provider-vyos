@@ -1,3 +1,7 @@
+---
+page_title: "BGP with two providers"
+---
+
 # BGP with two providers
 
 This guide connects an edge router to two internet providers with BGP. The router announces its own prefix, prefers provider A, and rejects incorrect routes.
@@ -19,7 +23,7 @@ This guide connects an edge router to two internet providers with BGP. The route
 ```hcl
 terraform {
   required_providers {
-    vyos = { source = "local/vyos" }
+    vyos = { source = "freezippo/vyos" }
   }
 }
 
@@ -142,8 +146,8 @@ The output of the second command must contain only `203.0.113.0/24`.
 
 ## IPv6
 
-IPv6 needs its own neighbors, [`vyos_prefix_list6`](../resources/vyos_prefix_list6.md) and `match_ipv6_address_prefix_list` in the route maps. In the neighbor, use `ipv6_unicast`.
+IPv6 needs its own neighbors, [`vyos_prefix_list6`](../resources/prefix_list6.md) and `match_ipv6_address_prefix_list` in the route maps. In the neighbor, use `ipv6_unicast`.
 
 ## A faster reaction
 
-By default, BGP finds a fault after the hold time. If the provider supports BFD, add a [`vyos_bfd_profile`](../resources/vyos_bfd_profile.md) and set `bfd = { profile = vyos_bfd_profile.fast.name }` in the neighbor.
+By default, BGP finds a fault after the hold time. If the provider supports BFD, add a [`vyos_bfd_profile`](../resources/bfd_profile.md) and set `bfd = { profile = vyos_bfd_profile.fast.name }` in the neighbor.

@@ -6,7 +6,7 @@ import (
 	"reflect"
 	"testing"
 
-	"local/terraform-provider-vyos/internal/schema"
+	"github.com/freezippo/terraform-provider-vyos/internal/schema"
 )
 
 const xmlDir = "../../schema/upstream/xml/interface-definitions"

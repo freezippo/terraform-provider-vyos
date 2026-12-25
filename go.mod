@@ -1,4 +1,4 @@
-module local/terraform-provider-vyos
+module github.com/freezippo/terraform-provider-vyos
 
 go 1.25.8
 

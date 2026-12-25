@@ -1,3 +1,7 @@
+---
+page_title: "Remote access VPN"
+---
+
 # Remote access VPN
 
 This guide gives remote users access to the office with WireGuard. The users can reach only the web servers.
@@ -6,12 +10,12 @@ This guide gives remote users access to the office with WireGuard. The users can
 
 | VPN | Clients | Authentication | Resource |
 |---|---|---|---|
-| WireGuard | An app for all systems | A key for each device | [`vyos_interface_wireguard`](../resources/vyos_interface_wireguard.md) (this guide) |
-| IKEv2 | Built into Windows, macOS, iOS and Android | Password, certificate or RADIUS | [`vyos_ipsec_remote_access_connection`](../resources/vyos_ipsec_remote_access_connection.md) |
-| OpenConnect | OpenConnect or Cisco AnyConnect | Password, one-time password or RADIUS | [`vyos_openconnect`](../resources/vyos_openconnect.md) |
-| OpenVPN | An app for all systems | Certificate | [`vyos_interface_openvpn`](../resources/vyos_interface_openvpn.md) |
-| SSTP | Built into Windows | Password or RADIUS | [`vyos_sstp`](../resources/vyos_sstp.md) |
-| L2TP | Old devices only | Password or RADIUS | [`vyos_l2tp`](../resources/vyos_l2tp.md) |
+| WireGuard | An app for all systems | A key for each device | [`vyos_interface_wireguard`](../resources/interface_wireguard.md) (this guide) |
+| IKEv2 | Built into Windows, macOS, iOS and Android | Password, certificate or RADIUS | [`vyos_ipsec_remote_access_connection`](../resources/ipsec_remote_access_connection.md) |
+| OpenConnect | OpenConnect or Cisco AnyConnect | Password, one-time password or RADIUS | [`vyos_openconnect`](../resources/openconnect.md) |
+| OpenVPN | An app for all systems | Certificate | [`vyos_interface_openvpn`](../resources/interface_openvpn.md) |
+| SSTP | Built into Windows | Password or RADIUS | [`vyos_sstp`](../resources/sstp.md) |
+| L2TP | Old devices only | Password or RADIUS | [`vyos_l2tp`](../resources/l2tp.md) |
 
 If you have no special condition, use WireGuard. If the users must use a password from a central directory, use IKEv2 or OpenConnect with RADIUS.
 
@@ -32,7 +36,7 @@ Each user makes a key pair on the device and gives you only the public key. The 
 ```hcl
 terraform {
   required_providers {
-    vyos = { source = "local/vyos" }
+    vyos = { source = "freezippo/vyos" }
   }
 }
 
@@ -116,7 +120,7 @@ PersistentKeepalive = 25
 ```
 
 - With `AllowedIPs = 0.0.0.0/0`, the client sends all traffic through the VPN. Then also add a source NAT rule for `10.0.200.0/24`, and accept this traffic to the WAN port in the forward chain.
-- For DNS through the VPN, add `10.0.200.1` to `listen_addresses` and `10.0.200.0/24` to `allow_from` of [`vyos_dns_forwarding`](../resources/vyos_dns_forwarding.md).
+- For DNS through the VPN, add `10.0.200.1` to `listen_addresses` and `10.0.200.0/24` to `allow_from` of [`vyos_dns_forwarding`](../resources/dns_forwarding.md).
 
 ## Add and remove users
 

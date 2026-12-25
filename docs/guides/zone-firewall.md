@@ -1,3 +1,7 @@
+---
+page_title: "Zone firewall"
+---
+
 # Zone firewall
 
 A zone firewall groups the interfaces into zones. A ruleset controls each direction between two zones. This guide uses four zones:
@@ -21,7 +25,7 @@ Your computer must be in the zone `LAN` in this example. The interfaces `eth0`, 
 ```hcl
 terraform {
   required_providers {
-    vyos = { source = "local/vyos" }
+    vyos = { source = "freezippo/vyos" }
   }
 }
 
@@ -128,4 +132,4 @@ show firewall
 
 ## Zones or chains
 
-Use zones if you think in networks: "the DMZ must not reach the LAN". Use [`vyos_firewall_ipv4_forward`](../resources/vyos_firewall_ipv4_forward.md) if you have two or three networks and a short list of rules. VyOS can use the two at the same time: the traffic must then pass the chain and the zone.
+Use zones if you think in networks: "the DMZ must not reach the LAN". Use [`vyos_firewall_ipv4_forward`](../resources/firewall_ipv4_forward.md) if you have two or three networks and a short list of rules. VyOS can use the two at the same time: the traffic must then pass the chain and the zone.

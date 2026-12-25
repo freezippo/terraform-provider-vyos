@@ -14,9 +14,9 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 
-	"local/terraform-provider-vyos/internal/client"
-	"local/terraform-provider-vyos/internal/engine"
-	"local/terraform-provider-vyos/internal/schema"
+	"github.com/freezippo/terraform-provider-vyos/internal/client"
+	"github.com/freezippo/terraform-provider-vyos/internal/engine"
+	"github.com/freezippo/terraform-provider-vyos/internal/schema"
 )
 
 type vyosProvider struct {
@@ -33,11 +33,14 @@ type providerModel struct {
 	Timeout       types.String `tfsdk:"timeout"`
 }
 
+// Version is the version of the release. The release build sets it.
+var Version = "dev"
+
 // New makes the provider.
 func New() provider.Provider { return &vyosProvider{} }
 
 func (p *vyosProvider) Metadata(_ context.Context, _ provider.MetadataRequest, resp *provider.MetadataResponse) {
-	resp.TypeName = "vyos"
+	resp.TypeName, resp.Version = "vyos", Version
 }
 
 func (p *vyosProvider) Schema(_ context.Context, _ provider.SchemaRequest, resp *provider.SchemaResponse) {

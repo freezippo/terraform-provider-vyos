@@ -4,7 +4,7 @@ import (
 	"regexp"
 	"slices"
 
-	"local/terraform-provider-vyos/internal/client"
+	"github.com/freezippo/terraform-provider-vyos/internal/client"
 )
 
 // The functions in this file are for a definition with Raw. The resource owns all nodes below its path.

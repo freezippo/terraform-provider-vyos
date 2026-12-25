@@ -10,14 +10,14 @@ import (
 
 	"go.yaml.in/yaml/v3"
 
-	"local/terraform-provider-vyos/internal/schema"
+	"github.com/freezippo/terraform-provider-vyos/internal/schema"
 )
 
 const (
 	generated    = "<!-- cmd/gen makes this file from schema/docs.yaml, the schema and the example. Do not change it. -->"
 	examplesDir  = "examples/resources"
 	metadataFile = "schema/docs.yaml"
-	catalogFile  = "docs/resources/README.md"
+	catalogFile  = "docs/guides/resources.md"
 )
 
 // metadata is the part of the documentation that a person writes.
@@ -121,11 +121,14 @@ func documents(definitions []schema.Definition) (map[string]string, error) {
 		if p.Import != "" {
 			id = p.Import
 		}
-		files[filepath.Join(docsDir, name+".md")] = document(all[name], p, address, id)
+		files[filepath.Join(docsDir, pageFile(name))] = document(all[name], p, address, id)
 		files[filepath.Join(directory, "import.sh")] = fmt.Sprintf("tofu import %s '%s'\n", address, id)
 	}
 	guides, _ := filepath.Glob("docs/guides/*.md")
 	for _, name := range append(guides, "docs/index.md", "README.md") {
+		if name == catalogFile {
+			continue
+		}
 		if files[name], err = insertFiles(name); err != nil {
 			return nil, fmt.Errorf("%s: %w", name, err)
 		}
@@ -152,14 +155,17 @@ func insertFiles(page string) (string, error) {
 	return result, err
 }
 
+// pageFile gives the name of a page. The registry needs it without the prefix of the provider.
+func pageFile(resource string) string { return strings.TrimPrefix(resource, "vyos_") + ".md" }
+
 func catalogPage(categories []category) string {
 	var out strings.Builder
-	out.WriteString("# Resources\n\n" + generated + "\n\nEach page contains examples, the notes, the attributes and the import ID.\n")
+	out.WriteString("---\npage_title: \"Resources by category\"\ndescription: |-\n  All resources of the provider, by category.\n---\n\n# Resources by category\n\n" + generated + "\n\nEach page contains examples, the notes, the attributes and the import ID.\n")
 	for _, c := range categories {
 		fmt.Fprintf(&out, "\n## %s\n\n%s\n\n| Resource | Function |\n|---|---|\n", c.Name, strings.TrimSpace(c.Description))
 		for _, p := range c.Resources {
 			first, _, _ := strings.Cut(oneLine(p.Description), ". ")
-			fmt.Fprintf(&out, "| [`%s`](%s.md) | %s. |\n", p.Name, p.Name, strings.ReplaceAll(strings.TrimRight(first, "."), "|", `\|`))
+			fmt.Fprintf(&out, "| [`%s`](../resources/%s) | %s. |\n", p.Name, pageFile(p.Name), strings.ReplaceAll(strings.TrimRight(first, "."), "|", `\|`))
 		}
 	}
 	return out.String()
@@ -257,7 +263,7 @@ func document(def *schema.Definition, p *page, address, id string) string {
 	if len(p.Related)+len(p.Guides) > 0 {
 		line("\n## Related documents\n")
 		for _, name := range p.Related {
-			line("- [`%s`](%s.md)", name, name)
+			line("- [`%s`](%s)", name, pageFile(name))
 		}
 		for _, name := range p.Guides {
 			line("- [Guide: %s](../guides/%s.md)", guideTitle(name), name)

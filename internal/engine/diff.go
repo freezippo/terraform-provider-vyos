@@ -4,8 +4,8 @@ import (
 	"slices"
 	"strings"
 
-	"local/terraform-provider-vyos/internal/client"
-	"local/terraform-provider-vyos/internal/schema"
+	"github.com/freezippo/terraform-provider-vyos/internal/client"
+	"github.com/freezippo/terraform-provider-vyos/internal/schema"
 )
 
 // Diff gives the commands that change the managed nodes from current to desired.

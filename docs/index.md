@@ -8,7 +8,7 @@ description: |-
 
 This provider configures VyOS 1.5 routers with OpenTofu. It uses the HTTPS API of the router. It has 141 resources with types for interfaces, routing, firewall, NAT, VPN, services, high availability and QoS, and the resource `vyos_config` for all other paths.
 
-- [All resources by category](resources/README.md)
+- [All resources by category](guides/resources.md)
 - [Guides](#guides)
 
 ## Example Usage
@@ -17,7 +17,7 @@ This provider configures VyOS 1.5 routers with OpenTofu. It uses the HTTPS API o
 ```hcl
 terraform {
   required_providers {
-    vyos = { source = "local/vyos" }
+    vyos = { source = "freezippo/vyos" }
   }
 }
 

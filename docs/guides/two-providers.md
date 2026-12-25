@@ -1,3 +1,7 @@
+---
+page_title: "Two internet providers"
+---
+
 # Two internet providers
 
 This guide uses two internet providers without BGP:
@@ -10,9 +14,9 @@ This guide uses two internet providers without BGP:
 
 | Goal | Resource |
 |---|---|
-| One provider, the other is a reserve | [`vyos_failover_route`](../resources/vyos_failover_route.md) (this guide) |
-| Some networks or protocols use a fixed provider | [`vyos_policy_route`](../resources/vyos_policy_route.md) and [`vyos_static_table`](../resources/vyos_static_table.md) (this guide) |
-| The connections use the two providers at the same time | [`vyos_wan_load_balancing`](../resources/vyos_wan_load_balancing.md) |
+| One provider, the other is a reserve | [`vyos_failover_route`](../resources/failover_route.md) (this guide) |
+| Some networks or protocols use a fixed provider | [`vyos_policy_route`](../resources/policy_route.md) and [`vyos_static_table`](../resources/static_table.md) (this guide) |
+| The connections use the two providers at the same time | [`vyos_wan_load_balancing`](../resources/wan_load_balancing.md) |
 | Your own public prefix | [BGP](bgp-edge.md) |
 
 Do not use `vyos_wan_load_balancing` together with a policy route for the same traffic. The two change the routing table with marks.
@@ -29,7 +33,7 @@ The interfaces `eth0` and `eth2` must have the addresses in `locals`. Remove a s
 ```hcl
 terraform {
   required_providers {
-    vyos = { source = "local/vyos" }
+    vyos = { source = "freezippo/vyos" }
   }
 }
 

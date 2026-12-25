@@ -23,8 +23,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
 
-	"local/terraform-provider-vyos/internal/engine"
-	"local/terraform-provider-vyos/internal/schema"
+	"github.com/freezippo/terraform-provider-vyos/internal/engine"
+	"github.com/freezippo/terraform-provider-vyos/internal/schema"
 )
 
 var (

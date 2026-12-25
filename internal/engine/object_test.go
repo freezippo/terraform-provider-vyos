@@ -5,7 +5,7 @@ import (
 	"reflect"
 	"testing"
 
-	"local/terraform-provider-vyos/internal/schema"
+	"github.com/freezippo/terraform-provider-vyos/internal/schema"
 )
 
 func route() *schema.Definition {

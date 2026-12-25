@@ -7,12 +7,12 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-framework/providerserver"
 
-	"local/terraform-provider-vyos/internal/provider"
+	"github.com/freezippo/terraform-provider-vyos/internal/provider"
 )
 
 func main() {
 	err := providerserver.Serve(context.Background(), provider.New, providerserver.ServeOpts{
-		Address: "registry.opentofu.org/local/vyos",
+		Address: "registry.opentofu.org/freezippo/vyos",
 	})
 	if err != nil {
 		log.Fatal(err)

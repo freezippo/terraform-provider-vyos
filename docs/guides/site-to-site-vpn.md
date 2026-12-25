@@ -1,3 +1,7 @@
+---
+page_title: "Site-to-site VPN"
+---
+
 # Site-to-site VPN
 
 This guide connects two sites with a route-based IPsec VPN (IKEv2, AES-256-GCM, a pre-shared key):
@@ -38,7 +42,7 @@ This guide connects two sites with a route-based IPsec VPN (IKEv2, AES-256-GCM, 
 ```hcl
 terraform {
   required_providers {
-    vyos = { source = "local/vyos" }
+    vyos = { source = "freezippo/vyos" }
   }
 }
 
@@ -177,4 +181,4 @@ resource "vyos_ipsec_site_to_site_peer" "site_b" {
 }
 ```
 
-Also exclude this traffic from the source NAT, with a rule that has a smaller number than the masquerade rule. See [`vyos_nat_source_rule`](../resources/vyos_nat_source_rule.md).
+Also exclude this traffic from the source NAT, with a rule that has a smaller number than the masquerade rule. See [`vyos_nat_source_rule`](../resources/nat_source_rule.md).

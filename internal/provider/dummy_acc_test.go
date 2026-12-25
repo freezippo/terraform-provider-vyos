@@ -8,8 +8,8 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 
-	"local/terraform-provider-vyos/internal/client"
-	"local/terraform-provider-vyos/internal/engine"
+	"github.com/freezippo/terraform-provider-vyos/internal/client"
+	"github.com/freezippo/terraform-provider-vyos/internal/engine"
 )
 
 // The acceptance tests use only the interfaces from dum900 to dum999.

@@ -10,7 +10,7 @@ import (
 	"sort"
 	"strings"
 
-	"local/terraform-provider-vyos/internal/schema"
+	"github.com/freezippo/terraform-provider-vyos/internal/schema"
 )
 
 // Info is the information that cache.py does not contain.

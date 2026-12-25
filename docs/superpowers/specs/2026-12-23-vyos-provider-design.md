@@ -258,7 +258,7 @@ These items are not verified:
 
 ## 11. Local installation
 
-The user builds the binary. The project file `dev.tfrc` contains a `dev_overrides` block. The user selects this file with the `TF_CLI_CONFIG_FILE` variable. The provider address is `registry.opentofu.org/local/vyos`, thus the configuration must contain `source = "local/vyos"`.
+The user builds the binary. The project file `dev.tfrc` contains a `dev_overrides` block. The user selects this file with the `TF_CLI_CONFIG_FILE` variable. The provider address is `registry.opentofu.org/freezippo/vyos`, thus the configuration must contain `source = "freezippo/vyos"`.
 
 **Caution:** Do not make a `~/.tofurc` file for this provider. If this file exists, OpenTofu ignores `~/.terraformrc` and the credentials in it.
 

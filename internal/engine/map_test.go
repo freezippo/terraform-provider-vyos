@@ -6,7 +6,7 @@ import (
 	"slices"
 	"testing"
 
-	"local/terraform-provider-vyos/internal/schema"
+	"github.com/freezippo/terraform-provider-vyos/internal/schema"
 )
 
 var eth = []string{"interfaces", "ethernet", "eth1"}

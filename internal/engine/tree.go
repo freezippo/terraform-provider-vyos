@@ -7,7 +7,7 @@ import (
 	"sort"
 	"strings"
 
-	"local/terraform-provider-vyos/internal/schema"
+	"github.com/freezippo/terraform-provider-vyos/internal/schema"
 )
 
 // Tree has the same structure as the result of showConfig. A tag value is a child name.
