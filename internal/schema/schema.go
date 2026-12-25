@@ -5,6 +5,7 @@ import (
 	_ "embed"
 	"encoding/json"
 	"fmt"
+	"sync"
 )
 
 //go:embed definitions.json
@@ -67,10 +68,10 @@ func KeyName(item string) (string, bool) {
 }
 
 // Load reads the embedded definitions.
-func Load() ([]Definition, error) {
+var Load = sync.OnceValues(func() ([]Definition, error) {
 	var result []Definition
 	if err := json.Unmarshal(definitions, &result); err != nil {
 		return nil, fmt.Errorf("cannot read the resource definitions: %w", err)
 	}
 	return result, nil
-}
+})
