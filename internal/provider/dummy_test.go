@@ -54,6 +54,7 @@ type router interface {
 }
 
 type bench struct {
+	adapt  func(string) string // changes an example for the test router
 	t      *testing.T
 	router router
 	block  string // provider arguments

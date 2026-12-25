@@ -1,6 +1,10 @@
 package provider
 
 import (
+	"crypto/ecdsa"
+	"crypto/elliptic"
+	"crypto/rand"
+	"crypto/x509"
 	"encoding/base64"
 	"encoding/pem"
 	"fmt"
@@ -35,6 +39,14 @@ func newExampleInput(t *testing.T) exampleInput {
 	t.Helper()
 	in := exampleInput{directory: t.TempDir()}
 	ca, _, cert, key := certificates(t)
+	other, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	if err != nil {
+		t.Fatal(err)
+	}
+	public, err := x509.MarshalPKIXPublicKey(&other.PublicKey)
+	if err != nil {
+		t.Fatal(err)
+	}
 	block := func(kind, text string) string {
 		data, err := base64.StdEncoding.DecodeString(text)
 		if err != nil {
@@ -44,7 +56,7 @@ func newExampleInput(t *testing.T) exampleInput {
 	}
 	for name, text := range map[string]string{
 		"ca.pem": block("CERTIFICATE", ca), "server.pem": block("CERTIFICATE", cert), "dh.pem": block("DH PARAMETERS", dhParameters),
-		"site-b.pub.pem": block("PUBLIC KEY", key), "id_rsa.pub": "ssh-rsa " + sshKey(t) + " admin@example.com\n",
+		"site-b.pub.pem": string(pem.EncodeToMemory(&pem.Block{Type: "PUBLIC KEY", Bytes: public})), "id_rsa.pub": "ssh-rsa " + sshKey(t) + " admin@example.com\n",
 	} {
 		if err := os.WriteFile(filepath.Join(in.directory, name), []byte(text), 0o600); err != nil {
 			t.Fatal(err)
@@ -60,6 +72,9 @@ func newExampleInput(t *testing.T) exampleInput {
 
 // config makes a complete configuration from an example.
 func (in exampleInput) config(b bench, example string) string {
+	if b.adapt != nil {
+		example = b.adapt(example)
+	}
 	example = fileUse.ReplaceAllString(example, `file("`+in.directory+`/$1")`)
 	done := map[string]bool{}
 	for _, use := range variableUse.FindAllStringSubmatch(example, -1) {
@@ -79,6 +94,11 @@ func (in exampleInput) config(b bench, example string) string {
 
 // TestExamples applies the example of each resource, and imports the resource with the ID from the documentation.
 func TestExamples(t *testing.T) {
+	testExamples(t, func(t *testing.T) bench { _, b := simulated(t); return b })
+}
+
+func testExamples(t *testing.T, router func(*testing.T) bench) {
+	t.Helper()
 	directories, err := filepath.Glob("../../examples/resources/vyos_*")
 	if err != nil || len(directories) == 0 {
 		t.Fatal("no examples", err)
@@ -90,7 +110,7 @@ func TestExamples(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			_, b := simulated(t)
+			b := router(t)
 			config := in.config(b, string(example))
 			steps := []resource.TestStep{{Config: config}}
 			command, err := os.ReadFile(filepath.Join(directory, "import.sh"))
@@ -209,6 +229,16 @@ func TestGenerateConfiguration(t *testing.T) {
 // TestGuideExamples applies the complete configurations of the guides with the real provider program.
 // The plugin test framework does not support for_each.
 func TestGuideExamples(t *testing.T) {
+	testGuides(t, func(t *testing.T) (string, string, func(string) string) {
+		t.Parallel()
+		server := vyostest.New(t)
+		return server.URL(), server.Key(), func(config string) string { return config }
+	})
+}
+
+// testGuides gets the URL, the API key and the changes to the configuration from router.
+func testGuides(t *testing.T, router func(*testing.T) (string, string, func(string) string)) {
+	t.Helper()
 	directories, err := filepath.Glob("../../examples/guides/*")
 	if err != nil || len(directories) == 0 {
 		t.Fatal("no examples", err)
@@ -222,18 +252,17 @@ func TestGuideExamples(t *testing.T) {
 		}
 		for _, role := range roles {
 			t.Run(filepath.Base(directory)+role, func(t *testing.T) {
-				t.Parallel()
+				url, key, adapt := router(t)
 				example, err := os.ReadFile(filepath.Join(directory, "main.tf"))
 				if err != nil {
 					t.Fatal(err)
 				}
-				server := vyostest.New(t)
-				config := providerURL.ReplaceAllString(string(example), fmt.Sprintf("  url = %q\n  insecure = true", server.URL()))
+				config := adapt(providerURL.ReplaceAllString(string(example), fmt.Sprintf("  url = %q\n  insecure = true", url)))
 				work := t.TempDir()
 				if err := os.WriteFile(filepath.Join(work, "main.tf"), []byte(config), 0o600); err != nil {
 					t.Fatal(err)
 				}
-				env := append(os.Environ(), "TF_CLI_CONFIG_FILE="+settings, "VYOS_API_KEY="+server.Key(), "TF_VAR_role="+role)
+				env := append(os.Environ(), "TF_CLI_CONFIG_FILE="+settings, "VYOS_API_KEY="+key, "TF_VAR_role="+role)
 				for _, use := range variableUse.FindAllStringSubmatch(config, -1) {
 					if value := in.variables[use[1]]; value != "" {
 						env = append(env, "TF_VAR_"+use[1]+"="+value)
@@ -247,7 +276,7 @@ func TestGuideExamples(t *testing.T) {
 					command := exec.Command("tofu", append(arguments, "-no-color", "-input=false")...)
 					command.Dir, command.Env = work, env
 					if out, err := command.CombinedOutput(); err != nil {
-						t.Fatalf("tofu %s: %v\n%s", arguments[0], err, out)
+						t.Errorf("tofu %s: %v\n%s", arguments[0], err, out)
 					}
 				}
 			})
