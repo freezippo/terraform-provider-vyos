@@ -142,7 +142,8 @@ The repository needs the secrets `GPG_PRIVATE_KEY` and `PASSPHRASE`. The registr
 
 1. Make sure that all checks on `main` pass.
 2. Make and push a tag: `git tag v0.1.0`, then `git push origin v0.1.0`.
-3. For the first release only, submit the provider and the public key to the [OpenTofu registry](https://github.com/opentofu/registry) with the issue forms on the web page. The registry does not accept other methods.
+3. Read the release notes on GitHub. GoReleaser makes them from the commit messages, thus write each message as a [Conventional Commit](https://www.conventionalcommits.org). The notes contain the types `feat`, `fix`, `perf` and `docs`, and all changes with `!`.
+4. For the first release only, submit the provider and the public key to the [OpenTofu registry](https://github.com/opentofu/registry) with the issue forms on the web page. The registry does not accept other methods.
 
 **Caution:** The registry does not remove or change a version. Do not use a version number two times.
 
