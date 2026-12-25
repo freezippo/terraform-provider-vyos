@@ -9,37 +9,9 @@ This guide installs the provider, connects it to a router and makes the first re
 ## What you need
 
 - [OpenTofu](https://opentofu.org/docs/intro/install/) 1.10 or later.
-- Go 1.25 or later, to build the provider.
 - A VyOS 1.5 router that you can reach with HTTPS. The guide uses the address `10.0.0.1`.
 
-## 1. Build the provider
-
-The provider has no release in the OpenTofu registry yet. Build it from the source:
-
-```bash
-git clone https://github.com/freezippo/terraform-provider-vyos.git
-cd terraform-provider-vyos
-make build
-```
-
-Tell OpenTofu where the program is. Write the file `dev.tfrc`, with the full path of the `bin` directory:
-
-```text
-provider_installation {
-  dev_overrides {
-    "registry.opentofu.org/freezippo/vyos" = "/full/path/terraform-provider-vyos/bin"
-  }
-  direct {}
-}
-```
-
-Select this file in your shell:
-
-```bash
-export TF_CLI_CONFIG_FILE=/full/path/dev.tfrc
-```
-
-## 2. Prepare the router
+## 1. Prepare the router
 
 Make an API key and a certificate on the router. See [Prepare the router](../index.md#prepare-the-router) and [TLS](../index.md#tls). Then set the key in your shell:
 
@@ -47,7 +19,7 @@ Make an API key and a certificate on the router. See [Prepare the router](../ind
 export VYOS_API_KEY='<the key>'
 ```
 
-## 3. Write a configuration
+## 2. Write a configuration
 
 Make a new directory with the file `main.tf`:
 
@@ -73,13 +45,27 @@ resource "vyos_interface_dummy" "first" {
 
 A dummy interface does not depend on a port, thus this change is safe.
 
+## 3. Install the provider
+
+```bash
+tofu init
+```
+
+OpenTofu downloads the provider from the registry and examines its signature. It writes the version in the file `.terraform.lock.hcl`. Put this file in version control, then all users get the same version.
+
+To permit only compatible versions, add a constraint to `required_providers`:
+
+```hcl
+vyos = { source = "freezippo/vyos", version = "~> 0.1.0" }
+```
+
+To use the provider from its source code, see [Development](https://github.com/freezippo/terraform-provider-vyos/blob/main/docs/development.md).
+
 ## 4. Plan and apply
 
 ```bash
 tofu plan
 ```
-
-Do not run `tofu init`. A development override does not need it, and `tofu init` looks for the provider in the registry and gives an error. OpenTofu shows a warning about the development override. This is correct.
 
 Examine the plan. It must contain only one new resource. Then apply it:
 

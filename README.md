@@ -1,6 +1,6 @@
 # VyOS provider for OpenTofu
 
-This provider configures VyOS 1.5 routers through the HTTPS API. It has 141 resources with types, and the resource `vyos_config` for all other paths. It is made for [OpenTofu](https://opentofu.org) first, and all tests use OpenTofu. There is no release in the registry yet: build the provider from the source.
+This provider configures VyOS 1.5 routers through the HTTPS API. It has 141 resources with types, and the resource `vyos_config` for all other paths. It is made for [OpenTofu](https://opentofu.org) first, and all tests use OpenTofu.
 
 - [Provider documentation](docs/index.md): the preparation of the router, authentication, TLS, all arguments
 - [Resources by category](docs/guides/resources.md): examples, notes, attributes and import IDs
@@ -31,9 +31,10 @@ resource "vyos_interface_dummy" "first" {
 
 ## Start
 
-1. Build and install the provider, and make an API key on the router. See [Getting started](docs/guides/getting-started.md).
+1. Make an API key on the router. See [Getting started](docs/guides/getting-started.md).
 2. Set the API key: `export VYOS_API_KEY='<key>'`.
-3. Write a configuration, run `tofu plan`, examine the plan, then run `tofu apply`.
+3. Write a configuration and run `tofu init`. This command installs the provider from the OpenTofu registry.
+4. Run `tofu plan`, examine the plan, then run `tofu apply`.
 
 If the router already has a configuration, [import it](docs/guides/import-existing-router.md) first. Before you change the firewall or the management interface, read [Safe changes](docs/guides/safe-changes.md).
 
