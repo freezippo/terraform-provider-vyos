@@ -15,10 +15,22 @@ const (
 	defaultSettle = 60 * time.Second
 	defaultPoll   = 2 * time.Second
 	saveAttempts  = 3
+
+	confirmRequest  = 15 * time.Second // time limit of one confirm request
+	confirmRecovery = 5 * time.Minute  // time for the reboot, if VyOS restores the configuration with a reboot
+	confirmIdle     = 3                // number of answers without a timer that show that there is no timer
 )
 
 // ErrExists tells that a create operation found an existing path.
 var ErrExists = errors.New("the path exists on the router")
+
+// ErrReverted tells that VyOS restored the old configuration.
+var ErrReverted = errors.New("after the commit, the provider could not connect to the router again. " +
+	"VyOS restored the old configuration")
+
+// ErrUnconfirmed tells that the provider could not confirm the commit, and does not know the result.
+var ErrUnconfirmed = errors.New("after the commit, the provider could not connect to the router again. " +
+	"VyOS restores the old configuration when the time of confirm_minutes is over")
 
 // Engine does the read and write sequences for one router.
 type Engine struct {
@@ -26,6 +38,9 @@ type Engine struct {
 	Save   bool
 	Settle time.Duration // time limit to find the result of an uncertain write. Default: 60 s.
 	Poll   time.Duration // time between two attempts. Default: 2 s.
+
+	Confirm int           // minutes until VyOS restores the old configuration without a confirmation. 0: no confirmation.
+	Minute  time.Duration // tests use a shorter minute
 }
 
 // Result is the configuration on the router after an operation.
@@ -36,6 +51,7 @@ type Result struct {
 	Unmanaged *Tree
 	Unknown   bool  // the engine could not find the result of the write
 	SaveError error // the commit is correct, but a restart of the router removes it
+	NoTimer   bool  // the commit is correct, but VyOS did not start the timer of the confirmation
 
 	full *Tree
 }
@@ -126,7 +142,7 @@ func (e *Engine) canPrune(ctx context.Context, def *schema.Definition, base []st
 	if len(def.Prune) == 0 {
 		return false, nil
 	}
-	node, err := e.readRaw(ctx, base[:len(def.Prune)])
+	node, err := e.ReadRaw(ctx, base[:len(def.Prune)])
 	if err != nil {
 		return false, fmt.Errorf("cannot read %s: %w", strings.Join(base[:len(def.Prune)], " "), err)
 	}
@@ -146,7 +162,7 @@ func (e *Engine) Read(ctx context.Context, def *schema.Definition, base []string
 	}
 	result := Result{Managed: &Tree{}, Unmanaged: &Tree{}, full: &Tree{}}
 	if def.Raw {
-		node, err := e.readRaw(ctx, base)
+		node, err := e.ReadRaw(ctx, base)
 		if err != nil {
 			return fail(err)
 		}
@@ -177,8 +193,8 @@ func (e *Engine) Read(ctx context.Context, def *schema.Definition, base []string
 	return result, nil
 }
 
-// readRaw gives the full tree of the path, or nil if the path does not exist.
-func (e *Engine) readRaw(ctx context.Context, base []string) (*Tree, error) {
+// ReadRaw gives the full tree of the path, or nil if the path does not exist.
+func (e *Engine) ReadRaw(ctx context.Context, base []string) (*Tree, error) {
 	data, err := e.Client.ShowConfig(ctx, base)
 	if err != nil {
 		return nil, err
@@ -207,7 +223,20 @@ func (e *Engine) write(ctx context.Context, def *schema.Definition, base []strin
 ) (Result, error) {
 	anyResult := func(Result) bool { return true }
 	background := context.WithoutCancel(ctx)
-	err := e.Client.Configure(ctx, cmds)
+	var err error
+	if e.Confirm > 0 {
+		err = e.Client.ConfigureConfirm(ctx, cmds, e.Confirm)
+	} else {
+		err = e.Client.Configure(ctx, cmds)
+	}
+	noTimer := false
+	if e.Confirm > 0 && (err == nil || errors.Is(err, client.ErrUncertain)) {
+		var confirmErr error
+		if noTimer, confirmErr = e.confirm(ctx, def, base, complete); confirmErr != nil {
+			result, readErr := e.settle(background, def, base, anyResult)
+			return result, errors.Join(wrap(base, errors.Join(confirmErr, err), secrets), readErr)
+		}
+	}
 	var api *client.APIError
 	switch {
 	case err == nil:
@@ -217,16 +246,75 @@ func (e *Engine) write(ctx context.Context, def *schema.Definition, base []strin
 			return result, errors.Join(wrap(base, err, secrets), readErr)
 		}
 	case errors.As(err, &api): // VyOS can keep a part of the change
+		var timerErr error
+		if e.Confirm > 0 && !strings.Contains(api.Message, "Another confirm is pending") {
+			timerErr = e.stopTimer(background)
+		}
 		result, readErr := e.settle(background, def, base, anyResult)
-		return result, errors.Join(wrap(base, err, secrets), readErr)
+		return result, errors.Join(wrap(base, err, secrets), timerErr, readErr)
 	default: // the request did not go to the router
 		return before, wrap(base, err, secrets)
 	}
 
 	saveErr := e.save(background)
 	result, err := e.settle(background, def, base, anyResult)
-	result.SaveError = saveErr
+	result.SaveError, result.NoTimer = saveErr, noTimer
 	return result, err
+}
+
+// confirm tells VyOS to keep the commit. It uses a new connection, thus it also shows that the router stays available.
+// If this is not possible, it waits until VyOS restores the old configuration.
+func (e *Engine) confirm(ctx context.Context, def *schema.Definition, base []string, complete func(Result) bool) (noTimer bool, err error) {
+	limit := time.Duration(e.Confirm) * value(e.Minute, time.Minute)
+	start, idle := time.Now(), 0
+	for {
+		pending, err := e.confirmOnce(ctx)
+		switch {
+		case pending:
+			return false, nil
+		case err == nil: // VyOS restored the configuration, or the commit is not complete, or there is no timer
+			result, readErr := e.Read(context.WithoutCancel(ctx), def, base)
+			if readErr != nil || !complete(result) {
+				if idle = 0; readErr == nil && time.Since(start) > limit {
+					return false, ErrReverted
+				}
+			} else if idle++; idle == confirmIdle {
+				return true, nil
+			}
+		default:
+			idle = 0
+		}
+		if time.Since(start) > limit+value(e.Settle, confirmRecovery) {
+			return false, ErrUnconfirmed
+		}
+		select {
+		case <-ctx.Done():
+			return false, ErrUnconfirmed
+		case <-time.After(value(e.Poll, defaultPoll)):
+		}
+	}
+}
+
+// confirmOnce sends one confirm request, also if the user canceled the operation.
+func (e *Engine) confirmOnce(ctx context.Context) (pending bool, err error) {
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), confirmRequest)
+	defer cancel()
+	return e.Client.Confirm(ctx)
+}
+
+// stopTimer stops the timer after a rejected commit. VyOS starts it before the commit if it uses a reboot.
+func (e *Engine) stopTimer(ctx context.Context) error {
+	var err error
+	for i := range saveAttempts {
+		if i > 0 {
+			time.Sleep(value(e.Poll, defaultPoll))
+		}
+		if _, err = e.confirmOnce(ctx); err == nil {
+			return nil
+		}
+	}
+	return fmt.Errorf("the provider could not stop the timer of commit-confirm. "+
+		"If a timer operates, the router can start again. Run confirm on the router: %w", err)
 }
 
 // settle reads the path until the result is complete, or until the time limit.

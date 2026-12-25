@@ -285,3 +285,22 @@ func TestDummyRejectedCommit(t *testing.T) {
 		resource.TestStep{Config: config, PlanOnly: true}, // the state contains the actual values
 	)
 }
+
+// With confirm_minutes, the provider confirms each commit. If this is not possible, the state agrees with the restored configuration.
+func TestConfirmMinutes(t *testing.T) {
+	s, b := simulated(t)
+	b.block += "\nconfirm_minutes = 1"
+	b.test([]string{"dum0"},
+		resource.TestStep{Config: b.config(dummyConfig("dum0", "mtu = 1400"))},
+		resource.TestStep{
+			PreConfig: func() {
+				if s.Pending() {
+					t.Error("the commit is not confirmed")
+				}
+				s.NoTimer()
+			},
+			Config: b.config(dummyConfig("dum0", "mtu = 1300")), // gives only a warning
+			Check:  resource.TestCheckResourceAttr(dummyType+".dum0", "mtu", "1300"),
+		},
+	)
+}

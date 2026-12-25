@@ -113,7 +113,8 @@ func TestDiff(t *testing.T) {
 }
 
 func TestRemove(t *testing.T) {
-	def := dummy(t)
+	copied := *dummy(t) // the test changes the definition
+	def := &copied
 	current := tree(t, `{"hw-id": "x", "mtu": "1400", "ip": {"a": "1", "b": "2"}}`)
 	if got := text(Remove(def, []string{"B"}, current)); got != "delete B" {
 		t.Errorf("got %s", got)

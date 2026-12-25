@@ -31,6 +31,7 @@ type providerModel struct {
 	Insecure      types.Bool   `tfsdk:"insecure"`
 	Save          types.Bool   `tfsdk:"save"`
 	Timeout       types.String `tfsdk:"timeout"`
+	Confirm       types.Int64  `tfsdk:"confirm_minutes"`
 }
 
 // Version is the version of the release. The release build sets it.
@@ -71,6 +72,11 @@ func (p *vyosProvider) Schema(_ context.Context, _ provider.SchemaRequest, resp 
 			"save": providerschema.BoolAttribute{
 				Optional:    true,
 				Description: "Save the configuration after each change. Default: true.",
+			},
+			"confirm_minutes": providerschema.Int64Attribute{
+				Optional: true,
+				Description: "Restore the old configuration automatically if the provider cannot connect to the router after a commit. " +
+					"VyOS waits this number of minutes (1 to 60). Environment variable: VYOS_CONFIRM_MINUTES. Default: 0, no automatic restore.",
 			},
 			"timeout": providerschema.StringAttribute{
 				Optional:    true,
@@ -117,6 +123,19 @@ func (p *vyosProvider) Configure(ctx context.Context, req provider.ConfigureRequ
 			fail("timeout", "Incorrect provider argument", "The value of timeout must be a time, for example 90s.")
 		}
 	}
+	if model.Confirm.IsUnknown() {
+		fail("confirm_minutes", "Unknown provider argument", "The value of confirm_minutes must be known during the plan.")
+	}
+	confirm := model.Confirm.ValueInt64()
+	if s := os.Getenv("VYOS_CONFIRM_MINUTES"); model.Confirm.IsNull() && s != "" {
+		var err error
+		if confirm, err = strconv.ParseInt(s, 10, 64); err != nil {
+			confirm = -1
+		}
+	}
+	if confirm < 0 || confirm > 60 {
+		fail("confirm_minutes", "Incorrect provider argument", "The value of confirm_minutes must be a number from 0 to 60.")
+	}
 	if resp.Diagnostics.HasError() {
 		return
 	}
@@ -134,12 +153,14 @@ func (p *vyosProvider) Configure(ctx context.Context, req provider.ConfigureRequ
 		resp.Diagnostics.AddError("Incorrect provider configuration", err.Error())
 		return
 	}
-	resp.ResourceData = &engine.Engine{
-		Client: c,
-		Save:   model.Save.IsNull() || model.Save.ValueBool(),
-		Settle: p.settle,
-		Poll:   p.poll,
+	e := &engine.Engine{
+		Client:  c,
+		Save:    model.Save.IsNull() || model.Save.ValueBool(),
+		Settle:  p.settle,
+		Poll:    p.poll,
+		Confirm: int(confirm),
 	}
+	resp.ResourceData = e
 }
 
 func (p *vyosProvider) Resources(context.Context) []func() resource.Resource {

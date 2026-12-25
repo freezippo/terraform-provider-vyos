@@ -180,6 +180,7 @@ func (r *commonResource) Create(ctx context.Context, req resource.CreateRequest,
 		resp.State.Raw = req.Plan.Raw // the keys, and all values if the result is unknown
 		r.writeState(ctx, result, &resp.State, &resp.Diagnostics)
 	}
+	addTimerWarning(&resp.Diagnostics, result)
 	if result.SaveError != nil {
 		// An error here makes OpenTofu destroy and create the resource again.
 		resp.Diagnostics.AddWarning(saveSummary, saveDetail(result.SaveError))
@@ -221,6 +222,7 @@ func (r *commonResource) Update(ctx context.Context, req resource.UpdateRequest,
 		resp.State.Raw = req.Plan.Raw
 		r.writeState(ctx, result, &resp.State, &resp.Diagnostics)
 	}
+	addTimerWarning(&resp.Diagnostics, result)
 	if result.SaveError != nil {
 		resp.Diagnostics.AddError(saveSummary, saveDetail(result.SaveError))
 	}
@@ -237,6 +239,7 @@ func (r *commonResource) Delete(ctx context.Context, req resource.DeleteRequest,
 	if err != nil && result.Exists {
 		r.writeState(ctx, result, &resp.State, &resp.Diagnostics)
 	}
+	addTimerWarning(&resp.Diagnostics, result)
 	if result.SaveError != nil {
 		resp.Diagnostics.AddError(saveSummary, saveDetail(result.SaveError))
 	}
@@ -321,4 +324,11 @@ const saveSummary = "The router did not save the configuration"
 func saveDetail(err error) string {
 	return "The change is active, but a restart of the router removes it. " +
 		"The next successful write on this router saves the full configuration.\n\n" + err.Error()
+}
+
+func addTimerWarning(diags *diag.Diagnostics, result engine.Result) {
+	if result.NoTimer {
+		diags.AddWarning("VyOS did not start the timer of commit-confirm", "The change is active, but confirm_minutes had no effect. "+
+			"Set commit-revisions in system config-management on the router. See the guide \"Safe changes\".")
+	}
 }

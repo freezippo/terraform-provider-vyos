@@ -168,7 +168,7 @@ func TestProviderConfigure(t *testing.T) {
 		return resp
 	}
 	text := func(s string) tftypes.Value { return tftypes.NewValue(tftypes.String, s) }
-	for _, name := range []string{"VYOS_URL", "VYOS_API_KEY", "VYOS_CA_CERT_FILE", "VYOS_TLS_SERVER_NAME", "VYOS_INSECURE"} {
+	for _, name := range []string{"VYOS_URL", "VYOS_API_KEY", "VYOS_CA_CERT_FILE", "VYOS_TLS_SERVER_NAME", "VYOS_INSECURE", "VYOS_CONFIRM_MINUTES"} {
 		t.Setenv(name, "")
 	}
 
@@ -184,7 +184,8 @@ func TestProviderConfigure(t *testing.T) {
 	}
 	for name, v := range map[string]tftypes.Value{
 		"timeout": text("soon"), "url": text("192.0.2.1"), "ca_cert_file": text("/does/not/exist"),
-		"api_key": tftypes.NewValue(tftypes.String, tftypes.UnknownValue),
+		"confirm_minutes": tftypes.NewValue(tftypes.Number, 61),
+		"api_key":         tftypes.NewValue(tftypes.String, tftypes.UnknownValue),
 	} {
 		values := map[string]tftypes.Value{"url": text("https://192.0.2.1"), "api_key": text("k")}
 		values[name] = v
@@ -206,6 +207,26 @@ func TestProviderConfigure(t *testing.T) {
 	if resp.ResourceData.(*engine.Engine).Save {
 		t.Error("save must be false")
 	}
+	if resp.ResourceData.(*engine.Engine).Confirm != 0 {
+		t.Error("the default must be no confirmation")
+	}
+	url := map[string]tftypes.Value{"url": text("https://192.0.2.1")}
+	t.Setenv("VYOS_CONFIRM_MINUTES", "5")
+	if resp := configure(url); resp.Diagnostics.HasError() || resp.ResourceData.(*engine.Engine).Confirm != 5 {
+		t.Error("the provider must use VYOS_CONFIRM_MINUTES")
+	}
+	url["confirm_minutes"] = tftypes.NewValue(tftypes.Number, 2) // has priority
+	if resp := configure(url); resp.ResourceData.(*engine.Engine).Confirm != 2 {
+		t.Error("the argument must have priority")
+	}
+	delete(url, "confirm_minutes")
+	for _, s := range []string{"-1", "2m", "61"} {
+		t.Setenv("VYOS_CONFIRM_MINUTES", s)
+		if resp := configure(url); !resp.Diagnostics.HasError() {
+			t.Errorf("VYOS_CONFIRM_MINUTES=%s: expected an error", s)
+		}
+	}
+	t.Setenv("VYOS_CONFIRM_MINUTES", "")
 	t.Setenv("VYOS_INSECURE", "maybe")
 	if resp := configure(map[string]tftypes.Value{"url": text("https://192.0.2.1")}); !resp.Diagnostics.HasError() {
 		t.Error("expected an error for VYOS_INSECURE")

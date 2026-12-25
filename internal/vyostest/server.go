@@ -60,6 +60,14 @@ type Server struct {
 	rewrite    func([]string) []string
 	writes     int
 	overlap    bool
+	shows      map[string][]string
+
+	minute  time.Duration // the length of a minute of commit-confirm
+	old     *node         // the configuration that the timer restores. Nil: no timer.
+	timer   *time.Timer
+	lose    bool // the next commit stops the access
+	lost    bool
+	noTimer bool
 }
 
 // New starts a TLS server. It stops at the end of the test.
@@ -69,9 +77,15 @@ func New(t testing.TB) *Server {
 	if err != nil {
 		t.Fatal(err)
 	}
-	s := &Server{root: &node{schema: tree}}
+	s := &Server{root: &node{schema: tree}, minute: time.Minute}
 	mux := http.NewServeMux()
 	mux.HandleFunc("POST /retrieve", s.handle(s.retrieve))
+	mux.HandleFunc("POST /show", s.handle(s.show))
+	mux.HandleFunc("GET /info", func(w http.ResponseWriter, _ *http.Request) {
+		s.abortIfLost()
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"success": true, "data": {"banner": "Welcome to VyOS", "hostname": "vyos", "version": "2026.03"}, "error": null}`))
+	})
 	mux.HandleFunc("POST /configure", s.handle(s.write(s.configure)))
 	mux.HandleFunc("POST /config-file", s.handle(s.write(s.save)))
 	s.http = httptest.NewTLSServer(mux)
@@ -144,6 +158,77 @@ func (s *Server) RewriteOnCommit(f func(path []string) []string) {
 	s.rewrite = f
 }
 
+// Show sets the outputs of one show command. Each request takes the next output, and the last output stays.
+// The server rejects a command without an output.
+func (s *Server) Show(command string, outputs ...string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.shows == nil {
+		s.shows = map[string][]string{}
+	}
+	s.shows[command] = outputs
+}
+
+// UseMinute changes the length of a minute of commit-confirm.
+func (s *Server) UseMinute(d time.Duration) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.minute = d
+}
+
+// NoTimer makes a router that does not start the timer of commit-confirm.
+func (s *Server) NoTimer() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.noTimer = true
+}
+
+// LoseAccessAfterNextCommit closes all new requests after the next commit, until the timer restores the configuration.
+func (s *Server) LoseAccessAfterNextCommit() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.lose = true
+}
+
+// Pending tells if the timer of commit-confirm operates.
+func (s *Server) Pending() bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.old != nil
+}
+
+func (s *Server) startTimer(minutes int, old *node) {
+	if s.noTimer {
+		return
+	}
+	s.old = old
+	s.timer = time.AfterFunc(time.Duration(minutes)*s.minute, func() {
+		s.mu.Lock()
+		defer s.mu.Unlock()
+		if s.old != nil {
+			s.root, s.old, s.lost = s.old, nil, false
+		}
+	})
+}
+
+func (s *Server) show(data []byte) (int, any, string) {
+	var c command
+	if err := json.Unmarshal(data, &c); err != nil || c.Op != "show" {
+		return 400, nil, "not a valid operation"
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	name := strings.Join(c.Path, " ")
+	outputs := s.shows[name]
+	if len(outputs) == 0 {
+		return 400, nil, fmt.Sprintf("\n  Invalid command: show [%s]\n\n", name)
+	}
+	if len(outputs) > 1 {
+		s.shows[name] = outputs[1:]
+	}
+	return 200, outputs[0], ""
+}
+
 // Requests gives all requests.
 func (s *Server) Requests() []Request {
 	s.mu.Lock()
@@ -169,10 +254,20 @@ func (s *Server) Overlapped() bool {
 	return s.overlap
 }
 
+func (s *Server) abortIfLost() {
+	s.mu.Lock()
+	lost := s.lost
+	s.mu.Unlock()
+	if lost {
+		panic(http.ErrAbortHandler)
+	}
+}
+
 type handler func(data []byte) (status int, result any, message string)
 
 func (s *Server) handle(h handler) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
+		s.abortIfLost()
 		data := r.FormValue("data")
 		var status int
 		var result any
@@ -243,8 +338,15 @@ func (s *Server) retrieve(data []byte) (int, any, string) {
 
 func (s *Server) configure(data []byte) (int, any, string) {
 	var cmds []command
+	var list struct {
+		Commands []command `json:"commands"`
+		Minutes  int       `json:"confirm_time"`
+	}
 	if err := json.Unmarshal(data, &cmds); err != nil {
-		return 400, nil, err.Error()
+		if err := json.Unmarshal(data, &list); err != nil {
+			return 400, nil, err.Error()
+		}
+		cmds = list.Commands
 	}
 	s.commit.Lock()
 	defer s.commit.Unlock()
@@ -281,14 +383,29 @@ func (s *Server) configure(data []byte) (int, any, string) {
 			return 400, nil, fmt.Sprintf("'%s' is not a valid operation", c.Op)
 		}
 	}
+	if list.Minutes > 0 {
+		if s.old != nil {
+			return 400, nil, "Another confirm is pending\n"
+		}
+		s.startTimer(list.Minutes, s.root)
+	}
 	s.root = draft
 	s.readStatus = next.reads
+	s.lost, s.lose = s.lose, false
 	return next.status, "", next.message
 }
 
 func (s *Server) save(data []byte) (int, any, string) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	if strings.Contains(string(data), `"confirm"`) {
+		if s.old == nil {
+			return 200, "No confirm pending\n", ""
+		}
+		s.timer.Stop()
+		s.old = nil
+		return 200, "Reload timer stopped\n", ""
+	}
 	if !strings.Contains(string(data), `"save"`) {
 		return 400, nil, "not a valid operation"
 	}

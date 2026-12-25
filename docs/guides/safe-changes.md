@@ -44,24 +44,13 @@ The provider uses the network to change the network. Thus an incorrect change ca
 
 ## Automatic return after an error
 
-You can make the router return to the old configuration if you lose the access:
+Set `confirm_minutes` in the provider. If the provider cannot connect to the router after a commit, VyOS restores the old configuration automatically:
 
-1. Set `save = false` in the provider. The provider then changes only the active configuration, not the file on the disk:
+```bash
+VYOS_CONFIRM_MINUTES=2 tofu apply change.tfplan
+```
 
-   ```hcl
-   provider "vyos" {
-     url          = "https://10.0.0.1"
-     ca_cert_file = "router-ca.pem"
-     save         = false
-   }
-   ```
-
-2. On the router, schedule a reboot: `reboot in 10`. The time is in minutes.
-3. Run `tofu apply`, and make sure that you still have the access.
-4. If all is correct, stop the reboot with `reboot cancel`. Then save the configuration: `configure`, `save`, `exit`.
-5. If you lost the access, wait. The router starts again with the last saved configuration. The next `tofu plan` shows the difference.
-
-**Caution:** The reboot stops all traffic for some minutes. Before you start, make sure that the active configuration is saved.
+First set the action of `commit-confirm` to `reload`, because the default is a reboot. See [Rollback](rollback.md), which also shows how to go back after a problem that you find later.
 
 ## Changes that need two steps
 
@@ -93,6 +82,8 @@ VyOS rejects a commit that removes an object that is in use. OpenTofu removes a 
 | `the result of the request is not known` | The connection stopped during the commit. The provider reads the router again. Run `tofu plan` to see the difference. |
 | `the configuration on the router is not the same as the plan after the commit` | VyOS changed a value, for example a plain password. Write the value in the format that VyOS keeps. |
 | `the path contains ..., which a different resource type manages` | Remove the other resource first. |
+| `after the commit, the provider could not connect to the router again` | The change stopped the access. If the text ends with `VyOS restored the old configuration`, correct the change and apply again. See [Rollback](rollback.md). |
+| `Another confirm is pending` | A person uses `commit-confirm` on the router, or the last apply stopped before its confirmation. Wait until the timer stops, run `tofu plan`, and apply again. |
 | `The router did not save the configuration` | The change is active, but a reboot removes it. Examine the disk of the router, and run `save` in the configuration mode. |
 | `The resource has no content` | Set at least one attribute. A flag must have the value `true`. |
 
