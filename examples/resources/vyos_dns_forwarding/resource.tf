@@ -13,7 +13,7 @@ resource "vyos_dns_forwarding" "main" {
   authoritative_domain = {
     "lab.example.com" = {
       records_a     = { nas = { addresses = ["10.0.0.40"] } }
-      records_cname = { files = { target = "nas.lab.example.com." } }
+      records_cname = { files = { target = "nas.lab.example.com" } }
     }
   }
 }

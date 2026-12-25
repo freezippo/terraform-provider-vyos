@@ -13,7 +13,7 @@ Configures a reverse proxy for HTTP and TCP with HAProxy. It can do the TLS encr
 
 VyOS path: `load-balancing haproxy`
 
-> **Warning:** A service on port 443 without `listen_addresses` conflicts with the HTTPS API of the router. Write a listen address that OpenTofu does not use.
+> **Warning:** VyOS Stream 2026.03 examines the port on all addresses, also if you set `listen_addresses`. Thus a service on port 443 conflicts with the HTTPS API of the router. Move the API to a different port first, for example with `set service https port 8443` on the router, and write this port in the `url` of the provider.
 
 ## Example Usage
 

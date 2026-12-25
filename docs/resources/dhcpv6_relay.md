@@ -26,7 +26,7 @@ resource "vyos_dhcpv6_relay" "main" {
 
 VyOS needs these items first. Refer to them, or write `depends_on`:
 
-- The interfaces
+- The interfaces. Each interface must have a global IPv6 address.
 
 ## Notes
 

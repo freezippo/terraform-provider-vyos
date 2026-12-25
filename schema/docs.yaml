@@ -675,7 +675,7 @@ categories:
         related: [vyos_dhcpv6_relay, vyos_dhcp_server_network]
       - name: vyos_dhcpv6_relay
         description: Sends the DHCPv6 requests of a network to a DHCPv6 server in a different network.
-        needs: ["The interfaces"]
+        needs: ["The interfaces. Each interface must have a global IPv6 address."]
         related: [vyos_dhcp_relay]
       - name: vyos_dns_forwarding
         description: >-
@@ -858,7 +858,7 @@ categories:
         needs: ["The PKI resources, if you use TLS, and the interface with the listen address"]
         warnings:
           - >-
-            A service on port 443 without `listen_addresses` conflicts with the HTTPS API of the router. Write a listen address that OpenTofu does not use.
+            VyOS Stream 2026.03 examines the port on all addresses, also if you set `listen_addresses`. Thus a service on port 443 conflicts with the HTTPS API of the router. Move the API to a different port first, for example with `set service https port 8443` on the router, and write this port in the `url` of the provider.
         notes:
           - This resource contains all backends and services, because VyOS examines them together. Write the names of the backends as text.
         related: [vyos_pki_certificate, vyos_virtual_server]
